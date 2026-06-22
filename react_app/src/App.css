@@ -1,0 +1,47 @@
+/* Custom App Styles - Cards & Sections */
+/* standard Card component: Rounded corners, soft shadow, and light theme-aware background */
+.custom-app-card {
+    border-radius: 16px !important;
+    border: none !important;       
+    box-shadow: 0 .125rem .25rem rgba(0,0,0,.075) !important; 
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    background-color: var(--page-surface);
+}
+
+/* hover effect for interactive cards */
+.custom-app-card.card-hoverable:hover {
+    transform: scale(1.02);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+/* helper for elements that just need a smooth scale effect on hover */
+.transition-hover {
+    transition: transform 0.2s ease;
+}
+.transition-hover:hover {
+    transform: scale(1.02);
+}
+/* used for anchor links, ensures the scroll stops slightly below the top of the header */
+.category-section {
+    scroll-margin-top: 140px; 
+}
+
+/* category buttons styling */
+.category-btn {
+    font-family: inherit;
+    transition: transform 0.2s ease;
+    padding: 10px;
+    overflow: visible; 
+}
+.category-btn:hover {
+    transform: translateY(-5px);
+}
+.category-btn div {
+    border: none !important; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+/* main content container constraint */
+.page-wrapper {
+    max-width: 1200px !important;
+}

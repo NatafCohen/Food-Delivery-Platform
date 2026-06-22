@@ -1,0 +1,70 @@
+/* make the main logo text big, bold, and in our signature brand color */
+.wolt-brand {
+  color: var(--brand-color) !important;
+  font-size: 3rem !important; 
+  letter-spacing: -0.5px;
+  font-weight: 800 !important;
+}
+
+/* the top navigation bar. We add a smooth transition so switching to dark mode doesn't snap abruptly */
+.wolt-navbar {
+  background-color: var(--navbar-bg) !important;
+  border-bottom: 1px solid var(--navbar-border);
+  transition: background-color 0.3s ease;
+}
+
+/* the main search input, rounded pill shape and hooking it up to our theme colors */
+.wolt-search {
+  font-family: inherit;
+  border-radius: 50rem !important;
+  padding: 0.75rem 1.25rem !important;
+  background-color: var(--search-bg) !important;
+  border: 1px solid var(--search-border) !important;
+  color: var(--search-text) !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* fade the placeholder text */
+.wolt-search::placeholder {
+  color: var(--search-text);
+  opacity: 0.7;
+}
+
+/* when the user hovers over or clicks into the search bar, give it a glowing outline */
+.wolt-search:hover,
+.wolt-search:focus {
+  background-color: var(--search-bg) !important;
+  box-shadow: 0 0 0 2px var(--brand-color) !important;
+  border-color: transparent !important;
+  color: var(--search-text) !important;
+}
+
+/* the sun/moon button for light/dark mode */
+.theme-toggle {
+  font-family: inherit;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: transform 0.2s ease-in-out;
+}
+
+/* make the icon pop and grow a little bigger when you hover over it */
+.theme-toggle:hover {
+  transform: scale(1.15);
+}
+
+/* the tiny profile picture in the top corner */
+.wolt-profile-avatar {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border: 2px solid var(--wolt-blue);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+/* give the profile pic a slight zoom effect when hovered */
+.wolt-profile-avatar:hover {
+  transform: scale(1.1);
+}

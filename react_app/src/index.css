@@ -1,0 +1,64 @@
+/* imports theme variables and the inter font */
+@import './styles/theme.css';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+/* basic page reset and global body styles */
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* use theme variables for dynamic switching */
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* dark mode utility overrides*/
+[data-theme='dark'] .bg-white,
+[data-theme='dark'] .bg-light,
+[data-theme='dark'] .card,
+[data-theme='dark'] .list-group-item,
+[data-theme='dark'] .modal-content,
+[data-theme='dark'] .dropdown-menu {
+  background-color: var(--page-surface) !important;
+  color: var(--text-color) !important;
+  border-color: #333333 !important; 
+}
+
+[data-theme='dark'] .text-dark,
+[data-theme='dark'] .text-muted {
+  color: var(--text-color) !important;
+}
+
+[data-theme='dark'] .form-control {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #333333 !important;
+}
+
+[data-theme='dark'] .form-control::placeholder {
+  color: #aaaaaa !important;
+}
+
+/* typography: global heading and paragraph styles */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-color);
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+}
+
+/* using our theme CSS variables for consistent font sizes */
+h1 { font-size: var(--font-size-h1); letter-spacing: -0.5px; }
+h2 { font-size: var(--font-size-h2); letter-spacing: -0.5px; }
+h3 { font-size: var(--font-size-h3); }
+h4 { font-size: var(--font-size-h4); }
+h5 { font-size: var(--font-size-h5); }
+p { font-size: var(--font-size-p); line-height: 1.5; margin-bottom: 1rem; }

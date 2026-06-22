@@ -1,0 +1,117 @@
+/* global Color Palette and Theming */
+:root {
+  --wolt-blue: #009de0;
+  --wolt-dark: #212529;
+  --wolt-white: #ffffff;
+  /* light mode variables */
+  --bg-color: #ffffff;
+  --text-color: #212529; 
+  --brand-color: #00c2e8; 
+  --navbar-bg: #ffffff;
+  --navbar-border: #ebebeb;
+  
+  --search-bg: #ffffff;
+  --search-border: #dcdcdc;
+  --search-text: #212529;
+  
+  --btn-secondary-bg: #e6f7fc;
+  --btn-secondary-hover: #cceef9;
+  --btn-secondary-text: #008ba3; 
+
+  --btn-primary-bg: #00c2e8;
+  --btn-primary-hover: #0092af;
+  --btn-primary-text: #ffffff;
+  
+  --page-surface: #ffffff;
+
+  /* typography settings */
+  --font-size-h1: 2.5rem;
+  --font-size-h2: 2rem;
+  --font-size-h3: 1.75rem;
+  --font-size-h4: 1.5rem;
+  --font-size-h5: 1.25rem;
+  --font-size-p: 1rem;
+
+  /* bootstrap override */
+  --bs-primary: #00c2e8 !important;
+  --bs-primary-rgb: 0, 194, 232 !important;
+}
+
+/* dark mode variables */
+[data-theme='dark'] {
+  --bg-color: #121212; 
+  --text-color: #e0f7fa; 
+  --brand-color: #00c2e8;
+  --navbar-bg: #19191b;
+  --navbar-border: #2a2a2a;
+  
+  --search-bg: #1e1e1e;
+  --search-border: #333333;
+  --search-text: #ffffff;
+  
+  --btn-primary-bg: #1a1a1a;
+  --btn-primary-hover: #2a2a2a;
+  --btn-primary-text: #00c2e8;
+
+  --btn-secondary-bg: #2a2a2a;
+  --btn-secondary-hover: #333333;
+  --btn-secondary-text: #888888;
+  
+  --page-surface: #1e1e1e; 
+
+  --bs-primary: #00c2e8 !important;     
+  --bs-primary-rgb: 0, 194, 232 !important;
+}
+
+/* main button style: pill-shaped, bold, and smooth transitions */
+.wolt-btn {
+  font-family: inherit;
+  padding: 0.6rem 1.5rem;
+  border-radius: 50rem;
+  font-weight: 700;
+  border: none;
+  transition: all 0.2s ease-in-out;
+  cursor: pointer;
+}
+
+/* primary button */
+.wolt-btn-primary {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text) !important;
+}
+.wolt-btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* input fields: rounded, styled to match the theme variables */
+.wolt-input {
+  font-family: inherit;
+  border-radius: 50rem !important;
+  padding: 0.75rem 1.25rem !important;
+  border: 1px solid var(--search-border) !important;
+  background-color: var(--search-bg) !important;
+  color: var(--text-color) !important;
+}
+.wolt-input:focus {
+  box-shadow: 0 0 0 2px var(--brand-color) !important;
+  border-color: transparent !important;
+}
+
+/* secondary button: for secondary actions */
+.wolt-btn-secondary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text) !important;
+  border: none;
+  font-weight: 700;
+  padding: 0.6rem 1.5rem;
+  border-radius: 50rem;
+  transition: background-color 0.2s;
+}
+
+.wolt-btn-secondary:hover {
+  background-color: var(--btn-secondary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
