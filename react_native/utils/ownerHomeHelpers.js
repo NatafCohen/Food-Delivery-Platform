@@ -1,4 +1,4 @@
-import { validateLatitude, validateLongitude } from '../utils/validators';
+import { validateLatitude, validateLongitude } from './validators';
 
 // default structure for a new restaurant
 export const DEFAULT_NEW_RESTAURANT = {
