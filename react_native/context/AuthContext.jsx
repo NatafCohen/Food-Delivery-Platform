@@ -1,0 +1,82 @@
+import React, { createContext, useState, useContext } from 'react';
+import { API_URL } from '../apiConfig';
+import { AuthenticatedFetch } from './AuthenticatedFetch'; 
+
+const AuthContext = createContext(null);
+
+const fetchUserDetails = async (role, userId, currentToken) => {
+    const detailsEndpoint = role === 'owner' ? `/api/owners/${userId}` : `/api/users/${userId}`;
+    const response = await AuthenticatedFetch(detailsEndpoint, currentToken);
+    if (!response.ok) throw new Error("Failed to fetch user details");
+    return await response.json();
+};
+
+export const AuthProvider = ({ children }) => {
+    const [user, setUser] = useState(null);
+    const [token, setToken] = useState(null);
+
+    const logout = () => {
+        setToken(null);
+        setUser(null);
+    };
+
+    const switchActiveAddress = async (selectedAddressId) => {
+        if (!user || !token) return;
+        try {
+            const response = await AuthenticatedFetch(`/api/users/${user.id}/addresses/${selectedAddressId}/active`, token, {
+                method: 'PATCH'
+            });
+            if (!response.ok) throw new Error("Failed to update active address");
+            const updatedAddresses = user.addresses.map(addr => ({
+                ...addr,
+                isActive: addr.id === selectedAddressId
+            }));
+            setUser({ ...user, addresses: updatedAddresses });
+        } catch (error) {
+            console.error("Error setting active address:", error);
+        }
+    };
+
+    const login = async (username, password, role) => {
+        try {
+            const endpoint = role === 'owner' ? '/api/owner-tokens' : '/api/tokens';
+            const response = await fetch(`${API_URL}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password }),
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error?.message || "Login failed");
+
+            const jwtToken = data.token;
+            const userId = data.id.toString();
+            if (!jwtToken) throw new Error("No token returned");
+
+            setToken(jwtToken);
+
+            let avatar = '';
+            let addresses = [];
+            try {
+                const details = await fetchUserDetails(role, userId, jwtToken);
+                avatar = details.image || '';
+                addresses = details.addresses || [];
+            } catch (err) {
+                console.warn("Could not fetch details", err);
+            }
+
+            setUser({ id: userId, username, role, avatar, addresses });
+            return { success: true };
+        } catch (error) {
+            return { success: false, error: error.message };
+        }
+    };
+
+    return (
+        <AuthContext.Provider value={{ user, token, logout, login, switchActiveAddress, setUser, setToken }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => useContext(AuthContext);
