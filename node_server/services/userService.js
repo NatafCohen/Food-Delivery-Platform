@@ -1,4 +1,4 @@
-import { User } from '../models/users.js';
+import { User } from '../models/classes/users.js';
 import * as userRepository from '../repositories/userRepository.js'; 
 import { verifyPassword, scramblePassword } from '../security/passwordSecurity.js';
 import { appError } from '../middleware/appError.js';

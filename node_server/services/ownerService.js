@@ -1,9 +1,9 @@
 import * as ownerRepository from '../repositories/ownerRepository.js';
 import { appError } from '../middleware/appError.js';
 import { verifyPassword, scramblePassword } from '../security/passwordSecurity.js';
-import { Restaurant } from '../models/restaurants.js';
+import { Restaurant } from '../models/classes/restaurants.js';
 import { createRestaurant } from './restaurantService.js';
-import { Owner } from '../models/owners.js';
+import { Owner } from '../models/classes/owners.js';
 
 // registers a new owner
 export const registerOwner = async (username, password, restaurantName, restaurantAddress, location, openingHours, categories, restaurantImage) => {

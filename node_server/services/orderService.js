@@ -1,4 +1,4 @@
-import { Order } from '../models/orders.js';
+import { Order } from '../models/classes/orders.js';
 import { appError } from '../middleware/appError.js';
 import crypto from 'crypto';
 import * as restaurantService from './restaurantService.js';
