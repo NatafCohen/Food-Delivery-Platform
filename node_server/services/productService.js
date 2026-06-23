@@ -1,4 +1,4 @@
-import { Product } from '../models/products.js';
+import { Product } from '../models/classes/products.js';
 import * as productRepository from '../repositories/productRepository.js';
 import crypto from 'crypto';
 import { appError } from '../middleware/appError.js';

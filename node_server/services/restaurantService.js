@@ -1,4 +1,4 @@
-import { Restaurant } from '../models/restaurants.js';
+import { Restaurant } from '../models/classes/restaurants.js';
 import * as restaurantRepository from '../repositories/restaurantRepository.js';
 import * as productRepository from '../repositories/productRepository.js';
 import crypto from 'crypto';
