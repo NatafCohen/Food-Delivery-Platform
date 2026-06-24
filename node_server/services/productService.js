@@ -6,13 +6,13 @@ import * as cppServer from '../servers/cppServer.js';
 import { mapUserUuidToInt, mapProductUuidToInt } from '../servers/tcpHelper.js';
 
 // Returns all products for a specific restaurant
-export const getAllProductsByRestaurant = (restaurantId) => {
-    return productRepository.getProductsByRestaurantId(restaurantId);
+export const getAllProductsByRestaurant = async (restaurantId) => { 
+    return await productRepository.getProductsByRestaurantId(restaurantId); 
 };
 
 // Returns product by id and add product to user watched list
 export const getProductById = async (id, userId) => {
-    const product = productRepository.getProductById(id);
+    const product = await productRepository.getProductById(id); 
     if (!product) {
         return new appError("Product not found", 404);
     }
@@ -32,7 +32,7 @@ export const getProductById = async (id, userId) => {
 };
 
 // Creates a new product for a restaurant
-export const createProduct = (restaurantId, name, price, description, category, image) => {
+export const createProduct = async (restaurantId, name, price, description, category, image) => { 
     const newId = crypto.randomUUID();
     const newProduct = new Product(
         newId,
@@ -43,12 +43,12 @@ export const createProduct = (restaurantId, name, price, description, category, 
         category,
         image || '/images/defaultProduct.png'
     );
-    return productRepository.createProduct(newProduct);
+    return await productRepository.createProduct(newProduct); 
 };
 
 // Updates product data
-export const updateProduct = (id, updatedData) => {
-    const updated = productRepository.updateProduct(id, updatedData);
+export const updateProduct = async (id, updatedData) => { 
+    const updated = await productRepository.updateProduct(id, updatedData); 
     if (!updated) {
         return new appError("Product not found", 404);
     }
@@ -56,8 +56,8 @@ export const updateProduct = (id, updatedData) => {
 };
 
 // Deletes a product
-export const deleteProduct = (id) => {
-    const deleted = productRepository.deleteProduct(id);
+export const deleteProduct = async (id) => { 
+    const deleted = await productRepository.deleteProduct(id); 
     if (!deleted) {
         return new appError("Product not found", 404);
     }
@@ -81,7 +81,7 @@ export const addMultipleProductsView = async (userId, products) => {
 
 // adds single product to user watched list
 export const addProductView = async (userId, productId) => {
-    const product = productRepository.getProductById(productId);
+    const product = await productRepository.getProductById(productId); 
     if (!product) {
         return new appError("Product not found", 404);
     }
@@ -100,7 +100,6 @@ export const addProductView = async (userId, productId) => {
     }
     return patchResponse;
 };
-
 // Removes product from user watched list
 export const removeProductView = async (userId, productId) => {
     const intUserId = mapUserUuidToInt(userId);

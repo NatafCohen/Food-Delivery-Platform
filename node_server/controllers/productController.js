@@ -3,10 +3,10 @@ import * as productService from '../services/productService.js';
 import * as restaurantService from '../services/restaurantService.js';
 
 // Returns all products that belong to a restaurant.
-export const getMenuByRestaurant = (req, res, next) => {
+export const getMenuByRestaurant = async (req, res, next) => {
     const { id } = req.params;
     try {
-        const products = productService.getAllProductsByRestaurant(id);
+        const products = await productService.getAllProductsByRestaurant(id); 
         return res.status(200).json(products);
     } catch (error) {
         return next(error);
@@ -19,7 +19,7 @@ export const getProductDetails = async (req, res, next) => {
     const userId = req.user ? req.user.id : (req.query.userId || req.body.userId);
     try {
         // Verify that the restaurant exists.
-        const restaurant = restaurantService.getRestaurantById(id);
+        const restaurant = await restaurantService.getRestaurantById(id); 
         if (restaurant instanceof appError) return next(restaurant);
 
         const product = await productService.getProductById(pid, userId);
@@ -85,7 +85,7 @@ export const update = async (req, res, next) => {
 export const remove = async (req, res, next) => {
     const { id, pid } = req.params;
     try {
-        const restaurant = restaurantService.getRestaurantById(id);
+        const restaurant = await restaurantService.getRestaurantById(id); 
         if (restaurant instanceof appError) return next(restaurant);
 
         const product = await productService.deleteProduct(pid);

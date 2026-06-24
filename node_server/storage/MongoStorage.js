@@ -25,46 +25,52 @@ export class MongoStorage extends StorageInterface {
         return Model;
     }
 
-    async add(collection, item) {
-        const Model = this._getModel(collection);
-        return await Model.create(item);
+
+async add(collection, item) {
+    const Model = this._getModel(collection);
+    const result = await Model.create(item);
+    return result.toObject(); 
+}
+
+async update(collection, id, updatedData) {
+    const Model = this._getModel(collection);
+    const updatedItem = await Model.findOneAndUpdate(
+        { id: id }, 
+        updatedData, 
+        { new: true }
+    );
+    return updatedItem ? updatedItem.toObject() : null; 
+}
+
+async delete(collection, id) {
+    const Model = this._getModel(collection);
+    const deletedItem = await Model.findOneAndDelete({ id: id });
+    return deletedItem ? deletedItem.toObject() : null; 
+}
+
+async find(collection, Criteria) {
+    const Model = this._getModel(collection);
+    if (typeof Criteria === 'function') {
+        const allItems = await Model.find({});
+        const plainItems = allItems.map(doc => doc.toObject());
+        return plainItems.find(Criteria) || null;
     }
+    const doc = await Model.findOne(Criteria);
+    return doc ? doc.toObject() : null; 
+}
 
-
-    async update(collection, id, updatedData) {
-        const Model = this._getModel(collection);
-        const updatedItem = await Model.findOneAndUpdate(
-            { id: id }, 
-            updatedData, 
-            { new: true }
-        );
-        return updatedItem;
+async filter(collection, Criteria) {
+    const Model = this._getModel(collection);
+    if (typeof Criteria === 'function') {
+        const allItems = await Model.find({});
+        const plainItems = allItems.map(doc => doc.toObject());
+        return plainItems.filter(Criteria);
     }
+    const docs = await Model.find(Criteria);
+    return docs.map(doc => doc.toObject()); 
+}
 
-    async delete(collection, id) {
-        const Model = this._getModel(collection);
-        return await Model.findOneAndDelete({ id: id });
-    }
-
-    async find(collection, Criteria) {
-        const Model = this._getModel(collection);
-        if (typeof Criteria === 'function') {
-            const allItems = await Model.find({});
-            return allItems.find(Criteria) || null;
-        }
-        return await Model.findOne(Criteria);
-    }
-
-    async filter(collection, Criteria) {
-        const Model = this._getModel(collection);
-        if (typeof Criteria === 'function') {
-            const allItems = await Model.find({});
-            return allItems.filter(Criteria);
-        }
-        return await Model.find(Criteria);
-    }
-
-    async setCollection(collection, newData) {
+async setCollection(collection, newData) {
         const Model = this._getModel(collection);
         await Model.deleteMany({});
         if (newData && newData.length > 0) {

@@ -1,5 +1,7 @@
 import 'dotenv/config'; 
 import express from 'express';
+import mongoose from 'mongoose'; 
+import { MongoStorage } from './storage/MongoStorage.js'; 
 import { ArrayStorage } from './storage/ArrayStorage.js';
 import { initOrderRepository } from './repositories/orderRepository.js';
 import { initProductRepository } from './repositories/productRepository.js';
@@ -19,14 +21,6 @@ import * as searchController from './controllers/searchController.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
-const storage = new ArrayStorage(); 
-
-// Initialize repositories with shared in-memory storage
-initOrderRepository(storage);
-initProductRepository(storage);
-initRestaurantRepository(storage);
-initUserRepository(storage);
-initOwnerRepository(storage);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static('public'));
@@ -69,6 +63,7 @@ app.use(errorHandler);
 // server ports configuration
 const port = parseInt(process.env.PORT || 3000, 10);
 const cppPort = parseInt(process.env.CPP_SERVER_PORT || 5000, 10);
+const mongoUri = process.env.MONGO_URI || 'mongodb://mongo:27017/woltApp';
 
 // validate Node.js port
 if (isNaN(port) || port <= 0 || port > 65535) {
@@ -81,7 +76,20 @@ if (port === cppPort) {
     console.error(`Error: Node.js port and C++ port cannot be the same (${port}).`);
     process.exit(1);
 }
+mongoose.set('debug', false);
+await mongoose.connect(mongoUri);
+const storage = new MongoStorage();
+// Initialize repositories with shared in-memory storage
+initOrderRepository(storage);
+initProductRepository(storage);
+initRestaurantRepository(storage);
+initUserRepository(storage);
+initOwnerRepository(storage);
+initSearchRepository(storage);
 
 // start server
 app.listen(port, '0.0.0.0', () => {
-     console.log(`Node.js server running on http://localhost:${port}`); });    
+     console.log(`Node.js server running on http://localhost:${port}`); });   
+     
+     
+
