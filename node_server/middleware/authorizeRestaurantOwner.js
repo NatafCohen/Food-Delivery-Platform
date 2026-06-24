@@ -2,10 +2,10 @@ import * as restaurantRepository from '../repositories/restaurantRepository.js';
 import { appError } from './appError.js';
 
 // ensures that the authenticated user is the actual owner of the restaurant
-export const authorizeRestaurantOwner = (req, res, next) => {
+export const authorizeRestaurantOwner = async (req, res, next) => {
     const restaurantId = req.params.id;
     // fetch the restaurant record directly from the repository
-    const restaurant = restaurantRepository.getRestaurantById(restaurantId);
+    const restaurant = await restaurantRepository.getRestaurantById(restaurantId);
 
     if (!restaurant) {
         return next(new appError("Restaurant not found", 404));

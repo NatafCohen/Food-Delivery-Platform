@@ -11,22 +11,22 @@ export const initOrderRepository = (storageInstance) => {
     storage = storageInstance;
 };
 
-export const createOrder = (order) => {
-    return storage.add('orders', order);
+export const createOrder = async (order) => {
+    return await storage.add('orders', order);
 };
 
-export const updateOrder = (id, updatedData) => {
-    return storage.update('orders', id, updatedData);
+export const updateOrder = async (id, updatedData) => {
+    return await storage.update('orders', id, updatedData);
 };
 
-export const deleteOrder = (id) => {
-    return storage.delete('orders', id);
+export const deleteOrder = async (id) => {
+    return await storage.delete('orders', id);
 };
 
-export const getOrdersByUserId = (userId) => {
-    return storage.filter('orders', order => order.userId === userId);
+export const getOrdersByUserId = async (userId) => {
+    return await storage.filter('orders', order => order.userId === userId);
 };
 
-export const getOrderById = (id) => {
-    return storage.find('orders', o => o.id === id);
+export const getOrderById = async (id) => {
+    return await storage.find('orders', o => o.id === id);
 };

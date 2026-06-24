@@ -1,4 +1,15 @@
 services:
+  mongo:
+    image: bitnami/mongodb:latest
+    ports:
+      - "27017:27017"
+    logging:
+      driver: "none"
+    environment:
+      - MONGODB_DATABASE=wolt
+      - ALLOW_EMPTY_PASSWORD=yes
+      - MONGODB_LOG_LEVEL=error
+      
   cpp_backend:
     build: 
       context: .
@@ -21,6 +32,7 @@ services:
       - PORT=${PORT:-3000}
       - CPP_SERVER_HOST=cpp_backend 
       - CPP_SERVER_PORT=${MY_CPP_PORT:-5000}
+      - MONGO_URI=mongodb://mongo:27017/wolt
   
   seeder:
     profiles: ["seed"]

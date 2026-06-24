@@ -8,7 +8,7 @@ import { Owner } from '../models/classes/owners.js';
 // registers a new owner
 export const registerOwner = async (username, password, restaurantName, restaurantAddress, location, openingHours, categories, restaurantImage) => {
     // check if owner already exists
-    const existingOwner = ownerRepository.getOwnerByUserName(username);
+    const existingOwner = await ownerRepository.getOwnerByUserName(username); 
     if (existingOwner) {
         return new appError("Username already exists.", 400);
     }
@@ -20,7 +20,6 @@ export const registerOwner = async (username, password, restaurantName, restaura
     await ownerRepository.addOwner(owner);
     // create the restaurant and link it to the owner
     const restaurant = await addRestaurantToOwner(id, restaurantName, restaurantAddress, location, openingHours, categories, restaurantImage);
-
     if (restaurant instanceof appError) {
         return restaurant;
     }
@@ -29,7 +28,7 @@ export const registerOwner = async (username, password, restaurantName, restaura
 
 // links a restaurant to an owner
 export const addRestaurantToOwner = async (ownerId, name, address, location, openingHours, categories, restaurantImage) => {
-    const owner = ownerRepository.getOwnerById(ownerId);
+    const owner = await ownerRepository.getOwnerById(ownerId); 
 
     if (!owner) {
         return new appError("Owner not found", 404);
@@ -53,7 +52,7 @@ export const addRestaurantToOwner = async (ownerId, name, address, location, ope
 
 // authenticates an owner against the stored scrambled password.
 export const loginOwner = async (username, password) => {
-    const owner = ownerRepository.getOwnerByUserName(username);
+    const owner = await ownerRepository.getOwnerByUserName(username); 
 
     if (!owner) {
         return new appError("Invalid username or password", 401);
@@ -70,11 +69,11 @@ export const loginOwner = async (username, password) => {
 };
 
 // retrieves owner info by ID
-export const getOwnerById = (id) => {
-    const owner = ownerRepository.getOwnerById(id);
+export const getOwnerById = async (id) => { 
+    const owner = await ownerRepository.getOwnerById(id); 
 
     if (!owner) {
-        return new appError("owner not found", 404);
+        return new appError("Owner not found", 404);
     }
     // filter out the password field
     const { password: _, ...ownerResponse } = owner;

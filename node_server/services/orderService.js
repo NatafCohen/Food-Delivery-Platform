@@ -6,8 +6,8 @@ import * as productService from './productService.js';
 import * as orderRepository from '../repositories/orderRepository.js';
 
 // Validates that all products exist in the restaurant menu
-const validateProductsInMenu = (restaurantId, products) => {
-    const restaurantMenu = productService.getAllProductsByRestaurant(restaurantId);
+const validateProductsInMenu = async (restaurantId, products) => { 
+    const restaurantMenu = await productService.getAllProductsByRestaurant(restaurantId); 
 
     const validProductIds = restaurantMenu.map(product => product.id);
 
@@ -39,14 +39,14 @@ const updateUserWatchList = async (userId, products, errorMessage) => {
 
 // Creates a new order 
 export const createOrder = async (userId, restaurantId, products) => {
-    const restaurant = restaurantService.getRestaurantById(restaurantId);
+    const restaurant = await restaurantService.getRestaurantById(restaurantId); 
 
     // ensure restaurant exists
     if (!restaurant) {
         return new appError("Restaurant not found", 404);
     }
 
-    const notValid = validateProductsInMenu(restaurantId, products);
+    const notValid = await validateProductsInMenu(restaurantId, products); 
     if (notValid) return notValid;
 
     const newOrderId = crypto.randomUUID();
@@ -58,7 +58,7 @@ export const createOrder = async (userId, restaurantId, products) => {
         products
     );
 
-    orderRepository.createOrder(newOrder);
+    await orderRepository.createOrder(newOrder); 
 
     // sync with user watched list
     const failedToUpdate = await updateUserWatchList(
@@ -66,21 +66,18 @@ export const createOrder = async (userId, restaurantId, products) => {
         products,
         "Failed to sync ordered products with C++ watch history"
     );
-
     if (failedToUpdate) return failedToUpdate;
-
     return newOrder;
 };
 
 // Returns all orders for a specific user
-export const getOrdersByUserId = (userId) => {
-    return orderRepository.getOrdersByUserId(userId);
+export const getOrdersByUserId = async (userId) => { 
+    return await orderRepository.getOrdersByUserId(userId); 
 };
 
-// Returns a specific order 
-export const getOrderById = (id, userId) => {
-    const order = orderRepository.getOrderById(id);
-
+// Returns a specific order
+export const getOrderById = async (id, userId) => { 
+    const order = await orderRepository.getOrderById(id); 
     if (!order) {
         return new appError("Order not found", 404);
     }
@@ -94,7 +91,7 @@ export const getOrderById = (id, userId) => {
 
 // Updates an order
 export const updateOrder = async (id, userId, updatedData) => {
-    const order = orderRepository.getOrderById(id);
+    const order = await orderRepository.getOrderById(id); 
 
     if (!order) {
         return new appError("Order not found", 404);
@@ -106,7 +103,7 @@ export const updateOrder = async (id, userId, updatedData) => {
 
     // if products are being updated, validate them again
     if (updatedData.products && Array.isArray(updatedData.products)) {
-        const notValid = validateProductsInMenu(
+        const notValid = await validateProductsInMenu( 
             order.restaurantId,
             updatedData.products
         );
@@ -122,11 +119,9 @@ export const updateOrder = async (id, userId, updatedData) => {
         if (failedToUpdate) return failedToUpdate;
     }
 
-    return orderRepository.updateOrder(id, updatedData);
-};
-
-// Deletes an order 
-export const deleteOrder = (id, userId) => {
+    return await orderRepository.updateOrder(id, updatedData); }
+    // Deletes an order 
+export const deleteOrder = async (id, userId) => {
     const order = orderRepository.getOrderById(id);
 
     if (!order) {
@@ -137,5 +132,6 @@ export const deleteOrder = (id, userId) => {
         return new appError("Unauthorized to delete this order", 403);
     }
 
-    return orderRepository.deleteOrder(id);
+    return await orderRepository.deleteOrder(id);
+
 };

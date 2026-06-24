@@ -11,22 +11,22 @@ export const initOwnerRepository = (storageInstance) => {
     storage = storageInstance;
 };
 
-export const addOwner = (owner) => {
-    return storage.add('owners', owner);
+export const addOwner = async (owner) => {
+    return await storage.add('owners', owner);
 };
 
-export const deleteOwner = (id) => {
-    return storage.delete('owners', id);
+export const deleteOwner = async (id) => {
+    return await storage.delete('owners', id);
 };
 
-export const updateOwner = (id, updatedData) => {
-    return storage.update('owners', id, updatedData);
+export const updateOwner = async (id, updatedData) => {
+    return await storage.update('owners', id, updatedData);
 };
 
-export const getOwnerById = (id) => {
-    return storage.find('owners', o => o.id === id);
+export const getOwnerById = async (id) => {
+    return await storage.find('owners', o => o.id === id);
 };
 
-export const getOwnerByUserName = (username) => {
-    return storage.find('owners', o => o.name === username);
+export const getOwnerByUserName = async (username) => {
+    return await storage.find('owners', o => o.name === username);
 };
