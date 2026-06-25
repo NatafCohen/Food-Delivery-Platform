@@ -11,22 +11,24 @@ export const initUserRepository = (storageInstance) => {
     storage = storageInstance;
 };
 
-export const addUser = (user) => {
-    return storage.add('users', user);
+export const addUser = async (user) => {
+    return await storage.add('users', user);
 };
 
-export const deleteUser = (id) => {
-    return storage.delete('users', id);
+
+export const deleteUser = async (id) => {
+    return await storage.delete('users', id);
 };
 
-export const updateUser = (id, updatedData) => {
-    return storage.update('users', id, updatedData);
+export const updateUser = async (id, updatedData) => {
+    return await storage.update('users', id, updatedData);
 };
 
-export const getUserById = (id) => {
-    return storage.find('users', u => u.id === id);
+export const getUserById = async (id) => {
+    return await storage.find('users', u => u.id === id);
 };
 
-export const getUserByUsername = (username) => {
-    return storage.find('users', u => u.name === username);
+export const getUserByUsername = async (username) => {
+    return await storage.find('users', u => u.name === username);
+
 };

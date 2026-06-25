@@ -31,11 +31,12 @@ export const createOrder = async (req, res, next) => {
         return next(new appError("Failed to sync ordered products with C++ watch history", 500));
     }
 };
+
 // Returns all orders belonging to the authenticated user.
-export const getUserOrders = (req, res, next) => {
+export const getUserOrders = async (req, res, next) => { 
     const userId = req.user.id; 
     try {
-        const userOrders = orderService.getOrdersByUserId(userId);
+        const userOrders = await orderService.getOrdersByUserId(userId); 
         return res.status(200).json(userOrders);
     } catch (error) {
         return next(error);

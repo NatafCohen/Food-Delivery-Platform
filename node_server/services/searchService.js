@@ -2,14 +2,14 @@ import * as searchRepository from '../repositories/searchRepository.js';
 import { appError } from '../middleware/appError.js';
 
 // Performs global search across restaurant/products
-export const searchAll = (query) => {
+export const searchAll = async (query) => { 
     // empty query returns no results
     if (!query || query.trim() === "") {
         return [];
     }
 
     try {
-        const results = searchRepository.searchAll(query);
+        const results = await searchRepository.searchAll(query); 
 
         // safety check for repository failure
         if (!results) {

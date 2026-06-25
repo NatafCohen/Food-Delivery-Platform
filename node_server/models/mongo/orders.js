@@ -4,11 +4,10 @@ const orderSchema = new mongoose.Schema({
     id: { type: String, required: true, unique: true },
     userId: { type: String, required: true },         
     restaurantId: { type: String, required: true },   
-    products: [
-        {
-            productId: { type: String, required: true }, required: true
-        }
-    ],
+    products: { 
+    type: [String], 
+    required: true 
+    },
     status: { type: String, default: 'pending' }
 }, { timestamps: true });
 

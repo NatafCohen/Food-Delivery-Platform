@@ -11,32 +11,32 @@ export const initProductRepository = (storageInstance) => {
     storage = storageInstance; 
 };
 
-export const createProduct = (product) => {
-    return storage.add('products', product);
+export const createProduct = async (product) => {
+    return await storage.add('products', product);
 };
 
-export const updateProduct = (id, updatedData) => {
-    return storage.update('products', id, updatedData);
+export const updateProduct = async (id, updatedData) => {
+    return await storage.update('products', id, updatedData);
 };
 
-export const deleteProduct = (id) => {
-    return storage.delete('products', id);
+export const deleteProduct = async (id) => {
+    return await storage.delete('products', id);
 };
 
-export const getProductsByRestaurantId = (restaurantId) => {
-    return storage.filter('products', p => p.restaurantId === restaurantId);
+export const getProductsByRestaurantId = async (restaurantId) => {
+    return await storage.filter('products', p => p.restaurantId === restaurantId);
 };
 
-export const getProductById = (id) => {
-    return storage.find('products', p => p.id === id);
+export const getProductById = async (id) => {
+    return await storage.find('products', p => p.id === id);
 };
 
-export const getAllProducts = () => {
-    return storage.filter('products', () => true);    
+export const getAllProducts = async () => {
+    return await storage.filter('products', () => true);    
 };
 
-export const deleteProductsByRestaurantId = (restaurantId) => {
+export const deleteProductsByRestaurantId = async (restaurantId) => {
     const remainingProducts = storage.filter('products', p => p.restaurantId !== restaurantId);
-    storage.setCollection('products', remainingProducts);
+    await storage.setCollection('products', remainingProducts);
 
 };

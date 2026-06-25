@@ -12,12 +12,11 @@ const addOpenStatus = (restaurant) => {
     };
 };
 
-
 // Returns all restaurants
-export const getAll = (req, res, next) => {
+export const getAll = async (req, res, next) => { 
     try {
         const { lat, lng } = req.query;
-        const restaurants = restaurantService.getAllRestaurants(lat, lng);
+        const restaurants = await restaurantService.getAllRestaurants(lat, lng); 
         const restaurantsWithStatus = restaurants.map(addOpenStatus);
         return res.status(200).json(restaurantsWithStatus);
     } catch (error) {
@@ -26,10 +25,10 @@ export const getAll = (req, res, next) => {
 };
 
 // Returns details of a specific restaurant.
-export const getById = (req, res, next) => {
+export const getById = async (req, res, next) => { 
     const { id } = req.params;
     try {
-        const restaurant = restaurantService.getRestaurantById(id);
+        const restaurant = await restaurantService.getRestaurantById(id);
         if (restaurant instanceof appError) return next(restaurant);
         return res.status(200).json(addOpenStatus(restaurant));
     } catch (error) {
@@ -139,23 +138,23 @@ export const remove = async (req, res, next) => {
 };
 
 // filters open restaurants
-export const getOpenOnly = (req, res, next) => {
+export const getOpenOnly = async (req, res, next) => { 
     try {
         const { lat, lng } = req.query;
-        const openRestaurants = restaurantService.getOpenRestaurants(lat, lng);
-                return res.status(200).json(openRestaurants.map(addOpenStatus));
+        const openRestaurants = await restaurantService.getOpenRestaurants(lat, lng); 
+        return res.status(200).json(openRestaurants.map(addOpenStatus));
     } catch (error) {
         return next(error);
     }
 };
 
 // filters by category
-export const getByCategory = (req, res, next) => {
+export const getByCategory = async (req, res, next) => { 
     try {
         const { category } = req.params;
-        const Restaurants = restaurantService.getRestaurantByCategory(category);
+        const Restaurants = await restaurantService.getRestaurantByCategory(category); 
         const restaurantsWithStatus = Restaurants.map(addOpenStatus);
-                return res.status(200).json(restaurantsWithStatus);
+        return res.status(200).json(restaurantsWithStatus);
     } catch (error) {
         return next(error);
     }
