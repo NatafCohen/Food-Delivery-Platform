@@ -1,0 +1,5 @@
+.env
+node_modules
+node_server/node_modules
+react_app/node_modules
+react_native/node_modules
