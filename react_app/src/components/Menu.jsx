@@ -40,14 +40,24 @@ export default function Menu({ restaurantId, addToCart }) {
 
     const groupedMenu = groupMenuByCategory(menu);
 
-    const handleAction = (product, action) => {
+    const handleAction = async (product, action) => {
         // if they aren't signed in, show the login warning.
         if (!user) {
             setShowLoginPrompt(true);
             return;
         }
 
-        if (action === 'details') setSelectedProduct(product);
+        if (action === 'details'){
+             try {
+            const response = await AuthenticatedFetch(`/api/restaurants/${restaurantId}/products/${product.id}`);
+            if (response.ok) {
+                const detailedProduct = await response.json();
+                setSelectedProduct(detailedProduct);
+            }
+        } catch (error) {
+            console.error("Error fetching product:", error);
+        }
+    }
         if (action === 'add') setAddingProduct(product);
     };
 

@@ -7,6 +7,7 @@ import RestaurantCard from '../../components/RestaurantCard';
 import { CATEGORIES, getIconForCategory } from '../../utils/RestaurantUtils';
 import MenuScreen from '../../components/MenuScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import HomeHeader from '../../components/HomeHeader';
 
 export default function RestaurantList() {
@@ -70,8 +71,8 @@ export default function RestaurantList() {
 
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: '#fff', marginTop: Platform.OS === 'ios' ? -50 : 0 }} edges={['top']}>
+            <StatusBar style="dark" />
             <HomeHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-
             <View style={styles.container}>
                 {noRestaurantsMessage && (
                     <View style={styles.alertContainer}>
@@ -152,7 +153,7 @@ export default function RestaurantList() {
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: '#fff' },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    categoryNavWrapper: { paddingVertical: 12, borderBottomWidth: 1,  borderBottomColor: '#f0f0f0' },
+    categoryNavWrapper: { paddingVertical: 12, borderBottomWidth: 1,  borderBottomColor: '#f0f0f0', marginBottom: 15, },
     categoryNav: { paddingHorizontal: 16, gap: 16 },
     categoryBtn: { alignItems: 'center', width: 75 },
     iconCircle: { width: 55, height: 55, borderRadius: 27.5, backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center' },
