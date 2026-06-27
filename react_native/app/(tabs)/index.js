@@ -8,6 +8,7 @@ import { CATEGORIES, getIconForCategory } from '../../utils/RestaurantUtils';
 import MenuScreen from '../../components/MenuScreen';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import HomeHeader from '../../components/HomeHeader';
 
 export default function RestaurantList() {
     const { user, token } = useAuth();
@@ -15,6 +16,7 @@ export default function RestaurantList() {
     const [restaurants, setRestaurants] = useState([]);
     const [noRestaurantsMessage, setNoRestaurantsMessage] = useState(null);
     const [selectedRestaurant, setSelectedRestaurant] = useState(null); 
+    const [searchQuery, setSearchQuery] = useState('');
     const flatListRef = useRef(null);
 
     useEffect(() => {
@@ -48,7 +50,11 @@ export default function RestaurantList() {
     const handleCategoryClick = (id) => {
         setNoRestaurantsMessage(null);
         const section = sections.find(s => s.id === id);
-        const filtered = restaurants.filter(r => section.filter(r));
+        const filtered = restaurants.filter(r => {
+            const matchesCategory = section.filter(r);
+            const matchesSearch = r.name?.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchesCategory && (searchQuery === '' || matchesSearch);
+        });
 
         if (filtered.length === 0) {
             setNoRestaurantsMessage(`No restaurants available in this category.`);
@@ -64,65 +70,82 @@ export default function RestaurantList() {
     if (isLoading) return <View style={styles.center}><ActivityIndicator size="large" color="#FF3254" /></View>;
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff'}} edges={['top']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff', marginTop: Platform.OS === 'ios' ? -50 : 0 }} edges={['top']}>
             <StatusBar style="dark" />
-        <View style={styles.container}>
-            {noRestaurantsMessage && (
-                <View style={styles.alertContainer}>
-                    <Text style={styles.alertText}>{noRestaurantsMessage}</Text>
+            <HomeHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            <View style={styles.container}>
+                {noRestaurantsMessage && (
+                    <View style={styles.alertContainer}>
+                        <Text style={styles.alertText}>{noRestaurantsMessage}</Text>
+                    </View>
+                )}
+
+                <View style={styles.categoryNavWrapper}>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryNav}>
+                        {sections.map(sec => (
+                            <Pressable key={sec.id} style={styles.categoryBtn} onPress={() => handleCategoryClick(sec.id)}>
+                                <View style={styles.iconCircle}>
+                                    <Text style={styles.iconText}>{getIconForCategory(sec.id)}</Text>
+                                </View>
+                                <Text style={styles.categoryLabel}>{sec.title}</Text>
+                            </Pressable>
+                        ))}
+                    </ScrollView>
                 </View>
-            )}
 
-            <View style={styles.categoryNavWrapper}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryNav}>
-                    {sections.map(sec => (
-                        <Pressable key={sec.id} style={styles.categoryBtn} onPress={() => handleCategoryClick(sec.id)}>
-                            <View style={styles.iconCircle}>
-                                <Text style={styles.iconText}>{getIconForCategory(sec.id)}</Text>
-                            </View>
-                            <Text style={styles.categoryLabel}>{sec.title}</Text>
-                        </Pressable>
-                    ))}
-                </ScrollView>
+                {searchQuery.length > 0 && restaurants.filter(r => 
+                    r.name?.toLowerCase().includes(searchQuery.toLowerCase())
+                ).length === 0 ? (
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>No restaurants found for "{searchQuery}"</Text>
+                    </View>
+                ) : (
+                    <FlatList
+                        ref={flatListRef}
+                        data={sections}
+                        keyExtractor={(item) => item.id}
+                        keyboardShouldPersistTaps="handled"
+                        renderItem={({ item: section }) => {
+                            const filteredData = restaurants.filter(r => {
+                                const matchesCategory = section.filter(r);
+                                const matchesSearch = r.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                                      r.description?.toLowerCase().includes(searchQuery.toLowerCase());
+                                return matchesCategory && (searchQuery === '' || matchesSearch);
+                            });
+
+                            if (filteredData.length === 0) return null;
+
+                            return (
+                                <View style={styles.sectionContainer}>
+                                    <Text style={styles.sectionTitle}>{section.title}</Text>
+                                    <FlatList
+                                        horizontal
+                                        data={filteredData}
+                                        keyExtractor={(rest) => rest.id}
+                                        showsHorizontalScrollIndicator={false}
+                                        keyboardShouldPersistTaps="handled"
+                                        renderItem={({ item: rest }) => (
+                                            <View style={styles.cardWrapper}>
+                                                <RestaurantCard 
+                                                    rest={rest} 
+                                                    user={user} 
+                                                    onPress={() => setSelectedRestaurant(rest)} 
+                                                />
+                                            </View>
+                                        )}
+                                    />
+                                </View>
+                            );
+                        }}
+                    />
+                )}
+
+                <MenuScreen 
+                    visible={!!selectedRestaurant}
+                    restaurantId={selectedRestaurant ? selectedRestaurant.id : null} 
+                    onClose={() => setSelectedRestaurant(null)} 
+                />
             </View>
-
-            <FlatList
-                ref={flatListRef}
-                data={sections}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item: section }) => {
-                    const filteredData = restaurants.filter(r => section.filter(r));
-                    if (filteredData.length === 0) return null;
-                    return (
-                        <View style={styles.sectionContainer}>
-                            <Text style={styles.sectionTitle}>{section.title}</Text>
-                            <FlatList
-                                horizontal
-                                data={filteredData}
-                                keyExtractor={(rest) => rest.id}
-                                showsHorizontalScrollIndicator={false}
-                                renderItem={({ item: rest }) => (
-                                    <View style={styles.cardWrapper}>
-                                        <RestaurantCard 
-                                            rest={rest} 
-                                            user={user} 
-                                            onPress={() => setSelectedRestaurant(rest)} 
-                                        />
-                                    </View>
-                                )}
-                            />
-                        </View>
-                    );
-                }}
-            />
-
-            {/* ה-Modal של התפריט */}
-            <MenuScreen 
-                visible={!!selectedRestaurant}
-                restaurantId={selectedRestaurant ? selectedRestaurant.id : null} 
-                onClose={() => setSelectedRestaurant(null)} 
-            />
-        </View>
         </SafeAreaView>
     );
 }
@@ -140,5 +163,7 @@ const styles = StyleSheet.create({
     sectionTitle: { fontSize: 19, fontWeight: 'bold', marginHorizontal: 16, marginBottom: 12 },
     cardWrapper: { width: 300, marginHorizontal: 8 },
     alertContainer: { position: 'absolute', top: 50, left: 20, right: 20, zIndex: 999, backgroundColor: '#FF3254', padding: 10, borderRadius: 25, alignItems: 'center' },
-    alertText: { color: '#fff', fontWeight: 'bold' }
+    alertText: { color: '#fff', fontWeight: 'bold' },
+    emptyContainer: { marginTop: 50, alignItems: 'center', padding: 20},
+    emptyText: { fontSize: 16, color: '#8E8E93', textAlign: 'center'}
 });
