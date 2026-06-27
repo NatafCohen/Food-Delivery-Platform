@@ -3,7 +3,6 @@ import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { API_URL } from '../apiConfig';
 import { getIconForCategory } from '../utils/RestaurantUtils';
 
-// --- הפונקציה שביקשת ---
 export const RestaurantStatusBadge = ({ isOpen, closingSoon }: { isOpen: boolean; closingSoon?: boolean }) => {
     const statusText = isOpen ? (closingSoon ? 'Closing Soon' : 'Open') : 'Closed';
     const bgColor = isOpen ? (closingSoon ? '#FFF3E0' : '#E8F5E9') : '#FFEDEF';
