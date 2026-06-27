@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../apiConfig';
 import { AuthenticatedFetch } from './AuthenticatedFetch'; 
@@ -15,6 +15,36 @@ const fetchUserDetails = async (role, userId, currentToken) => {
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const loadStorageData = async () => {
+            try {
+                const storedToken = await AsyncStorage.getItem('token');
+                if (storedToken) {
+                    const username = await AsyncStorage.getItem('username');
+                    const role = await AsyncStorage.getItem('role');
+                    const userId = await AsyncStorage.getItem('userId');
+                    const avatar = await AsyncStorage.getItem('avatar');
+                    const addressesStr = await AsyncStorage.getItem('addresses');
+
+                    setToken(storedToken);
+                    setUser({ 
+                        id: userId, 
+                        username, 
+                        role, 
+                        avatar, 
+                        addresses: addressesStr ? JSON.parse(addressesStr) : [] 
+                    });
+                }
+            } catch (error) {
+                console.error("Error loading data from local storage:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        loadStorageData();
+    }, []);
 
     const logout = async () => {
         setToken(null);
@@ -99,7 +129,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, token, logout, login, switchActiveAddress, setUser, setToken }}>
+        <AuthContext.Provider value={{ user, token, isLoading, logout, login, switchActiveAddress, setUser, setToken }}>
             {children}
         </AuthContext.Provider>
     );
