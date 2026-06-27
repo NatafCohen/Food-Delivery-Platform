@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../apiConfig';
 import { AuthenticatedFetch } from './AuthenticatedFetch'; 
 
@@ -15,9 +16,22 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
 
-    const logout = () => {
+    const logout = async () => {
         setToken(null);
         setUser(null);
+
+        try {
+            await AsyncStorage.multiRemove([
+                'token', 
+                'username', 
+                'role', 
+                'userId',
+                'addresses',
+                'avatar'
+            ]);
+        } catch (error) {
+            console.error("Error clearing local storage:", error);
+        }
     };
 
     const switchActiveAddress = async (selectedAddressId) => {
@@ -66,6 +80,18 @@ export const AuthProvider = ({ children }) => {
             }
 
             setUser({ id: userId, username, role, avatar, addresses });
+            try {
+                await AsyncStorage.setItem('token', jwtToken);
+                await AsyncStorage.setItem('username', username);
+                await AsyncStorage.setItem('role', role);
+                await AsyncStorage.setItem('userId', userId);
+                await AsyncStorage.setItem('addresses', JSON.stringify(addresses));
+                if (avatar) {
+                    await AsyncStorage.setItem('avatar', avatar);
+                }
+            } catch (storageError) {
+                console.error("Error saving data to async storage:", storageError);
+            }
             return { success: true };
         } catch (error) {
             return { success: false, error: error.message };
