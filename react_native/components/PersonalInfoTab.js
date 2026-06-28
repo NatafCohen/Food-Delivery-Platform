@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { useAuth } from '../context/AuthContext'; // ודאי שהנתיב נכון
+import { useAuth } from '../context/AuthContext';
+import { API_URL } from '../apiConfig';
 
 export default function PersonalInfoTab({ userData, onRefresh }) {
     const { setUser } = useAuth();
@@ -12,7 +13,7 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
 
     const handleUpdate = async () => {
         try {
-            const response = await fetch('YOUR_API_URL/api/users', {
+            const response = await fetch(`${API_URL}/api/users`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(form)
