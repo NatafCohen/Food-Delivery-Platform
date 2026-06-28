@@ -12,13 +12,22 @@ export default function RegisterScreen() {
     const router = useRouter();
     const [isOwner, setIsOwner] = useState(false);
 
-    return (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <KeyboardAvoidingView 
-                style={globalStyles.container} 
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            >
-                <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 40 }}>
+    const content = (
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={
+            Platform.OS === 'ios'
+                ? 'padding'
+                : Platform.OS === 'android'
+                ? 'height'
+                : undefined
+            }
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
+        >
+                <ScrollView 
+                    contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+                    keyboardShouldPersistTaps="handled"    
+                >
                     <View style={globalStyles.card}>
                         <Text style={globalStyles.title}>
                             {isOwner ? 'Owner Register' : 'User Register'}
@@ -55,6 +64,13 @@ export default function RegisterScreen() {
                     </View>
                 </ScrollView>
             </KeyboardAvoidingView>
-        </TouchableWithoutFeedback>
+    )
+    
+    return Platform.OS === 'web' ? (
+        content
+    ) : (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        {content}
+    </TouchableWithoutFeedback>
     );
 }

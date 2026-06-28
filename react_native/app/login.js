@@ -43,11 +43,17 @@ export default function LoginScreen() {
         }
     };
 
-    return (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <KeyboardAvoidingView 
-                style={globalStyles.container} 
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    const content = (
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={
+                Platform.OS === 'ios'
+                    ? 'padding'
+                    : Platform.OS === 'android'
+                    ? 'height'
+                    : undefined
+                }
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             >
                 <View style={globalStyles.card}>
                     <Text style={globalStyles.title}>
@@ -133,6 +139,13 @@ export default function LoginScreen() {
                     </View>
                 </View>
             </KeyboardAvoidingView>
+    )
+
+    return Platform.OS === 'web' ? (
+            content
+        ) : (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            {content}
         </TouchableWithoutFeedback>
-    );
+        );
 }
