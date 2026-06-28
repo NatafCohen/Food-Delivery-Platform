@@ -11,11 +11,15 @@ function RootLayoutNav() {
 
     useEffect(() => {
         if (isLoading) return;
-        const inAuthGroup = segments[0] === 'login' || segments[0] === 'register';
+        
+        const isPublicRoute = 
+            segments[0] === 'login' || 
+            segments[0] === 'register' || 
+            segments[0] === '(tabs)';
 
-        if (!token && !inAuthGroup) {
+        if (!token && !isPublicRoute) {
             router.replace('/login');
-        } else if (token && inAuthGroup) {
+        } else if (token && (segments[0] === 'login' || segments[0] === 'register')) {
             if (user?.role === 'owner') {
                 router.replace('/owner-home');
             } else {
