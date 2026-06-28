@@ -67,7 +67,7 @@ export default function LoginScreen() {
                         >
                             <Text style={[
                                 globalStyles.btnSecondaryText, 
-                                !isOwner && { color: '#121212' }
+                                !isOwner && { color: '#ffffff' }
                             ]}>User</Text>
                         </TouchableOpacity>
 
@@ -81,7 +81,7 @@ export default function LoginScreen() {
                         >
                             <Text style={[
                                 globalStyles.btnSecondaryText, 
-                                isOwner && { color: '#121212' }
+                                isOwner && { color: '#ffffff' }
                             ]}>Owner</Text>
                         </TouchableOpacity>
                     </View>

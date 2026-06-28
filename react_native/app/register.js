@@ -41,7 +41,7 @@ export default function RegisterScreen() {
                         </View>
 
                         {isOwner ? (
-                            <Text style={{color: 'white', textAlign: 'center'}}>Owner form coming soon...</Text>
+                            <OwnerRegisterForm />
                         ) : (
                             <UserRegisterForm />
                         )}
