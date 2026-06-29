@@ -4,6 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { API_URL } from '../apiConfig';
+
+import { StatusBar } from 'react-native'; 
+
 
 export default function HomeHeader({ searchQuery, setSearchQuery }) {
   const { user, switchActiveAddress } = useAuth();
@@ -19,6 +23,7 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
 
   return (
     <SafeAreaView style={styles.headerContainer}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
       <View style={styles.topRow}>
         
         <View style={styles.addressContainer}>
@@ -44,7 +49,7 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
         {user ? (
           <TouchableOpacity onPress={() => router.push('/profile')}>
             {user.image ? (
-              <Image source={{ uri: user.image }} style={styles.avatar} />
+              <Image source={{ uri: user?.image  }}   style={styles.avatar} />
             ) : (
               <View style={[styles.avatar, { justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.2)' }]}>
                  <Ionicons name="person" size={24} color="#FFF" />
@@ -110,10 +115,10 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
 
 const styles = StyleSheet.create({
   headerContainer: {
-    backgroundColor: '#00A3FF',
+    backgroundColor: '#00C2E8',
     paddingHorizontal: 16,
-    paddingBottom: 16,
-    paddingTop: 10,
+    paddingBottom: 0,
+    paddingTop: 0,
   },
   topRow: {
     flexDirection: 'row',

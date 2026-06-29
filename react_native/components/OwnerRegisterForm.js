@@ -81,6 +81,24 @@ export default function OwnerRegisterForm() {
         if (validateStep1()) setStep(2);
     };
 
+    const pickImage = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaType.Images,
+            allowsEditing: true,
+            base64: true,
+            quality: 0.7,
+        });
+
+        if (!result.canceled) {
+            const base64 = result.assets[0].base64;
+            setFormData(prev => ({
+                ...prev,
+                image: `data:image/jpeg;base64,${base64}`
+            }));
+        }
+    };
+
+
     const handleSubmit = async () => {
         if (!validateStep2()) return;
         setLoading(true);
@@ -101,7 +119,7 @@ export default function OwnerRegisterForm() {
                     },
                     openingHours: formData.openingHours,
                     categories: formData.categories,
-                    restaurantImage: '/images/defaultRestaurant.png'
+                    image: formData.image || '/images/defaultRestaurant.png'
                 }),
             });
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { globalStyles, colors } from '../styles/theme';
 import { API_URL } from '../apiConfig';
@@ -7,6 +8,7 @@ import { API_URL } from '../apiConfig';
 export default function UserRegisterForm() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+
     const [formData, setFormData] = useState({
         username: '', 
         displayName: '', 
@@ -14,9 +16,32 @@ export default function UserRegisterForm() {
         address: '', 
         password: '', 
         confirmPassword: '',
-        location: { lat: '', lng: '' }
+        location: { lat: '', lng: '' },
+        image: '' 
     });
+
     const [errors, setErrors] = useState({});
+
+    const pickImage = async () => {
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) return;
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            base64: true,
+            quality: 0.7,
+        });
+
+        if (!result.canceled) {
+            const asset = result.assets[0];
+
+            setFormData(prev => ({
+                ...prev,
+                image: `data:image/jpeg;base64,${asset.base64}`
+            }));
+        }
+    };
 
     const handleInputChange = (name, value) => {
         setFormData(prev => ({ ...prev, [name]: value }));
@@ -59,7 +84,7 @@ export default function UserRegisterForm() {
                         lat: parseFloat(formData.location.lat) || 0, 
                         lng: parseFloat(formData.location.lng) || 0 
                     },
-                    image: '/images/defaultUser.png'
+                    image: formData.image || '/images/defaultUser.png'
                 }),
             });
 
@@ -85,6 +110,15 @@ export default function UserRegisterForm() {
         <View>
             {errors.submit ? <Text style={globalStyles.errorText}>{errors.submit}</Text> : null}
 
+            <TouchableOpacity
+                onPress={pickImage}
+                style={[globalStyles.btnPrimary, { marginBottom: 16 }]}
+            >
+                <Text style={globalStyles.btnPrimaryText}>
+                    {formData.image ? "Change Image" : "Pick Profile Image"}
+                </Text>
+            </TouchableOpacity>
+
             <View>
                 <Text style={globalStyles.inputLabel}>Username</Text>
                 <TextInput
@@ -93,7 +127,6 @@ export default function UserRegisterForm() {
                     placeholderTextColor={colors.textMuted}
                     value={formData.username}
                     onChangeText={(text) => handleInputChange('username', text)}
-                    autoCapitalize="none"
                 />
             </View>
 
@@ -135,9 +168,7 @@ export default function UserRegisterForm() {
                 <View style={{ flex: 1 }}>
                     <Text style={globalStyles.inputLabel}>Latitude</Text>
                     <TextInput
-                        style={[globalStyles.input, { marginBottom: 0 }, errors.lat && { borderColor: colors.danger }]}
-                        placeholder="e.g. 32.0853"
-                        placeholderTextColor={colors.textMuted}
+                        style={[globalStyles.input, errors.lat && { borderColor: colors.danger }]}
                         keyboardType="numeric"
                         value={formData.location.lat}
                         onChangeText={(text) => handleLocationChange('lat', text)}
@@ -146,9 +177,7 @@ export default function UserRegisterForm() {
                 <View style={{ flex: 1 }}>
                     <Text style={globalStyles.inputLabel}>Longitude</Text>
                     <TextInput
-                        style={[globalStyles.input, { marginBottom: 0 }, errors.lng && { borderColor: colors.danger }]}
-                        placeholder="e.g. 34.7818"
-                        placeholderTextColor={colors.textMuted}
+                        style={[globalStyles.input, errors.lng && { borderColor: colors.danger }]}
                         keyboardType="numeric"
                         value={formData.location.lng}
                         onChangeText={(text) => handleLocationChange('lng', text)}
@@ -160,11 +189,9 @@ export default function UserRegisterForm() {
                 <Text style={globalStyles.inputLabel}>Password</Text>
                 <TextInput
                     style={[globalStyles.input, errors.password && { borderColor: colors.danger }]}
-                    placeholder="Password"
-                    placeholderTextColor={colors.textMuted}
+                    secureTextEntry
                     value={formData.password}
                     onChangeText={(text) => handleInputChange('password', text)}
-                    secureTextEntry
                 />
             </View>
 
@@ -172,11 +199,9 @@ export default function UserRegisterForm() {
                 <Text style={globalStyles.inputLabel}>Confirm Password</Text>
                 <TextInput
                     style={[globalStyles.input, errors.confirmPassword && { borderColor: colors.danger }]}
-                    placeholder="Re-enter your password"
-                    placeholderTextColor={colors.textMuted}
+                    secureTextEntry
                     value={formData.confirmPassword}
                     onChangeText={(text) => handleInputChange('confirmPassword', text)}
-                    secureTextEntry
                 />
             </View>
 
@@ -185,7 +210,10 @@ export default function UserRegisterForm() {
                 onPress={handleSubmit}
                 disabled={loading}
             >
-                {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={globalStyles.btnPrimaryText}>Register</Text>}
+                {loading 
+                    ? <ActivityIndicator color={colors.primary} /> 
+                    : <Text style={globalStyles.btnPrimaryText}>Register</Text>
+                }
             </TouchableOpacity>
         </View>
     );

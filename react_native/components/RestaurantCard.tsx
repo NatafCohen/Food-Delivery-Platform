@@ -51,9 +51,7 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
         <Pressable style={styles.card} onPress={onPress}>
             <Image
                 source={{
-                    uri: restaurant.image?.startsWith('http')
-                        ? restaurant.image
-                        : `${API_URL}/${restaurant.image?.replace(/^\//, '')}`
+                    uri: restaurant?.image
                 }}
                 style={{ width: '100%', height: 150, borderTopLeftRadius: 15, borderTopRightRadius: 15 }}
             />
