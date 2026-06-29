@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
+import { View, Text, Image, Pressable } from 'react-native';
 import { API_URL } from '../apiConfig';
 import { getIconForCategory } from '../utils/RestaurantUtils';
+import { Ionicons } from '@expo/vector-icons';
+import { restaurantCardStyles as styles } from '../styles/restaurantCardStyles';
 
 export const RestaurantStatusBadge = ({ isOpen, closingSoon }: { isOpen: boolean; closingSoon?: boolean }) => {
     const statusText = isOpen ? (closingSoon ? 'Closing Soon' : 'Open') : 'Closed';
@@ -36,11 +38,13 @@ interface RestaurantCardProps {
         closingSoon?: boolean;
     };
     user: any;
+    isFavorite?: boolean;
+    toggleFavorite?: () => void;
     onDelete?: (id: string) => void;
     onPress: () => void;
 }
 
-export default function RestaurantCard({ rest, user, onDelete, onPress }: RestaurantCardProps) {
+export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite, onDelete, onPress }: RestaurantCardProps) {
     const restaurant = rest || {};
 
     return (
@@ -55,7 +59,26 @@ export default function RestaurantCard({ rest, user, onDelete, onPress }: Restau
             />
 
             <View style={styles.body}>
-                <Text style={styles.name} numberOfLines={1}>{restaurant.name || 'Unnamed Restaurant'}</Text>
+                <View style={styles.headerRow}>
+                    <Text style={styles.name} numberOfLines={1}>{restaurant.name || 'Unnamed Restaurant'}</Text>
+                    
+                    {user && toggleFavorite && (
+                        <Pressable 
+                            onPress={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite();
+                            }}
+                            style={styles.favoriteButton}
+                        >
+                            <Ionicons 
+                                name={isFavorite ? "star" : "star-outline"} 
+                                size={24} 
+                                color={isFavorite ? "#FFC107" : "#a0a0a0"} 
+                            />
+                        </Pressable>
+                    )}
+                </View>
+
                 <Text style={styles.address}>📍 {restaurant.address}</Text>
 
                 <View style={styles.badgeRow}>
@@ -87,48 +110,3 @@ export default function RestaurantCard({ rest, user, onDelete, onPress }: Restau
         </Pressable>
     );
 }
-
-const styles = StyleSheet.create({
-    card: {
-        backgroundColor: '#fff',
-        borderRadius: 15,
-        marginBottom: 16,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.15,
-        shadowRadius: 5,
-        elevation: 5,
-        borderWidth: 0.7,
-        borderColor: '#eee',
-    },
-    body: { padding: 16 },
-    name: { fontSize: 18, fontWeight: 'bold', color: '#333', marginBottom: 4 },
-    address: { fontSize: 12, marginBottom: 12, marginTop: 4, color: '#666', opacity: 0.8 },
-    badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-    categoryBadge: {
-        backgroundColor: '#f8f9fa',
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: 20,
-        elevation: 2,
-    },
-    categoryBadgeText: { fontSize: 12 },
-    badgeContainer: {
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-        borderRadius: 12,
-        alignSelf: 'flex-start', 
-        marginBottom: 8,
-    },
-    badgeTextStatus: { fontSize: 12, fontWeight: 'bold' },
-    buttonContainer: { alignItems: 'flex-end', marginTop: 8 },
-    deleteButton: {
-        backgroundColor: '#f5f5f5',
-        paddingVertical: 6,
-        paddingHorizontal: 12,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: '#ccc',
-    },
-    deleteButtonText: { color: '#333', fontSize: 13, fontWeight: '600' }
-});

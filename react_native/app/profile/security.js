@@ -1,60 +1,64 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import { validatePassword } from '../../utils/validators';
 import PasswordInput from '../../components/PasswordInput';
+import { Ionicons } from '@expo/vector-icons';
+import { securityStyles as styles } from '../../styles/securityStyles';
+
 
 export default function SecurityScreen() {
-    const { user } = useAuth();
+    const { user, token } = useAuth();
+    const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
 
     const handleChangePassword = async () => {
         const passErr = validatePassword(form.newPassword);
-        if (passErr) {
-            Alert.alert("Error", passErr);
-            return;
-        }
-
-        if (form.newPassword !== form.confirmPassword) {
-            Alert.alert("Error", "New passwords do not match");
-            return;
-        }
+        if (passErr) return Platform.OS === 'web' ? window.alert(passErr) : Alert.alert("Error", passErr);
+        if (form.newPassword !== form.confirmPassword) return Platform.OS === 'web' ? window.alert("Passwords do not match") : Alert.alert("Error", "Passwords do not match");
 
         try {
-            const response = await AuthenticatedFetch(`/api/users/${user.id}/password`, {
+            const response = await AuthenticatedFetch(`/api/users/${user.id}/password`, token, {
                 method: 'PATCH',
                 body: JSON.stringify({ currentPassword: form.currentPassword, newPassword: form.newPassword })
             });
-            
             if (!response.ok) throw new Error("Failed to update password");
             
-            Alert.alert("Success", "Password updated successfully!");
+            Platform.OS === 'web' ? window.alert("Password updated successfully!") : Alert.alert("Success", "Password updated successfully!");
             setForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+            setShowForm(false);
         } catch (err) {
-            Alert.alert("Error", err.message);
+            Platform.OS === 'web' ? window.alert(err.message) : Alert.alert("Error", err.message);
         }
     };
 
+    if (!showForm) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.title}>Security</Text>
+                <TouchableOpacity style={styles.menuItem} onPress={() => setShowForm(true)}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Ionicons name="key-outline" size={24} color="#00C2E8" />
+                        <Text style={styles.menuText}>Change Password</Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color="#ccc" />
+                </TouchableOpacity>
+            </View>
+        );
+    }
+
     return (
         <View style={styles.container}>
+            <TouchableOpacity onPress={() => setShowForm(false)} style={styles.backBtn}>
+                <Ionicons name="arrow-back" size={20} color="#00C2E8" />
+                <Text style={styles.backBtnText}>Back to Security</Text>
+            </TouchableOpacity>
+
             <Text style={styles.title}>Change Password</Text>
-            
-            <PasswordInput 
-                placeholder="Current Password" 
-                value={form.currentPassword} 
-                onChangeText={t => setForm({...form, currentPassword: t})} 
-            />
-            <PasswordInput 
-                placeholder="New Password" 
-                value={form.newPassword} 
-                onChangeText={t => setForm({...form, newPassword: t})} 
-            />
-            <PasswordInput 
-                placeholder="Confirm New Password" 
-                value={form.confirmPassword} 
-                onChangeText={t => setForm({...form, confirmPassword: t})} 
-            />
+            <PasswordInput placeholder="Current Password" value={form.currentPassword} onChangeText={t => setForm({...form, currentPassword: t})} />
+            <PasswordInput placeholder="New Password" value={form.newPassword} onChangeText={t => setForm({...form, newPassword: t})} />
+            <PasswordInput placeholder="Confirm New Password" value={form.confirmPassword} onChangeText={t => setForm({...form, confirmPassword: t})} />
             
             <TouchableOpacity style={styles.button} onPress={handleChangePassword}>
                 <Text style={styles.buttonText}>Update Password</Text>
@@ -62,10 +66,3 @@ export default function SecurityScreen() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, padding: 20, backgroundColor: '#fff' },
-    title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
-    button: { backgroundColor: '#00C2E8', padding: 15, borderRadius: 8, alignItems: 'center' },
-    buttonText: { color: '#fff', fontWeight: 'bold' }
-});

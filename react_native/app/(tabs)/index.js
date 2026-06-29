@@ -1,29 +1,56 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, Platform, FlatList, ActivityIndicator, Pressable, ScrollView, StyleSheet, Modal } from 'react-native';
+import { View, Text, Platform, FlatList, ActivityIndicator, Pressable, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../context/AuthContext';
 import { API_URL } from '../../apiConfig';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
-import RestaurantCard from '../../components/RestaurantCard';
+import { useFavorites } from '../../hooks/useFavorites';
 import { CATEGORIES, getIconForCategory } from '../../utils/RestaurantUtils';
+import RestaurantCard from '../../components/RestaurantCard';
 import MenuScreen from '../../components/MenuScreen';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import HomeHeader from '../../components/HomeHeader';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+
+import { homeStyles as styles } from '../../styles/homeStyles';
+
+const getDistance = (lat1, lon1, lat2, lon2) => {
+    if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
+    const R = 6371; 
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2); 
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+    return R * c; 
+};
 
 export default function RestaurantList() {
     const { user, token } = useAuth();
+    const { favorites, toggleFavorite } = useFavorites();
     const [isLoading, setIsLoading] = useState(true);
     const [restaurants, setRestaurants] = useState([]);
     const [noRestaurantsMessage, setNoRestaurantsMessage] = useState(null);
     const [selectedRestaurant, setSelectedRestaurant] = useState(null); 
     const [searchQuery, setSearchQuery] = useState('');
     const flatListRef = useRef(null);
+    const router = useRouter();
+
+    const activeAddress = user?.addresses?.find(addr => addr.isActive === true);
 
     useEffect(() => {
         const fetchRestaurants = async () => {
             setIsLoading(true);
             try {
-                const response = await AuthenticatedFetch(`${API_URL}/api/restaurants`, token);
+                let url = `${API_URL}/api/restaurants`;
+                if (activeAddress?.location) {
+                    const { lat, lng } = activeAddress.location;
+                    url = `${API_URL}/api/restaurants?lat=${lat}&lng=${lng}`;
+                }
+
+                const response = await AuthenticatedFetch(url, token);
                 if (response.ok) {
                     const data = await response.json();
                     setRestaurants(data);
@@ -35,10 +62,25 @@ export default function RestaurantList() {
             }
         };
         fetchRestaurants();
-    }, [user]);
+    }, [user, activeAddress]);
 
     const sections = [
+        ...(user && favorites.length > 0 ? [{ 
+            id: 'favorites', 
+            title: 'My Favorites ⭐', 
+            filter: (r) => favorites.includes(r.id) 
+        }] : []),
         ...(!user ? [{ id: 'all', title: 'All', filter: () => true }] : []),
+        ...(user && activeAddress?.location ? [{ 
+            id: 'closest', 
+            title: 'Closest to me 📍', 
+            filter: (r) => r.location?.lat && r.location?.lng,
+            sort: (a, b) => {
+                const distA = getDistance(activeAddress.location.lat, activeAddress.location.lng, a.location?.lat, a.location?.lng);
+                const distB = getDistance(activeAddress.location.lat, activeAddress.location.lng, b.location?.lat, b.location?.lng);
+                return distA - distB;
+            }
+        }] : []),
         { id: 'open', title: 'Open Now', filter: (r) => r.isOpen },
         ...CATEGORIES.map(cat => ({
             id: cat.value,
@@ -50,12 +92,9 @@ export default function RestaurantList() {
     const handleCategoryClick = (id) => {
         setNoRestaurantsMessage(null);
         const section = sections.find(s => s.id === id);
-        const filtered = restaurants.filter(r => {
-            const matchesCategory = section.filter(r);
-            const matchesSearch = r.name?.toLowerCase().includes(searchQuery.toLowerCase());
-            return matchesCategory && (searchQuery === '' || matchesSearch);
-        });
-
+        
+        let filtered = restaurants.filter(r => section.filter(r) && r.name?.toLowerCase().includes(searchQuery.toLowerCase()));
+        
         if (filtered.length === 0) {
             setNoRestaurantsMessage(`No restaurants available in this category.`);
             setTimeout(() => setNoRestaurantsMessage(null), 1500);
@@ -67,12 +106,13 @@ export default function RestaurantList() {
         }
     };
 
-    if (isLoading) return <View style={styles.center}><ActivityIndicator size="large" color="#FF3254" /></View>;
+    if (isLoading) return <View style={styles.center}><ActivityIndicator size="large" color="#00c2e8" /></View>;
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#fff', marginTop: Platform.OS === 'ios' ? -50 : 0 }} edges={['top']}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
             <StatusBar style="dark" />
             <HomeHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+            
             <View style={styles.container}>
                 {noRestaurantsMessage && (
                     <View style={styles.alertContainer}>
@@ -85,7 +125,9 @@ export default function RestaurantList() {
                         {sections.map(sec => (
                             <Pressable key={sec.id} style={styles.categoryBtn} onPress={() => handleCategoryClick(sec.id)}>
                                 <View style={styles.iconCircle}>
-                                    <Text style={styles.iconText}>{getIconForCategory(sec.id)}</Text>
+                                    <Text style={styles.iconText}>
+                                        {sec.id === 'open' ? '🕒' : sec.id === 'closest' ? '📍' : getIconForCategory(sec.id)}
+                                    </Text>
                                 </View>
                                 <Text style={styles.categoryLabel}>{sec.title}</Text>
                             </Pressable>
@@ -93,9 +135,7 @@ export default function RestaurantList() {
                     </ScrollView>
                 </View>
 
-                {searchQuery.length > 0 && restaurants.filter(r => 
-                    r.name?.toLowerCase().includes(searchQuery.toLowerCase())
-                ).length === 0 ? (
+                {searchQuery.length > 0 && restaurants.filter(r => r.name?.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
                     <View style={styles.emptyContainer}>
                         <Text style={styles.emptyText}>No restaurants found for "{searchQuery}"</Text>
                     </View>
@@ -106,12 +146,16 @@ export default function RestaurantList() {
                         keyExtractor={(item) => item.id}
                         keyboardShouldPersistTaps="handled"
                         renderItem={({ item: section }) => {
-                            const filteredData = restaurants.filter(r => {
+                            let filteredData = restaurants.filter(r => {
                                 const matchesCategory = section.filter(r);
                                 const matchesSearch = r.name?.toLowerCase().includes(searchQuery.toLowerCase()) || 
                                                       r.description?.toLowerCase().includes(searchQuery.toLowerCase());
                                 return matchesCategory && (searchQuery === '' || matchesSearch);
                             });
+
+                            if (section.sort) {
+                                filteredData = filteredData.sort(section.sort);
+                            }
 
                             if (filteredData.length === 0) return null;
 
@@ -128,7 +172,9 @@ export default function RestaurantList() {
                                             <View style={styles.cardWrapper}>
                                                 <RestaurantCard 
                                                     rest={rest} 
-                                                    user={user} 
+                                                    user={user}
+                                                    isFavorite={favorites.includes(rest.id)}
+                                                    toggleFavorite={() => toggleFavorite(rest.id)}
                                                     onPress={() => setSelectedRestaurant(rest)} 
                                                 />
                                             </View>
@@ -139,31 +185,26 @@ export default function RestaurantList() {
                         }}
                     />
                 )}
+                
+                <TouchableOpacity 
+                    style={styles.floatingButton} 
+                    onPress={() => router.push('/profile/orderHistory')}
+                >
+                    <Ionicons name="time-outline" size={24} color="#FFF" />
+                </TouchableOpacity>
 
                 <MenuScreen 
                     visible={!!selectedRestaurant}
                     restaurantId={selectedRestaurant ? selectedRestaurant.id : null} 
+                    isFavorite={selectedRestaurant ? favorites.includes(selectedRestaurant.id) : false}
+                    onToggleFavorite={() => {
+                        if (selectedRestaurant) {
+                            toggleFavorite(selectedRestaurant.id);
+                        }
+                    }}
                     onClose={() => setSelectedRestaurant(null)} 
                 />
             </View>
         </SafeAreaView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fff' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    categoryNavWrapper: { paddingVertical: 12, borderBottomWidth: 1,  borderBottomColor: '#f0f0f0', marginBottom: 15, },
-    categoryNav: { paddingHorizontal: 16, gap: 16 },
-    categoryBtn: { alignItems: 'center', width: 75 },
-    iconCircle: { width: 55, height: 55, borderRadius: 27.5, backgroundColor: '#f5f5f5', alignItems: 'center', justifyContent: 'center' },
-    iconText: { fontSize: 22 },
-    categoryLabel: { fontSize: 11, fontWeight: 'bold', marginTop: 6, textAlign: 'center' },
-    sectionContainer: { marginBottom: 24 },
-    sectionTitle: { fontSize: 19, fontWeight: 'bold', marginHorizontal: 16, marginBottom: 12 },
-    cardWrapper: { width: 300, marginHorizontal: 8 },
-    alertContainer: { position: 'absolute', top: 50, left: 20, right: 20, zIndex: 999, backgroundColor: '#FF3254', padding: 10, borderRadius: 25, alignItems: 'center' },
-    alertText: { color: '#fff', fontWeight: 'bold' },
-    emptyContainer: { marginTop: 50, alignItems: 'center', padding: 20},
-    emptyText: { fontSize: 16, color: '#8E8E93', textAlign: 'center'}
-});
