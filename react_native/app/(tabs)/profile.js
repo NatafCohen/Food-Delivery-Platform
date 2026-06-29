@@ -1,69 +1,82 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, Image, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons'; 
-import PersonalInfoTab from '../../components/PersonalInfoTab';
+import { profileStyles as styles } from '../../styles/profileStyles';
 
 export default function ProfileScreen() {
-    const { user, setUser } = useAuth();
+    const { user, setUser, token, logout } = useAuth(); 
     const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const router = useRouter();
 
     const fetchInitialData = useCallback(async () => {
-    if (!user?.id) return;
-    try {
-        setLoading(true);
-        const userRes = await AuthenticatedFetch(`/api/users/${user.id}`);
-        
-        if (!userRes.ok) {
-            console.error("Server responded with:", userRes.status);
-            throw new Error("Failed to load profile data");
+        if (!user?.id || !token) return; 
+        try {
+            setLoading(true);
+            const userRes = await AuthenticatedFetch(`/api/users/${user.id}`, token);
+            if (!userRes.ok) {
+                const text = await userRes.text();
+                console.log("Status:", userRes.status);
+                console.log("Response:", text);
+
+                throw new Error(`Failed to load profile data (${userRes.status})`);
+            }
+            
+            const userDetails = await userRes.json();
+            setUserData(userDetails);
+            setUser(prevUser => ({ ...prevUser, ...userDetails }));
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
         }
-        
-        const userDetails = await userRes.json();
-        setUserData(userDetails);
-        setUser(prevUser => ({ ...prevUser, ...userDetails }));
-    } catch (err) {
-        setError(err.message);
-        console.error("Profile fetch error:", err);
-    } finally {
-        setLoading(false);
-    }
-}, [user?.id, setUser]);
+    }, [user?.id, token, setUser]);
 
-useEffect(() => {
-    if (user && user.id) {
-        fetchInitialData();
-    }
-}, [user?.id, fetchInitialData]);
+    useEffect(() => {
+        if (user?.id) fetchInitialData();
+    }, [user?.id, fetchInitialData]);
 
-    if (error) {
-        return (
-            <View style={styles.centerContainer}>
-                <Text style={styles.errorText}>{error}</Text>
-            </View>
+    const handleLogout = () => {
+        Alert.alert(
+            "Log Out",
+            "Are you sure you want to log out?",
+            [
+                { text: "Cancel", style: "cancel" },
+                { 
+                    text: "Log Out", 
+                    style: "destructive",
+                    onPress: async () => {
+                        if (logout) {
+                            await logout();
+                        } else {
+                            setUser(null);
+                        }
+                        router.replace('/'); 
+                    }
+                }
+            ]
         );
-    }
-    if (!user) {
-        return (
-            <View style={styles.centerContainer}>
-                <Text style={{ fontSize: 18, marginBottom: 20 }}>You are not logged in!</Text>
-                <TouchableOpacity style={styles.menuButton} onPress={() => router.push('/login')}>
-                    <Text style={{ color: '#00C2E8', fontWeight: 'bold' }}>Go to Login Page</Text>
-                </TouchableOpacity>
-            </View>
-        );
-    }
+    };
 
-    const MenuButton = ({ icon, title, onPress }) => (
+    if (error) return <View style={styles.centerContainer}><Text style={styles.errorText}>{error}</Text></View>;
+    if (!user) return (
+        <View style={styles.centerContainer}>
+            <Text style={{ fontSize: 18, marginBottom: 20 }}>You are not logged in!</Text>
+            <TouchableOpacity style={styles.menuButton} onPress={() => router.push('/login')}>
+                <Text style={{ color: '#00C2E8', fontWeight: 'bold' }}>Go to Login Page</Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    const MenuButton = ({ icon, title, onPress, isDestructive }) => (
         <TouchableOpacity style={styles.menuButton} onPress={onPress}>
             <View style={styles.menuLeft}>
-                <Ionicons name={icon} size={24} color="#00C2E8" />
-                <Text style={styles.menuTitle}>{title}</Text>
+                <Ionicons name={icon} size={24} color={isDestructive ? "#FF3254" : "#00C2E8"} />
+                <Text style={[styles.menuTitle, isDestructive && { color: "#FF3254" }]}>{title}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#ccc" />
         </TouchableOpacity>
@@ -81,103 +94,14 @@ useEffect(() => {
             </View>
 
             <View style={styles.menuContainer}>
-                <MenuButton 
-                    icon="person-outline" 
-                    title="Personal Info" 
-                    onPress={() => router.push('/profile/personal-info')} 
-                />
-                <MenuButton 
-                    icon="location-outline" 
-                    title="My Addresses" 
-                    onPress={() => router.push('/profile/addresses')} 
-                />
-                <MenuButton 
-                    icon="receipt-outline" 
-                    title="Order History" 
-                    onPress={() => router.push('/profile/order-history')} 
-                />
-                <MenuButton 
-                    icon="shield-checkmark-outline" 
-                    title="Security" 
-                    onPress={() => router.push('/profile/security')} 
-                />
-                <MenuButton 
-                    icon="heart-outline" 
-                    title="Favorites" 
-                    onPress={() => router.push('/profile/favorites')} 
-                />
+                <MenuButton icon="person-outline" title="Personal Info" onPress={() => router.push('/profile/personalInfo')} />
+                <MenuButton icon="location-outline" title="My Addresses" onPress={() => router.push('/profile/addresses')} />
+                <MenuButton icon="receipt-outline" title="Order History" onPress={() => router.push('/profile/orderHistory')} />
+                <MenuButton icon="shield-checkmark-outline" title="Security" onPress={() => router.push('/profile/security')} />
+                <MenuButton icon="heart-outline" title="Favorites" onPress={() => router.push('/profile/favorites')} />
+                
+                <MenuButton icon="log-out-outline" title="Log Out" onPress={handleLogout} isDestructive={true} />
             </View>
         </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#f8f8f8',
-    },
-    centerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    loadingText: {
-        marginTop: 10,
-        color: '#555',
-    },
-    errorText: {
-        color: 'red',
-        fontSize: 16,
-    },
-    profileHeader: {
-        alignItems: 'center',
-        paddingVertical: 40,
-        backgroundColor: '#fff',
-        borderBottomWidth: 1,
-        borderBottomColor: '#eee',
-    },
-    avatar: {
-        width: 100,
-        height: 100,
-        borderRadius: 50,
-        borderWidth: 3,
-        borderColor: '#00C2E8',
-        marginBottom: 15,
-    },
-    displayName: {
-        fontSize: 22,
-        fontWeight: 'bold',
-        color: '#333',
-    },
-    username: {
-        fontSize: 16,
-        color: '#777',
-        marginTop: 4,
-    },
-    menuContainer: {
-        marginTop: 20,
-        backgroundColor: '#fff',
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: '#eee',
-    },
-    menuButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: 18,
-        paddingHorizontal: 20,
-        borderBottomWidth: 1,
-        borderBottomColor: '#f0f0f0',
-    },
-    menuLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    menuTitle: {
-        fontSize: 16,
-        marginLeft: 15,
-        color: '#333',
-        fontWeight: '500',
-    }
-});

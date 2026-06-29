@@ -1,31 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Image, ActivityIndicator } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useFavorites } from '../../hooks/useFavorites';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
+import { useAuth } from '../../context/AuthContext';
+import MenuScreen from '../../components/MenuScreen';
 
 export default function FavoritesScreen() {
-    const { favorites } = useFavorites();
+    const { user, token } = useAuth();
+    const { favorites, toggleFavorite } = useFavorites();
     const [allRestaurants, setAllRestaurants] = useState([]);
     const [loading, setLoading] = useState(true);
-    const router = useRouter();
+    const [selectedRestaurant, setSelectedRestaurant] = useState(null);
 
     useEffect(() => {
         const fetchRestaurants = async () => {
             try {
-                const response = await AuthenticatedFetch('/api/restaurants');
+                const response = await AuthenticatedFetch('/api/restaurants', token);
                 if (response.ok) {
                     const data = await response.json();
                     setAllRestaurants(data);
                 }
             } catch (err) {
-                console.error("Failed to load restaurants:", err);
+                console.error(err);
             } finally {
                 setLoading(false);
             }
         };
         fetchRestaurants();
-    }, []);
+    }, [token]);
 
     const favoriteRestaurants = allRestaurants.filter(r => favorites.includes(r.id));
 
@@ -44,7 +46,7 @@ export default function FavoritesScreen() {
                     renderItem={({ item }) => (
                         <TouchableOpacity 
                             style={styles.card} 
-                            onPress={() => router.push(`/restaurant/${item.id}`)}
+                            onPress={() => setSelectedRestaurant(item)}
                         >
                             <Image source={{ uri: item.image }} style={styles.image} />
                             <View style={styles.info}>
@@ -56,6 +58,16 @@ export default function FavoritesScreen() {
                     )}
                 />
             )}
+
+            <MenuScreen 
+                visible={!!selectedRestaurant}
+                restaurantId={selectedRestaurant ? selectedRestaurant.id : null} 
+                isFavorite={selectedRestaurant ? favorites.includes(selectedRestaurant.id) : false}
+                onToggleFavorite={() => {
+                    if (selectedRestaurant) toggleFavorite(selectedRestaurant.id);
+                }}
+                onClose={() => setSelectedRestaurant(null)} 
+            />
         </View>
     );
 }
