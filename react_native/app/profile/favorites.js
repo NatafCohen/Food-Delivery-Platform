@@ -48,7 +48,7 @@ export default function FavoritesScreen() {
                             style={styles.card} 
                             onPress={() => setSelectedRestaurant(item)}
                         >
-                            <Image source={{ uri: item.image }} style={styles.image} />
+                            <Image source={{ uri: item?.image }} style={styles.image} />
                             <View style={styles.info}>
                                 <Text style={styles.name}>{item.name}</Text>
                                 <Text style={styles.address}>📍 {item.address}</Text>

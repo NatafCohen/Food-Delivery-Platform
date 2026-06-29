@@ -47,6 +47,8 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
         data: grouped[cat] || []
     })).filter(s => s.data.length > 0);
 
+    
+
     const scrollToCategory = (index) => {
         sectionListRef.current?.scrollToLocation({ 
             sectionIndex: index, 

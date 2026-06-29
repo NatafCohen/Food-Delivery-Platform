@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import * as ImagePicker from 'expo-image-picker';
 import { personalInfoStyles as styles } from '../../styles/personalInfoStyles';
+import { API_URL } from '../../apiConfig';
+
 
 export default function PersonalInfoScreen() {
     const { user, setUser, token } = useAuth();
@@ -51,7 +53,8 @@ export default function PersonalInfoScreen() {
             
             <View style={{ alignItems: 'center', marginBottom: 20 }}>
                 <Image 
-                    source={form.image ? { uri: form.image } : require('../../assets/images/defaultUser.png')} 
+                    source={{ uri: form.image 
+                }}
                     style={styles.avatar} 
                 />
                 {isEditing && (

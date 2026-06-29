@@ -9,26 +9,38 @@ function RootLayoutNav() {
     const segments = useSegments();
     const router = useRouter();
 
-    useEffect(() => {
-        if (isLoading) return;
-        
-        const isPublicRoute = 
-            segments[0] === 'login' || 
-            segments[0] === 'register' || 
-            segments[0] === '(tabs)';
+useEffect(() => {
+    if (isLoading) return;
 
-        if (!token && !isPublicRoute) {
-            router.replace('/login');
-        } else if (token && (segments[0] === 'login' || segments[0] === 'register')) {
-            if (user?.role === 'owner') {
-                router.replace('/owner-home');
-            } else {
-                router.replace('/(tabs)');
-            }
+    if (token && user?.role === 'owner' && segments[0] !== 'owner-home') {
+        const isOwnerAllowedRoute = 
+            segments[0] === 'owner-home' || 
+            segments[0] === 'ownerManagementPage';
+
+        if (!isOwnerAllowedRoute) {
+            router.replace('/owner-home');
         }
-    }, [token, isLoading, segments, user]);
+        return;
+    }
 
-    if (isLoading) {
+    const isPublicRoute = 
+        segments[0] === 'login' || 
+        segments[0] === 'register' || 
+        segments[0] === '(tabs)';
+
+    if (!token && !isPublicRoute) {
+        router.replace('/');
+    } else if (token && (segments[0] === 'login' || segments[0] === 'register')) {
+        if (user?.role === 'owner') {
+            router.replace('/owner-home');
+        } else {
+            router.replace('/(tabs)');
+        }
+    }
+}, [token, isLoading, segments, user]);
+
+
+if (isLoading) {
         return (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <Text>Loading...</Text> 
@@ -41,9 +53,10 @@ function RootLayoutNav() {
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="login" options={{ title: 'Login' }} />
             <Stack.Screen name="register" options={{ title: 'Register' }} />
-            <Stack.Screen name="owner-home" options={{ title: 'Management' }} />
-            <Stack.Screen name="order-success" options={{ headerShown: false }} />
+            <Stack.Screen name="owner-home" options={{ title: 'Manage' }} />
+            <Stack.Screen name="OrderSuccess" options={{ headerShown: false }} />
             <Stack.Screen name="restaurant/[id]" options={{ title: 'Restaurant' }} />
+            <Stack.Screen name="ownerManagementPage" options={{ headerShown: false },{ title: 'Edit Restaurant' }} />
         </Stack>
     );
 }

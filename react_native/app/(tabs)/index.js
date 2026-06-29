@@ -106,10 +106,16 @@ export default function RestaurantList() {
         }
     };
 
-    if (isLoading) return <View style={styles.center}><ActivityIndicator size="large" color="#00c2e8" /></View>;
+   if (isLoading && restaurants.length === 0) {
+    return (
+        <View style={styles.center}>
+            <ActivityIndicator size="large" color="#00c2e8" />
+        </View>
+    );
+}
 
     return (
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <View style={{ flex: 1, backgroundColor: '#FFF' }}>
             <StatusBar style="dark" />
             <HomeHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
             
@@ -186,12 +192,14 @@ export default function RestaurantList() {
                     />
                 )}
                 
-                <TouchableOpacity 
-                    style={styles.floatingButton} 
-                    onPress={() => router.push('/profile/orderHistory')}
-                >
-                    <Ionicons name="time-outline" size={24} color="#FFF" />
-                </TouchableOpacity>
+                {user && (
+                    <TouchableOpacity 
+                        style={styles.floatingButton} 
+                        onPress={() => router.push('/profile/orderHistory')}
+                    >
+                        <Ionicons name="time-outline" size={24} color="#FFF" />
+                    </TouchableOpacity>
+                    )}
 
                 <MenuScreen 
                     visible={!!selectedRestaurant}
@@ -205,6 +213,6 @@ export default function RestaurantList() {
                     onClose={() => setSelectedRestaurant(null)} 
                 />
             </View>
-        </SafeAreaView>
+        </View>
     );
 }
