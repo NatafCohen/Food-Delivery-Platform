@@ -145,10 +145,18 @@ export default function OwnerHomePage() {
         const token = await AsyncStorage.getItem('token');
 
         if (isFormInvalid(newRestaurant, locationErrors)) {
-            setFormError('Please fix all fields before saving.');
+            if (
+                locationErrors.lat ||
+                locationErrors.lng ||
+                !newRestaurant.lat ||
+                !newRestaurant.lng
+            ) {
+                setFormError('Please fix location errors before saving.');
+            } else {
+                setFormError('All fields, including at least one category, are required.');
+            }
             return;
         }
-
         try {
             const response = await AuthenticatedFetch(
                 `/api/restaurants`,
@@ -163,8 +171,12 @@ export default function OwnerHomePage() {
                 throw new Error('Failed to create restaurant.');
             }
 
-            const locationHeader = response.headers.get('Location');
+            const locationHeader = response.headers.get('location') || response.headers.get('Location');
             const restaurantId = locationHeader?.split('/').pop();
+
+            if (!restaurantId) {
+                console.error("Could not find Location header to extract restaurant ID");
+            }
 
             for (const product of newRestaurant.products) {
                 await AuthenticatedFetch(

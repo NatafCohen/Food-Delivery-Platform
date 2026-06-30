@@ -29,3 +29,13 @@ export const validatePhone = (phone) => {
     if (phone.length < 9 || phone.length > 10) return "Phone number must be 9 or 10 characters long.";
     return "";
 };
+
+export const validateOwnerRegistration = (data) => {
+    if (!data.username || !data.password) return "Username and password are required.";
+    if (!data.restaurantName || !data.restaurantAddress) return "Restaurant details are required.";
+    if (!data.location || typeof data.location.lat === 'undefined' || typeof data.location.lng === 'undefined') {
+        return "Valid location coordinates are required.";
+    }
+    if (!data.categories || data.categories.length === 0) return "At least one category is required.";
+    return "";
+};
