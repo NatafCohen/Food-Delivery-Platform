@@ -1,24 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { View, Modal, Text, SectionList, TouchableOpacity, Image, ImageBackground, ActivityIndicator, ScrollView, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch'; 
 import { ProductDetailsModal, AddToCartModal, LoginRequiredModal, groupMenuByCategory, CATEGORIES_ORDER } from './MenuModals';
 import { API_URL } from '../apiConfig';
 import { RestaurantStatusBadge } from './RestaurantCard';
 import { useAuth } from '../context/AuthContext';
+import { useCartContext } from '../context/CartContext';
 import { Ionicons } from '@expo/vector-icons';
 import { menuScreenStyles as styles } from '../styles/menuScreenStyles';
 
 export default function MenuScreen({ visible, onClose, restaurantId, isFavorite, onToggleFavorite }) {
     const [menu, setMenu] = useState([]);
     const navigation = useNavigation();
+    const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
     const [restaurant, setRestaurant] = useState(null);
     const sectionListRef = useRef(null);
     const { user } = useAuth(); 
+    
+    const { cart, addToCart, restaurantId: cartRestaurantId } = useCartContext();
+
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [addingProduct, setAddingProduct] = useState(null);
     const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+
+    const cartItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
     useEffect(() => {
         if (!visible || !restaurantId) return;
@@ -46,8 +55,6 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
         title: cat,
         data: grouped[cat] || []
     })).filter(s => s.data.length > 0);
-
-    
 
     const scrollToCategory = (index) => {
         sectionListRef.current?.scrollToLocation({ 
@@ -166,6 +173,7 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                         <SectionList
                             ref={sectionListRef}
                             sections={sections}
+                            contentContainerStyle={{ paddingBottom: 120 }}
                             ListHeaderComponent={renderHeader}
                             stickySectionHeadersEnabled={true}
                             keyExtractor={item => item.id.toString()}
@@ -196,8 +204,35 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                         />
                     )}
                 </View>
+
+                {cart.length > 0 && cartRestaurantId === restaurantId && (
+                    <TouchableOpacity 
+                        style={styles.floatingCartButton} 
+                        onPress={() => {
+                            onClose();
+                            router.push('/CartScreen');
+                        }}
+                    >
+                        <View style={styles.cartBadge}>
+                            <Text style={styles.cartBadgeText}>{cartItemsCount}</Text>
+                        </View>
+                        <Text style={styles.floatingCartText}>View Order</Text>
+                        <Text style={styles.floatingCartTotal}>₪{cartTotal}</Text>
+                    </TouchableOpacity>
+                )}
+
                 <ProductDetailsModal visible={!!selectedProduct} product={selectedProduct} onClose={() => setSelectedProduct(null)} onAdd={() => {setAddingProduct(selectedProduct); setSelectedProduct(null);}} />
-                <AddToCartModal visible={!!addingProduct} product={addingProduct} onClose={() => setAddingProduct(null)} onConfirm={(note) => { console.log(note); setAddingProduct(null); }} />
+                
+                <AddToCartModal 
+                    visible={!!addingProduct} 
+                    product={addingProduct} 
+                    onClose={() => setAddingProduct(null)} 
+                    onConfirm={(note) => { 
+                        addToCart(addingProduct, restaurantId, note); 
+                        setAddingProduct(null); 
+                    }} 
+                />
+                
                 <LoginRequiredModal visible={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} onLogin={() => { setShowLoginPrompt(false); onClose(); navigation.navigate('login'); }} />
             </View>
         </Modal>

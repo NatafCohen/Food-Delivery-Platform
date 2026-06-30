@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { AuthenticatedFetch } from '../../../context/AuthenticatedFetch';
+import { OrderDetailsStyles as styles } from '../../../styles/OrderDetailsStyles';
 
 export default function OrderDetailsScreen() {
     const { id } = useLocalSearchParams();
@@ -47,16 +48,3 @@ export default function OrderDetailsScreen() {
         </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#f8f8f8', padding: 20 },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    header: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
-    card: { backgroundColor: '#fff', padding: 20, borderRadius: 12 },
-    restaurantName: { fontSize: 20, fontWeight: 'bold' },
-    status: { color: '#666', marginBottom: 10 },
-    divider: { height: 1, backgroundColor: '#eee', marginVertical: 15 },
-    sectionTitle: { fontWeight: 'bold', marginBottom: 10 },
-    itemRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
-    total: { fontSize: 18, fontWeight: 'bold', textAlign: 'right', marginTop: 10 }
-});

@@ -28,17 +28,30 @@ export const AuthProvider = ({ children }) => {
                     const avatar = await AsyncStorage.getItem('avatar');
                     const addressesStr = await AsyncStorage.getItem('addresses');
 
+                    const detailsEndpoint = role === 'owner' ? `/api/owners/${userId}` : `/api/users/${userId}`;
+                    const response = await fetch(`${API_URL}${detailsEndpoint}`, {
+                        headers: { Authorization: `Bearer ${storedToken}` }
+                    });
+
+                    if (response.status === 401 || response.status === 404) {
+                        await AsyncStorage.multiRemove(['token', 'username', 'role', 'userId', 'addresses', 'avatar']);
+                        setToken(null);
+                        setUser(null);
+                        setIsLoading(false);
+                        return;
+                    }
+
                     setToken(storedToken);
-                    setUser({ 
-                        id: userId, 
-                        username, 
-                        role, 
-                        avatar, 
-                        addresses: addressesStr ? JSON.parse(addressesStr) : [] 
+                    setUser({
+                        id: userId,
+                        username,
+                        role,
+                        avatar: avatar || '',
+                        addresses: addressesStr ? JSON.parse(addressesStr) : []
                     });
                 }
             } catch (error) {
-                console.error("Error loading data from local storage:", error);
+                console.error("Error loading auth data", error);
             } finally {
                 setIsLoading(false);
             }
@@ -76,6 +89,7 @@ export const AuthProvider = ({ children }) => {
                 isActive: addr.id === selectedAddressId
             }));
             setUser({ ...user, addresses: updatedAddresses });
+            await AsyncStorage.setItem('addresses', JSON.stringify(updatedAddresses));
         } catch (error) {
             console.error("Error setting active address:", error);
         }

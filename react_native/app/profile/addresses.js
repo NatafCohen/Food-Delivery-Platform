@@ -1,17 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, Alert, Modal, TextInput } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, Alert, Modal, TextInput, Platform } from 'react-native';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
+import { AddressesStyles as styles } from '../../styles/AddressesStyles';
+import { validateLatitude, validateLongitude } from '../../utils/validators';
 
 export default function AddressesScreen() {
     const { user, token, switchActiveAddress, setUser } = useAuth();
-    const [addresses, setAddresses] = useState([]);
+    const addresses = user?.addresses || [];
     const [loading, setLoading] = useState(true);
     
     const [showAddModal, setShowAddModal] = useState(false);
     const [newLabel, setNewLabel] = useState('');
     const [newAddressStr, setNewAddressStr] = useState('');
+    const [newLat, setNewLat] = useState('');
+    const [newLng, setNewLng] = useState('');
+    const [addrErrors, setAddrErrors] = useState({});
 
     const fetchAddresses = async () => {
         try {
@@ -19,7 +24,6 @@ export default function AddressesScreen() {
             const response = await AuthenticatedFetch(`/api/users/${user.id}`, token);
             if (!response.ok) throw new Error("Failed to load addresses");
             const data = await response.json();
-            setAddresses(data.addresses || []);
             setUser(prev => ({ ...prev, addresses: data.addresses || [] }));
         } catch (err) {
             console.error(err);
@@ -32,77 +36,156 @@ export default function AddressesScreen() {
         if (user?.id) fetchAddresses();
     }, [user?.id, token]);
 
-    const handleDelete = (addrId) => {
-        Alert.alert("Delete Address", "Are you sure?", [
-            { text: "Cancel", style: "cancel" },
-            { 
-                text: "Delete", style: "destructive", 
-                onPress: async () => {
-                    try {
-                        const res = await AuthenticatedFetch(`/api/users/${user.id}/addresses/${addrId}`, token, { method: 'DELETE' });
-                        if (res.ok) fetchAddresses();
-                        else throw new Error("Failed to delete");
-                    } catch (e) { Alert.alert("Error", e.message); }
-                }
+    const deleteAddress = async (addrId) => {
+        try {
+            const res = await AuthenticatedFetch(
+                `/api/users/${user.id}/addresses/${addrId}`,
+                token,
+                { method: 'DELETE' }
+            );
+
+            if (!res.ok) throw new Error("Failed to delete");
+
+            fetchAddresses();
+        } catch (e) {
+            if (Platform.OS === "web") {
+                window.alert(e.message);
+            } else {
+                Alert.alert("Error", e.message);
             }
-        ]);
+        }
+    };
+
+    const handleDelete = (addrId) => {
+        if (Platform.OS === "web") {
+            const confirmed = window.confirm("Delete this address?");
+            if (confirmed) {
+                deleteAddress(addrId);
+            }
+        } else {
+            Alert.alert(
+                "Delete Address",
+                "Are you sure?",
+                [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                        text: "Delete",
+                        style: "destructive",
+                        onPress: () => deleteAddress(addrId),
+                    },
+                ]
+            );
+        }
     };
 
     const handleAddAddress = async () => {
-        if (!newLabel || !newAddressStr) return Alert.alert("Error", "Please fill all fields");
+        if (!newLabel || !newAddressStr || !newLat || !newLng) return Alert.alert("Error", "Please fill all fields");
         try {
             const res = await AuthenticatedFetch(`/api/users/${user.id}/addresses`, token, {
                 method: 'POST',
-                body: JSON.stringify({ label: newLabel, address: newAddressStr })
+                body: JSON.stringify({ 
+                    label: newLabel, 
+                    address: newAddressStr,
+                    location: { lat: parseFloat(newLat), lng: parseFloat(newLng) }
+                })
             });
             if (!res.ok) throw new Error("Failed to add address");
             setShowAddModal(false);
             setNewLabel('');
             setNewAddressStr('');
+            setNewLat('');
+            setNewLng('');
             fetchAddresses();
         } catch (e) {
             Alert.alert("Error", e.message);
         }
     };
+    const handleSetHome = async (addrId) => {
+        try {
+            const res = await AuthenticatedFetch(`/api/users/${user.id}/addresses/${addrId}/home`, token, { 
+                method: 'PATCH' 
+            });
+            if (!res.ok) throw new Error("Failed to set home address");
 
+            const updatedAddresses = addresses.map(addr => ({
+                ...addr,
+                isHome: addr.id === addrId
+            }));
+
+            setUser(prev => ({ ...prev, addresses: updatedAddresses }));
+            
+            Alert.alert("Success", "Home address updated!");
+        } catch (e) {
+            Alert.alert("Error", e.message);
+        }
+    };
+
+    const homeAddress = addresses.find(addr => addr.isHome);
+    const otherAddresses = addresses.filter(addr => !addr.isHome);
     if (loading) return <View style={styles.centerContainer}><ActivityIndicator size="large" color="#00C2E8" /></View>;
 
     return (
-        <View style={styles.container}>
+        <ScrollView style={styles.container}>
             <Text style={styles.title}>My Addresses</Text>
             
-            <FlatList
-                data={addresses}
-                keyExtractor={(item, index) => item.id || index.toString()}
-                ListEmptyComponent={<Text style={styles.emptyText}>No addresses saved yet.</Text>}
-                renderItem={({ item }) => (
-                    <View style={[styles.addressCard, item.isActive && styles.activeCard]}>
-                        <View style={styles.addressInfo}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                <Text style={styles.label}>{item.label || 'Saved Address'}</Text>
-                                {item.isHome && <Text style={styles.homeBadge}>HOME</Text>}
-                            </View>
-                            <Text style={styles.addressText}>{item.address}</Text>
-                        </View>
-                        
+            {homeAddress && (
+                <View style={{ marginBottom: 20 }}>
+                    <Text style={styles.sectionHeader}>🏡 Home Address</Text>
+                    <View style={[styles.addressCard, styles.activeCard]}>
+                        <Text style={styles.label}>{homeAddress.label}</Text>
+                        <Text style={styles.addressText}>{homeAddress.address}</Text>
                         <View style={styles.actionsRow}>
-                            {item.isActive ? (
+                            {homeAddress.isActive ? (
                                 <Text style={styles.activeText}>✓ Active</Text>
                             ) : (
-                                <TouchableOpacity onPress={() => switchActiveAddress(item.id)} style={styles.actionBtn}>
+                                <TouchableOpacity onPress={() => switchActiveAddress(homeAddress.id)} style={styles.actionBtn}>
                                     <Text style={styles.actionBtnText}>Set Active</Text>
-                                </TouchableOpacity>
-                            )}
-
-                            {!item.isHome && (
-                                <TouchableOpacity onPress={() => handleDelete(item.id)} style={[styles.actionBtn, { backgroundColor: '#FFEDEF' }]}>
-                                    <Ionicons name="trash-outline" size={16} color="#FF3254" />
                                 </TouchableOpacity>
                             )}
                         </View>
                     </View>
-                )}
-            />
+                </View>
+            )}
+
+            {otherAddresses.length > 0 && (
+                <View>
+                    <Text style={styles.sectionHeader}>📍 Other Addresses</Text>
+                    {otherAddresses.map((item, index) => (
+                        <View key={item.id || index} style={styles.addressCard}>
+                            <Text style={styles.label}>{item.label}</Text>
+                            <Text style={styles.addressText}>{item.address}</Text>
+                        
+                            <View style={styles.actionsRow}>
+                                {item.isActive ? (
+                                    <Text style={styles.activeText}>✓ Active</Text>
+                                ) : (
+                                    <TouchableOpacity onPress={() => switchActiveAddress(item.id)} style={styles.actionBtn}>
+                                        <Text style={styles.actionBtnText}>Set Active</Text>
+                                    </TouchableOpacity>
+                                )}
+
+                                {!item.isHome && (
+                                    <TouchableOpacity 
+                                        onPress={() => handleSetHome(item.id)} 
+                                        style={[styles.actionBtn, { backgroundColor: '#FFC107' }]}
+                                    >
+                                        <Text style={[styles.actionBtnText, { color: '#000' }]}>Set Home</Text>
+                                    </TouchableOpacity>
+                                )}
+                                <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: 10 }}>                                    {!item.isHome && (
+                                    <TouchableOpacity 
+                                        onPress={() => handleDelete(item.id)} 
+                                        style={[styles.actionBtn, { backgroundColor: '#FFEDEF' }]}
+                                    >
+                                        <Ionicons name="trash-outline" size={16} color="#FF3254" />
+                                    </TouchableOpacity>
+                                    )}
+                                </View>
+                            </View>
+                        </View>
+                    ))}
+                </View>
+            )}
 
             <TouchableOpacity style={styles.addButton} onPress={() => setShowAddModal(true)}>
                 <Text style={styles.addButtonText}>+ Add New Address</Text>
@@ -115,6 +198,32 @@ export default function AddressesScreen() {
                         <TextInput style={styles.input} placeholder="Label (e.g. Work)" value={newLabel} onChangeText={setNewLabel} />
                         <TextInput style={styles.input} placeholder="Full Address" value={newAddressStr} onChangeText={setNewAddressStr} />
                         
+                        <TextInput 
+                            style={styles.input} 
+                            placeholder="Latitude" 
+                            value={newLat} 
+                            onChangeText={(t) => {
+                                const cleaned = t.replace(/[^0-9.-]/g, '');
+                                setNewLat(cleaned);
+                                setAddrErrors(prev => ({...prev, lat: validateLatitude(cleaned)}));
+                            }} 
+                            keyboardType="numeric" 
+                        />
+                        {addrErrors.lat ? <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{addrErrors.lat}</Text> : null}
+
+                        <TextInput 
+                            style={styles.input} 
+                            placeholder="Longitude" 
+                            value={newLng} 
+                            onChangeText={(t) => {
+                                const cleaned = t.replace(/[^0-9.-]/g, '');
+                                setNewLng(cleaned);
+                                setAddrErrors(prev => ({...prev, lng: validateLongitude(cleaned)}));
+                            }} 
+                            keyboardType="numeric" 
+                        />
+                        {addrErrors.lng ? <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{addrErrors.lng}</Text> : null}
+                        
                         <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
                             <TouchableOpacity style={[styles.modalBtn, { backgroundColor: '#00C2E8' }]} onPress={handleAddAddress}>
                                 <Text style={styles.modalBtnText}>Save</Text>
@@ -126,31 +235,6 @@ export default function AddressesScreen() {
                     </View>
                 </View>
             </Modal>
-        </View>
+        </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#f8f8f8', padding: 20 },
-    centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    title: { fontSize: 22, fontWeight: 'bold', marginBottom: 20, color: '#333' },
-    addressCard: { backgroundColor: '#fff', padding: 18, borderRadius: 12, marginBottom: 12, borderWidth: 1, borderColor: '#eee' },
-    activeCard: { borderColor: '#00C2E8', backgroundColor: '#F0FAFF' },
-    addressInfo: { marginBottom: 12 },
-    label: { fontSize: 16, fontWeight: 'bold', color: '#333' },
-    homeBadge: { backgroundColor: '#FFC107', color: '#fff', fontSize: 10, fontWeight: 'bold', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10, marginLeft: 8 },
-    addressText: { fontSize: 14, color: '#666', marginTop: 4 },
-    actionsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#f0f0f0', paddingTop: 12 },
-    activeText: { color: '#00C2E8', fontWeight: 'bold', fontSize: 14 },
-    actionBtn: { paddingVertical: 6, paddingHorizontal: 12, backgroundColor: '#eaf4f7', borderRadius: 20 },
-    actionBtnText: { color: '#008ba3', fontWeight: '600', fontSize: 13 },
-    emptyText: { textAlign: 'center', color: '#777', marginTop: 20 },
-    addButton: { backgroundColor: '#00C2E8', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 10 },
-    addButtonText: { color: '#fff', fontWeight: 'bold' },
-    modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 },
-    modalContent: { backgroundColor: '#fff', padding: 20, borderRadius: 15 },
-    modalTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
-    input: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 12, marginBottom: 15 },
-    modalBtn: { flex: 1, padding: 12, borderRadius: 8, alignItems: 'center' },
-    modalBtnText: { color: '#fff', fontWeight: 'bold' }
-});

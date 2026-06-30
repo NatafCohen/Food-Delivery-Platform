@@ -7,11 +7,10 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
+  Platform
 } from 'react-native';
 
 import { API_URL } from '../../apiConfig';
-
-
 import { useAuth } from '../../context/AuthContext';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
@@ -63,18 +62,27 @@ useEffect(() => {
 
 
 const handleLogout = async () => {
-    Alert.alert('Log Out', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Log Out',
-        style: 'destructive',
-        onPress: async () => {
-          await logout();
-          router.replace('/');
-        },
-      },
-    ]);
-  };
+     const doLogout = async () => {
+         if (logout) await logout();
+         else setUser(null);
+         router.replace('/'); 
+     };
+
+     if (Platform.OS === 'web') {
+         if (window.confirm("Are you sure you want to log out?")) {
+             await doLogout();
+         }
+     } else {
+         Alert.alert(
+             "Log Out",
+             "Are you sure you want to log out?",
+             [
+                 { text: "Cancel", style: "cancel" },
+                 { text: "Log Out", style: "destructive", onPress: doLogout }
+             ]
+         );
+     }
+ };
 
   const MenuButton = ({ icon, title, onPress, isDestructive }) => (
     <TouchableOpacity
@@ -159,7 +167,7 @@ const handleLogout = async () => {
         </Text>
 
         <Text style={styles.username}>
-          @{userData?.name}
+          @{userData?.username}
         </Text>
       </View>
 

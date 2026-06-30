@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     View,
     Text,
@@ -7,9 +7,50 @@ import {
     Image,
     ScrollView,
     Alert,
-    StyleSheet
+    Modal
 } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
+import { ProductManagerStyles as styles } from '../styles/ProductManagerStyles';
+
+const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
+    const [modalVisible, setModalVisible] = useState(false);
+    const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
+
+    return (
+        <>
+            <TouchableOpacity 
+                style={styles.dropdownButton} 
+                onPress={() => setModalVisible(true)}
+            >
+                <Text style={{ color: selectedLabel ? 'black' : '#888', textAlign: 'center' }}>
+                    {selectedLabel || placeholder}
+                </Text>
+            </TouchableOpacity>
+
+            <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
+                <TouchableOpacity style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+                    <View style={styles.modalContent}>
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {options.map(opt => (
+                                <TouchableOpacity 
+                                    key={opt.value} 
+                                    style={styles.modalOption}
+                                    onPress={() => {
+                                        onValueChange(opt.value);
+                                        setModalVisible(false);
+                                    }}
+                                >
+                                    <Text style={[styles.modalOptionText, selectedValue === opt.value && { color: '#00C2E8', fontWeight: 'bold' }]}>
+                                        {opt.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </View>
+                </TouchableOpacity>
+            </Modal>
+        </>
+    );
+};
 
 export default function ProductManager({
     products,
@@ -42,6 +83,8 @@ export default function ProductManager({
         handleSaveProduct(e, true);
     };
 
+    const categoryOptions = categoryOrder.map(c => ({ label: c, value: c }));
+
     return (
         <ScrollView style={styles.container}>
             <Text style={styles.title}>Menu Management</Text>
@@ -72,14 +115,12 @@ export default function ProductManager({
                                         <TextInput style={styles.input} placeholder="Description" value={editingProduct.description} onChangeText={(t) => setEditingProduct({ ...editingProduct, description: t })} />
                                         
                                         <View style={styles.pickerBox}>
-                                            <Picker
+                                            <CustomDropdown 
                                                 selectedValue={editingProduct.category}
-                                                style={{ color: 'black' }}
                                                 onValueChange={(val) => setEditingProduct({ ...editingProduct, category: val })}
-                                            >
-                                                <Picker.Item label="Select Category" value="" color="black" />
-                                                {categoryOrder.map(c => <Picker.Item key={c} label={c} value={c} color="black" />)}
-                                            </Picker>
+                                                options={categoryOptions}
+                                                placeholder="Select Category"
+                                            />
                                         </View>
 
                                         <TouchableOpacity style={styles.imageBtn} onPress={() => handleProductImageChange(true)}>
@@ -102,19 +143,17 @@ export default function ProductManager({
 
             <View style={styles.addBox}>
                 <Text style={styles.subtitle}>Add New Product</Text>
-                <TextInput style={styles.input} placeholder="Name" placeholderTextColor="black" value={newProduct.name} onChangeText={(t) => setNewProduct({ ...newProduct, name: t })} />
-                <TextInput style={styles.input} placeholder="Price" placeholderTextColor="black" keyboardType="numeric" value={String(newProduct.price)} onChangeText={(t) => setNewProduct({ ...newProduct, price: t })} />
-                <TextInput style={styles.input} placeholder="Description" placeholderTextColor="black" value={newProduct.description} onChangeText={(t) => setNewProduct({ ...newProduct, description: t })} />
+                <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#888" value={newProduct.name} onChangeText={(t) => setNewProduct({ ...newProduct, name: t })} />
+                <TextInput style={styles.input} placeholder="Price" placeholderTextColor="#888" keyboardType="numeric" value={String(newProduct.price)} onChangeText={(t) => setNewProduct({ ...newProduct, price: t })} />
+                <TextInput style={styles.input} placeholder="Description" placeholderTextColor="#888" value={newProduct.description} onChangeText={(t) => setNewProduct({ ...newProduct, description: t })} />
                 
                 <View style={styles.pickerBox}>
-                    <Picker
+                    <CustomDropdown 
                         selectedValue={newProduct.category}
-                        style={{ color: 'black' }}
                         onValueChange={(val) => setNewProduct({ ...newProduct, category: val })}
-                    >
-                        <Picker.Item label="Select Category" value="" color="black" />
-                        {categoryOrder.map(c => <Picker.Item key={c} label={c} value={c} color="black" />)}
-                    </Picker>
+                        options={categoryOptions}
+                        placeholder="Select Category"
+                    />
                 </View>
 
                 <TouchableOpacity style={styles.imageBtn} onPress={() => handleProductImageChange(false)}>
@@ -132,30 +171,3 @@ export default function ProductManager({
         </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { padding: 10 },
-    title: { fontSize: 20, fontWeight: '800', marginBottom: 10 },
-    categoryBlock: { marginBottom: 20 },
-    categoryTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8 },
-    card: { backgroundColor: '#fff', borderRadius: 14, padding: 10, marginBottom: 10, elevation: 2 },
-    row: { flexDirection: 'row', alignItems: 'center' },
-    image: { width: 60, height: 60, borderRadius: 10, marginRight: 10 },
-    name: { fontWeight: '700' },
-    price: { color: '#444' },
-    desc: { fontSize: 12, color: '#777' },
-    deleteBtn: { backgroundColor: '#ffe5e5', padding: 6, borderRadius: 8 },
-    deleteText: { color: '#ff3b3b', fontWeight: '700' },
-    editBox: { marginTop: 10 },
-    input: { backgroundColor: '#f4f4f4', padding: 10, borderRadius: 10, marginBottom: 8 },
-    pickerBox: { backgroundColor: '#f4f4f4', borderRadius: 10, marginBottom: 8, overflow: 'hidden', justifyContent: 'center' },
-    imageBtn: { backgroundColor: '#eee', padding: 10, borderRadius: 10, alignItems: 'center', marginBottom: 8 },
-    updateBtn: { backgroundColor: '#00c2e8', padding: 12, borderRadius: 10, alignItems: 'center' },
-    updateText: { color: '#fff', fontWeight: '700' },
-    addBox: { marginTop: 10, backgroundColor: '#fff', padding: 15, borderRadius: 14 },
-    subtitle: { fontSize: 16, fontWeight: '700', marginBottom: 10 },
-    addBtn: { backgroundColor: '#28a745', padding: 12, borderRadius: 10, alignItems: 'center' },
-    addText: { color: '#fff', fontWeight: '700' },
-    previewWrapper: { alignItems: 'center', justifyContent: 'center', marginVertical: 10 },
-    previewImage: { width: 90, height: 90, borderRadius: 45, borderWidth: 2, borderColor: '#ddd' }
-});
