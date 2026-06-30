@@ -6,7 +6,7 @@ import { validatePassword } from '../../utils/validators';
 import PasswordInput from '../../components/PasswordInput';
 import { Ionicons } from '@expo/vector-icons';
 import { securityStyles as styles } from '../../styles/securityStyles';
-
+import {Stack } from 'expo-router';
 
 export default function SecurityScreen() {
     const { user, token } = useAuth();
@@ -36,6 +36,7 @@ export default function SecurityScreen() {
     if (!showForm) {
         return (
             <View style={styles.container}>
+                <Stack.Screen options={{  title: 'Security',  headerBackTitle: 'Back', }} />
                 <Text style={styles.title}>Security</Text>
                 <TouchableOpacity style={styles.menuItem} onPress={() => setShowForm(true)}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>

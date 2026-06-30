@@ -5,7 +5,7 @@ import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import MenuScreen from '../../components/MenuScreen';
 import { FavoritesScreenStyles as styles } from '../../styles/FavoritesScreenStyles';
-
+import {Stack } from 'expo-router';
 
 export default function FavoritesScreen() {
     const { user, token } = useAuth();
@@ -37,6 +37,7 @@ export default function FavoritesScreen() {
 
     return (
         <View style={styles.container}>
+            <Stack.Screen options={{  title: 'My Favorites',  headerBackTitle: 'Back', }} />
             <Text style={styles.title}>Favorite Restaurants ⭐</Text>
             
             {favorites.length === 0 ? (

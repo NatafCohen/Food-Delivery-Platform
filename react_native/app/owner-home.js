@@ -23,12 +23,12 @@ import {
 
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect , Stack} from 'expo-router';
 import { OwnerHomePageStyles as styles } from '../styles/OwnerHomePageStyles';
 
 
 export default function OwnerHomePage() {
-    const { logout } = useAuth();
+    const { logout , user } = useAuth();
     const router = useRouter();
 
     const [restaurants, setRestaurants] = useState([]);
@@ -200,11 +200,15 @@ export default function OwnerHomePage() {
 
     return (
         <ScrollView style={styles.container}>
-
+            <Stack.Screen 
+                options={{ 
+                    headerBackTitle: 'Back'}} 
+            />
             <View style={styles.header}>
                 <View>
                     <Text style={styles.h2}>Management</Text>
-                    <Text style={styles.muted}>Welcome back!</Text>
+                    <Text style={styles.muted}>Hello, {user?.username || 'Owner'}! 👋</Text>
+                    {console.log("User Object:", user)}
                 </View>
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

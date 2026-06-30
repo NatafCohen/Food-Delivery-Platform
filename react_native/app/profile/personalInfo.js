@@ -5,7 +5,7 @@ import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import * as ImagePicker from 'expo-image-picker';
 import { personalInfoStyles as styles } from '../../styles/personalInfoStyles';
 import { API_URL } from '../../apiConfig';
-
+import {Stack } from 'expo-router';
 
 export default function PersonalInfoScreen() {
     const { user, setUser, token } = useAuth();
@@ -13,6 +13,7 @@ export default function PersonalInfoScreen() {
     const [form, setForm] = useState({ 
         displayName: user?.displayName || '', 
         phone: user?.phone || '',
+        username: user?.username || '',
         image: user?.image || '' 
     });
 
@@ -49,6 +50,12 @@ export default function PersonalInfoScreen() {
 
     return (
         <View style={styles.container}>
+            <Stack.Screen 
+                options={{ 
+                    title: 'Personal Info',
+                    headerBackTitle: 'Back',
+                }} 
+            />
             <Text style={styles.title}>Personal Info</Text>
             
             <View style={{ alignItems: 'center', marginBottom: 20 }}>
@@ -62,11 +69,13 @@ export default function PersonalInfoScreen() {
                         <Text style={styles.uploadBtnText}>📷 Change Photo</Text>
                     </TouchableOpacity>
                 )}
+                
             </View>
 
             <Text style={styles.label}>Display Name</Text>
             <TextInput style={styles.input} value={form.displayName} onChangeText={t => setForm({...form, displayName: t})} editable={isEditing} />
-            
+            <Text style={styles.label}>Username</Text>
+            <TextInput style={styles.input} value={form.username} onChangeText={t => setForm({...form, username: t})} editable={isEditing} autoCapitalize="none" />
             <Text style={styles.label}>Phone</Text>
             <TextInput style={styles.input} value={form.phone} onChangeText={t => setForm({...form, phone: t})} editable={isEditing} keyboardType="phone-pad" />
 

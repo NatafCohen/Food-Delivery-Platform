@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { globalStyles, colors } from '../styles/theme';
 import { API_URL } from '../apiConfig';
@@ -97,21 +97,32 @@ export default function OwnerRegisterForm() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    username: formData.username, password: formData.password,
-                    restaurantName: formData.restaurantName, restaurantAddress: formData.restaurantAddress,
+                    username: formData.username, 
+                    password: formData.password,
+                    confirmPassword: formData.confirmPassword,
+                    restaurantName: formData.restaurantName, 
+                    restaurantAddress: formData.restaurantAddress,
                     location: { lat: parseFloat(formData.location.lat), lng: parseFloat(formData.location.lng) },
-                    openingHours: formData.openingHours, categories: formData.categories,
+                    openingHours: formData.openingHours, 
+                    categories: formData.categories,
                     restaurantImage: '/images/defaultRestaurant.png'
                 })
             });
-
             if (response.ok) router.replace('/login');
             else {
                 const data = await response.json().catch(() => ({}));
+                console.log("Server Error Data:", data);
                 if (data.error?.message === 'Username already exists.') {
                     setStep(1);
                     setErrors({ username: 'This username is already taken.' });
-                } else Alert.alert('Error', 'Registration failed.');
+                } else {
+                    const errorMessage = data.error?.message || data.message || JSON.stringify(data) || 'Registration failed.';
+                    if (Platform.OS === 'web') {
+                        window.alert(`Error: ${errorMessage}`);
+                    } else {
+                        Alert.alert('Error', errorMessage);
+                    }
+                }
             }
         } catch (err) { Alert.alert('Error', 'Could not connect to the server.'); } 
         finally { setLoading(false); }

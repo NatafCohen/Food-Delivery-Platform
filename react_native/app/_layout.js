@@ -1,5 +1,5 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect , useContext} from 'react';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { View, Text } from 'react-native';
@@ -57,7 +57,7 @@ if (isLoading) {
             <Stack.Screen name="owner-home" options={{ title: 'Manage' }} />
             <Stack.Screen name="OrderSuccess" options={{ headerShown: false }} />
             <Stack.Screen name="restaurant/[id]" options={{ title: 'Restaurant' }} />
-            <Stack.Screen name="ownerManagementPage" options={{ headerShown: false },{ title: 'Edit Restaurant' }} />
+            <Stack.Screen name="ownerManagementPage" options={{ headerShown: false, title: 'Edit Restaurant' }} />
         </Stack>
     );
 }

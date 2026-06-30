@@ -173,6 +173,7 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                         <SectionList
                             ref={sectionListRef}
                             sections={sections}
+                            stickySectionHeadersEnabled={true}
                             contentContainerStyle={{ paddingBottom: 120 }}
                             ListHeaderComponent={renderHeader}
                             stickySectionHeadersEnabled={true}
@@ -184,7 +185,7 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                                 <View style={styles.productCard}>
                                     <TouchableOpacity 
                                         style={{ flexDirection: 'row', flex: 1 }} 
-                                        onPress={() => handleAction(item, 'details')}
+                                        onPress={() => setSelectedProduct(item)}
                                     >
                                         <Image 
                                             source={{ uri: item.image?.startsWith('http') ? item.image : `${API_URL}/${item.image?.replace(/^\//, '')}` }}  
