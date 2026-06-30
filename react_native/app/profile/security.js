@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Platform } from 'react-native';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import { validatePassword } from '../../utils/validators';

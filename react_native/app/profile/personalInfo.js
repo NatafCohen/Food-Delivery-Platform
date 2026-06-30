@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, Alert, Image } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import * as ImagePicker from 'expo-image-picker';

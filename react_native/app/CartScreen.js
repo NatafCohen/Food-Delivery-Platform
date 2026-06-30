@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useCartContext } from '../context/CartContext';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
+import { CartScreenStyles as styles } from '../styles/CartScreenStyles';
+
 
 export default function CartScreen() {
-    const { user } = useAuth();
+    const { user, token } = useAuth();
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
     
@@ -19,47 +21,51 @@ export default function CartScreen() {
     const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     const handleCheckout = async () => {
-        if (!user) {
-            navigation.navigate('login');
-            return;
-        }
+     if (!user) {
+         router.push('/login');
+         return;
+     }
 
-        if (!selectedAddressId) {
-            Alert.alert("Missing Address", "Please select a delivery address.");
-            return;
-        }
+     if (!selectedAddressId) {
+         Platform.OS === 'web' 
+             ? window.alert("Please select a delivery address.") 
+             : Alert.alert("Missing Address", "Please select a delivery address.");
+         return;
+     }
 
-        setIsSubmitting(true);
-        const products = cart.flatMap(item => Array(item.quantity).fill(item.id));
-        const currentDateTime = new Date().toISOString();
+     setIsSubmitting(true);
+     const products = cart.flatMap(item => Array(item.quantity).fill(item.id));
+     const currentDateTime = new Date().toISOString();
 
-        try {
-            const response = await AuthenticatedFetch('/api/orders', {
-                method: 'POST',
-                body: JSON.stringify({
-                    restaurantId,
-                    products,
-                    addressId: selectedAddressId,
-                    createdAt: currentDateTime
-                })
-            });
+     try {
+         const response = await AuthenticatedFetch('/api/orders', token, {
+             method: 'POST',
+             body: JSON.stringify({
+                 restaurantId,
+                 products,
+                 addressId: selectedAddressId,
+                 createdAt: currentDateTime
+             })
+         });
 
-            if (!response.ok) {
-                if (response.status === 403 || response.status === 400) {
-                    throw new Error('This restaurant is currently closed.');
-                }
-                throw new Error('Failed to place order');
-            }
+         if (!response.ok) {
+             if (response.status === 403 || response.status === 400) {
+                 throw new Error('This restaurant is currently closed.');
+             }
+             throw new Error('Failed to place order');
+         }
 
-            clearCart();
-            router.replace('/OrderSuccess'); 
-        } catch (err) {
-            console.error('Checkout error:', err);
-            Alert.alert("Error", err.message || "Something went wrong. Please try again.");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
+         clearCart();
+         router.replace('/OrderSuccess'); 
+     } catch (err) {
+         console.error('Checkout error:', err);
+         Platform.OS === 'web' 
+             ? window.alert(err.message || "Something went wrong. Please try again.") 
+             : Alert.alert("Error", err.message || "Something went wrong. Please try again.");
+     } finally {
+         setIsSubmitting(false);
+     }
+ };
 
     if (cart.length === 0) {
         return (
@@ -151,34 +157,3 @@ export default function CartScreen() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#f8f9fa' },
-    emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    emptyEmoji: { fontSize: 60, marginBottom: 10 },
-    emptyText: { fontSize: 18, color: '#666', fontWeight: 'bold' },
-    scrollContent: { padding: 20, paddingBottom: 100 },
-    sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', marginBottom: 15 },
-    itemsContainer: { backgroundColor: '#fff', borderRadius: 15, padding: 15, elevation: 2 },
-    itemRow: { flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#eee', paddingVertical: 15 },
-    itemDetails: { flex: 1, marginRight: 15 },
-    itemName: { fontSize: 16, fontWeight: 'bold', color: '#333' },
-    itemPrice: { fontSize: 15, color: '#555', marginTop: 4 },
-    noteInput: { backgroundColor: '#f5f5f5', borderRadius: 8, padding: 8, marginTop: 8, fontSize: 13 },
-    quantityControls: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f0f0f0', borderRadius: 20, height: 40, paddingHorizontal: 5 },
-    qtyBtn: { width: 30, height: 30, justifyContent: 'center', alignItems: 'center' },
-    qtyText: { fontSize: 20, fontWeight: 'bold' },
-    qtyAmount: { fontSize: 16, fontWeight: 'bold', marginHorizontal: 10 },
-    addressCard: { backgroundColor: '#fff', padding: 15, borderRadius: 12, marginBottom: 10, borderWidth: 1, borderColor: '#ddd' },
-    addressCardSelected: { borderColor: '#00c2e8', backgroundColor: '#eaf4f7' },
-    addressLabel: { fontWeight: 'bold', fontSize: 15, marginBottom: 4 },
-    addressText: { color: '#666', fontSize: 13 },
-    errorText: { color: '#FF3254', fontSize: 14 },
-    footer: { position: 'absolute', bottom: 0, width: '100%', backgroundColor: '#fff', padding: 20, elevation: 10, borderTopWidth: 1, borderTopColor: '#eee' },
-    totalRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 15 },
-    totalLabel: { fontSize: 18, fontWeight: 'bold', color: '#333' },
-    totalAmount: { fontSize: 20, fontWeight: 'bold', color: '#00c2e8' },
-    checkoutBtn: { backgroundColor: '#00c2e8', paddingVertical: 15, borderRadius: 30, alignItems: 'center' },
-    checkoutBtnDisabled: { backgroundColor: '#a0dbe8' },
-    checkoutBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' }
-});

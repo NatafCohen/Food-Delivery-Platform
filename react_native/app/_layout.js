@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { View, Text } from 'react-native';
+import { CartProvider } from '../context/CartContext';
 
 function RootLayoutNav() {
     const { token, isLoading, user } = useAuth();
@@ -65,7 +66,9 @@ export default function RootLayout() {
     return (
         <ThemeProvider>
             <AuthProvider>
-                <RootLayoutNav />
+                <CartProvider>
+                    <RootLayoutNav />
+                </CartProvider>
             </AuthProvider>
         </ThemeProvider>
     );

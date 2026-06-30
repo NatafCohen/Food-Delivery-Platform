@@ -1,219 +1,143 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { globalStyles, colors } from '../styles/theme';
 import { API_URL } from '../apiConfig';
+import { validatePassword, validateLatitude, validateLongitude, validatePhone } from '../utils/validators';
+import PasswordInput from './PasswordInput';
 
 export default function UserRegisterForm() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-
-    const [formData, setFormData] = useState({
-        username: '', 
-        displayName: '', 
-        phone: '', 
-        address: '', 
-        password: '', 
-        confirmPassword: '',
-        location: { lat: '', lng: '' },
-        image: '' 
-    });
-
     const [errors, setErrors] = useState({});
 
-    const pickImage = async () => {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted) return;
-
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            base64: true,
-            quality: 0.7,
-        });
-
-        if (!result.canceled) {
-            const asset = result.assets[0];
-
-            setFormData(prev => ({
-                ...prev,
-                image: `data:image/jpeg;base64,${asset.base64}`
-            }));
-        }
-    };
+    const [formData, setFormData] = useState({
+        username: '', displayName: '', phone: '', address: '', 
+        password: '', confirmPassword: '', location: { lat: '', lng: '' }, image: '' 
+    });
 
     const handleInputChange = (name, value) => {
         setFormData(prev => ({ ...prev, [name]: value }));
-        setErrors(prev => ({ ...prev, [name]: '' }));
+        
+        let errorMsg = '';
+        if (['username', 'displayName', 'address'].includes(name) && !value.trim()) {
+            errorMsg = 'This field is required.';
+        }
+        if (name === 'phone') errorMsg = validatePhone(value);
+        if (name === 'password') errorMsg = validatePassword(value);
+        if (name === 'confirmPassword' && value !== formData.password) errorMsg = 'Passwords do not match.';
+        
+        setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
 
     const handleLocationChange = (name, value) => {
-        setFormData(prev => ({
-            ...prev,
-            location: { ...prev.location, [name]: value }
-        }));
-        setErrors(prev => ({ ...prev, [name]: '' }));
+        const numericValue = value.replace(/[^0-9.-]/g, '');
+        setFormData(prev => ({ ...prev, location: { ...prev.location, [name]: numericValue } }));
+        
+        let errorMsg = '';
+        if (name === 'lat') errorMsg = validateLatitude(numericValue);
+        if (name === 'lng') errorMsg = validateLongitude(numericValue);
+        setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
 
     const validateForm = () => {
         const newErrors = {};
         if (!formData.username.trim()) newErrors.username = 'Username is required.';
         if (!formData.displayName.trim()) newErrors.displayName = 'Display Name is required.';
-        if (!formData.phone.trim()) newErrors.phone = 'Phone Number is required.';
-        if (!formData.password) newErrors.password = 'Password is required.';
+        if (!formData.address.trim()) newErrors.address = 'Address is required.';
+        const phoneErr = validatePhone(formData.phone); if (phoneErr) newErrors.phone = phoneErr;
+        const passErr = validatePassword(formData.password); if (passErr) newErrors.password = passErr;
         if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match.';
-        if (!String(formData.location.lat).trim()) newErrors.lat = 'Latitude is required.';
-        if (!String(formData.location.lng).trim()) newErrors.lng = 'Longitude is required.';
-        
+        const latErr = validateLatitude(formData.location.lat); if (latErr) newErrors.lat = latErr;
+        const lngErr = validateLongitude(formData.location.lng); if (lngErr) newErrors.lng = lngErr;
+
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
+    };
+
+    const pickImage = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true, base64: true, quality: 0.7,
+        });
+        if (!result.canceled) {
+            setFormData(prev => ({ ...prev, image: `data:image/jpeg;base64,${result.assets[0].base64}` }));
+        }
     };
 
     const handleSubmit = async () => {
         if (!validateForm()) return;
         setLoading(true);
-
         try {
             const response = await fetch(`${API_URL}/api/users`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...formData,
-                    location: { 
-                        lat: parseFloat(formData.location.lat) || 0, 
-                        lng: parseFloat(formData.location.lng) || 0 
-                    },
-                    image: formData.image || '/images/defaultUser.png'
-                }),
+                body: JSON.stringify({ ...formData, image: formData.image || '/images/defaultUser.png' })
             });
 
-            if (response.ok) {
-                router.replace('/login');
-            } else {
-                const errorData = await response.json().catch(() => ({}));
-                if (errorData.error?.message === 'Username already exists.') {
-                    setErrors({ username: 'This username is already taken.' });
-                } else {
-                    setErrors({ submit: 'Registration failed. Please try again.' });
-                }
-            }
-        } catch (error) {
-            console.error('Error:', error);
-            setErrors({ submit: 'Could not connect to the server.' });
-        } finally {
-            setLoading(false);
-        }
+            if (response.ok) router.replace('/login');
+            else Alert.alert('Error', 'Registration failed.');
+        } catch (err) { Alert.alert('Error', 'Could not connect to server.'); } finally { setLoading(false); }
     };
 
     return (
-        <View>
-            {errors.submit ? <Text style={globalStyles.errorText}>{errors.submit}</Text> : null}
-
-            <TouchableOpacity
-                onPress={pickImage}
-                style={[globalStyles.btnPrimary, { marginBottom: 16 }]}
-            >
-                <Text style={globalStyles.btnPrimaryText}>
-                    {formData.image ? "Change Image" : "Pick Profile Image"}
-                </Text>
-            </TouchableOpacity>
-
+        <View style={{ gap: 16, marginTop: 10 }}>
             <View>
                 <Text style={globalStyles.inputLabel}>Username</Text>
-                <TextInput
-                    style={[globalStyles.input, errors.username && { borderColor: colors.danger }]}
-                    placeholder="UserName"
-                    placeholderTextColor={colors.textMuted}
-                    value={formData.username}
-                    onChangeText={(text) => handleInputChange('username', text)}
-                />
+                <TextInput style={[globalStyles.input, errors.username && { borderColor: colors.danger }]} value={formData.username} onChangeText={(t) => handleInputChange('username', t)} />
+                {errors.username ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.username}</Text> : null}
             </View>
 
             <View>
                 <Text style={globalStyles.inputLabel}>Display Name</Text>
-                <TextInput
-                    style={[globalStyles.input, errors.displayName && { borderColor: colors.danger }]}
-                    placeholder="Full Name"
-                    placeholderTextColor={colors.textMuted}
-                    value={formData.displayName}
-                    onChangeText={(text) => handleInputChange('displayName', text)}
-                />
+                <TextInput style={[globalStyles.input, errors.displayName && { borderColor: colors.danger }]} value={formData.displayName} onChangeText={(t) => handleInputChange('displayName', t)} />
+                {errors.displayName ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.displayName}</Text> : null}
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Phone Number</Text>
-                <TextInput
-                    style={[globalStyles.input, errors.phone && { borderColor: colors.danger }]}
-                    placeholder="05X-XXXXXXX"
-                    placeholderTextColor={colors.textMuted}
-                    keyboardType="phone-pad"
-                    value={formData.phone}
-                    onChangeText={(text) => handleInputChange('phone', text)}
-                />
+                <Text style={globalStyles.inputLabel}>Phone</Text>
+                <TextInput style={[globalStyles.input, errors.phone && { borderColor: colors.danger }]} value={formData.phone} keyboardType="phone-pad" onChangeText={(t) => handleInputChange('phone', t)} />
+                {errors.phone ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.phone}</Text> : null}
             </View>
 
             <View>
                 <Text style={globalStyles.inputLabel}>Address</Text>
-                <TextInput
-                    style={globalStyles.input}
-                    placeholder="Address"
-                    placeholderTextColor={colors.textMuted}
-                    value={formData.address}
-                    onChangeText={(text) => handleInputChange('address', text)}
-                />
+                <TextInput style={[globalStyles.input, errors.address && { borderColor: colors.danger }]} value={formData.address} onChangeText={(t) => handleInputChange('address', t)} />
+                {errors.address ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.address}</Text> : null}
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>
                     <Text style={globalStyles.inputLabel}>Latitude</Text>
-                    <TextInput
-                        style={[globalStyles.input, errors.lat && { borderColor: colors.danger }]}
-                        keyboardType="numeric"
-                        value={formData.location.lat}
-                        onChangeText={(text) => handleLocationChange('lat', text)}
-                    />
+                    <TextInput style={[globalStyles.input, errors.lat && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lat} onChangeText={(t) => handleLocationChange('lat', t)} />
+                    {errors.lat ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lat}</Text> : null}
                 </View>
                 <View style={{ flex: 1 }}>
                     <Text style={globalStyles.inputLabel}>Longitude</Text>
-                    <TextInput
-                        style={[globalStyles.input, errors.lng && { borderColor: colors.danger }]}
-                        keyboardType="numeric"
-                        value={formData.location.lng}
-                        onChangeText={(text) => handleLocationChange('lng', text)}
-                    />
+                    <TextInput style={[globalStyles.input, errors.lng && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lng} onChangeText={(t) => handleLocationChange('lng', t)} />
+                    {errors.lng ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text> : null}
                 </View>
             </View>
 
             <View>
                 <Text style={globalStyles.inputLabel}>Password</Text>
-                <TextInput
-                    style={[globalStyles.input, errors.password && { borderColor: colors.danger }]}
-                    secureTextEntry
-                    value={formData.password}
-                    onChangeText={(text) => handleInputChange('password', text)}
-                />
+                <PasswordInput value={formData.password} onChange={(t) => handleInputChange('password', t)} />
+                {errors.password ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.password}</Text> : null}
             </View>
 
             <View>
                 <Text style={globalStyles.inputLabel}>Confirm Password</Text>
-                <TextInput
-                    style={[globalStyles.input, errors.confirmPassword && { borderColor: colors.danger }]}
-                    secureTextEntry
-                    value={formData.confirmPassword}
-                    onChangeText={(text) => handleInputChange('confirmPassword', text)}
-                />
+                <PasswordInput value={formData.confirmPassword} onChange={(t) => handleInputChange('confirmPassword', t)} />
+                {errors.confirmPassword ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.confirmPassword}</Text> : null}
             </View>
 
-            <TouchableOpacity 
-                style={[globalStyles.btnPrimary, loading && { opacity: 0.7 }]}
-                onPress={handleSubmit}
-                disabled={loading}
-            >
-                {loading 
-                    ? <ActivityIndicator color={colors.primary} /> 
-                    : <Text style={globalStyles.btnPrimaryText}>Register</Text>
-                }
+            <TouchableOpacity style={[globalStyles.btnSecondary, { alignSelf: 'center', marginVertical: 10 }]} onPress={pickImage}>
+                <Text style={globalStyles.btnSecondaryText}>{formData.image ? '📷 Image Selected' : '📷 Upload Profile Image'}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={[globalStyles.btnPrimary, loading && { opacity: 0.7 }]} onPress={handleSubmit} disabled={loading}>
+                {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={globalStyles.btnPrimaryText}>Register</Text>}
             </TouchableOpacity>
         </View>
     );

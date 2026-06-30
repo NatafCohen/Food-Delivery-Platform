@@ -6,7 +6,7 @@ import {
     TouchableOpacity,
     ActivityIndicator,
     Alert,
-    StyleSheet
+    Platform
 } from 'react-native';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,6 +24,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { OwnerHomePageStyles as styles } from '../styles/OwnerHomePageStyles';
+
 
 export default function OwnerHomePage() {
     const { logout } = useAuth();
@@ -120,17 +122,21 @@ export default function OwnerHomePage() {
     };
 
     const handleLogout = async () => {
-        Alert.alert('Log Out', 'Are you sure?', [
-            { text: 'Cancel', style: 'cancel' },
-            {
-                text: 'Log Out',
-                style: 'destructive',
-                onPress: async () => {
-                    await logout();
-                    router.replace('/');
-                },
-            },
-        ]);
+        const doLogout = async () => {
+            if (logout) await logout();
+            router.replace('/');
+        };
+
+        if (Platform.OS === 'web') {
+            if (window.confirm('Are you sure you want to log out?')) {
+                await doLogout();
+            }
+        } else {
+            Alert.alert('Log Out', 'Are you sure?', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Log Out', style: 'destructive', onPress: doLogout },
+            ]);
+        }
     };
 
     const handleAddRestaurant = async () => {
@@ -214,8 +220,9 @@ export default function OwnerHomePage() {
                         </Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+                    <TouchableOpacity onPress={handleLogout} style={[styles.logoutButton, { flexDirection: 'row', alignItems: 'center' }]}>
                         <Ionicons name="log-out-outline" size={24} color="#ff4d4d" />
+                        <Text style={{ color: '#ff4d4d', fontWeight: 'bold', marginLeft: 5 }}>Log Out</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -250,30 +257,3 @@ export default function OwnerHomePage() {
         </ScrollView>
     );
 }
-
-const styles = StyleSheet.create({
-    container: { flex: 1, padding: 20, backgroundColor: '#fff' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginBottom: 20,
-        alignItems: 'center'
-    },
-    h2: { fontSize: 24, fontWeight: 'bold' },
-    h4: { fontSize: 18, fontWeight: 'bold', marginTop: 20, marginBottom: 10 },
-    muted: { color: '#666' },
-    primaryBtn: {
-        backgroundColor: '#00c2e8',
-        padding: 12,
-        borderRadius: 8
-    },
-    btnText: { color: '#fff', fontWeight: 'bold' },
-    logoutButton: {
-        padding: 8,
-        backgroundColor: '#fff',
-        borderRadius: 20,
-        elevation: 2
-    },
-    error: { color: 'red', textAlign: 'center', marginBottom: 10 }
-});

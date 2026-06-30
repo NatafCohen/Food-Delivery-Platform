@@ -1,14 +1,53 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     View,
     Text,
     TextInput,
     TouchableOpacity,
-    Image
+    Image,
+    Modal,
+    ScrollView
 } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-
+import { RestaurantInfoEditorStyles as styles } from '../styles/RestaurantInfoEditorStyles';
 import { CATEGORY_OPTIONS } from '../utils/ownerHomeHelpers';
+
+const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
+    const [modalVisible, setModalVisible] = useState(false);
+    const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
+
+    return (
+      <>
+        <TouchableOpacity style={styles.dropdownButton} onPress={() => setModalVisible(true)}>
+          <Text style={{ color: selectedLabel !== undefined ? 'black' : '#888', textAlign: 'center' }}>
+            {selectedLabel !== undefined ? selectedLabel : placeholder}
+          </Text>
+        </TouchableOpacity>
+  
+        <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
+          <TouchableOpacity style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+            <View style={styles.modalContent}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {options.map(opt => (
+                  <TouchableOpacity 
+                    key={opt.value} 
+                    style={styles.modalOption}
+                    onPress={() => {
+                      onValueChange(opt.value);
+                      setModalVisible(false);
+                    }}
+                  >
+                    <Text style={[styles.modalOptionText, selectedValue === opt.value && { color: '#00C2E8', fontWeight: 'bold' }]}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableOpacity>
+        </Modal>
+      </>
+    );
+};
 
 export default function RestaurantInfoEditor({
     restaurant,
@@ -29,6 +68,9 @@ export default function RestaurantInfoEditor({
                 : [...prev.categories, cat]
         }));
     };
+
+    const hourOptions = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
+    const minuteOptions = Array.from({ length: 60 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
 
     return (
         <View style={styles.card}>
@@ -55,7 +97,7 @@ export default function RestaurantInfoEditor({
 
             <TextInput
                 style={styles.input}
-                value={String(restaurant.lat)}
+                value={String(restaurant.lat || '')}
                 onChangeText={(t) => handleLocationChange('lat', t)}
                 placeholder="Lat"
                 keyboardType="numeric"
@@ -64,7 +106,7 @@ export default function RestaurantInfoEditor({
 
             <TextInput
                 style={styles.input}
-                value={String(restaurant.lng)}
+                value={String(restaurant.lng || '')}
                 onChangeText={(t) => handleLocationChange('lng', t)}
                 placeholder="Lng"
                 keyboardType="numeric"
@@ -74,89 +116,45 @@ export default function RestaurantInfoEditor({
             <Text style={styles.label}>Opening Hour</Text>
 
             <View style={styles.timeRow}>
-
                 <View style={styles.smallPicker}>
-                    <Picker
-                        selectedValue={restaurant.openHour}
-                        onValueChange={(val) =>
-                            setRestaurant(prev => ({ ...prev, openHour: val }))
-                        }
-                        style={styles.picker}
-                    >
-                        {Array.from({ length: 24 }, (_, i) => (
-                            <Picker.Item
-                                key={i}
-                                label={i.toString().padStart(2, '0')}
-                                value={i}
-                                color="black"
-                            />
-                        ))}
-                    </Picker>
+                    <CustomDropdown 
+                        selectedValue={restaurant.openHour} 
+                        onValueChange={(val) => setRestaurant(prev => ({ ...prev, openHour: val }))} 
+                        options={hourOptions} 
+                        placeholder="HH" 
+                    />
                 </View>
-
+                <Text style={{fontSize: 20}}>:</Text>
                 <View style={styles.smallPicker}>
-                    <Picker
-                        selectedValue={restaurant.openMin}
-                        onValueChange={(val) =>
-                            setRestaurant(prev => ({ ...prev, openMin: val }))
-                        }
-                        style={styles.picker}
-                    >
-                        {Array.from({ length: 60 }, (_, i) => (
-                            <Picker.Item
-                                key={i}
-                                label={i.toString().padStart(2, '0')}
-                                value={i}
-                                color="black"
-                            />
-                        ))}
-                    </Picker>
+                    <CustomDropdown 
+                        selectedValue={restaurant.openMin} 
+                        onValueChange={(val) => setRestaurant(prev => ({ ...prev, openMin: val }))} 
+                        options={minuteOptions} 
+                        placeholder="MM" 
+                    />
                 </View>
-
             </View>
 
             <Text style={styles.label}>Closing Hour</Text>
 
             <View style={styles.timeRow}>
-
                 <View style={styles.smallPicker}>
-                    <Picker
-                        selectedValue={restaurant.closeHour}
-                        onValueChange={(val) =>
-                            setRestaurant(prev => ({ ...prev, closeHour: val }))
-                        }
-                        style={styles.picker}
-                    >
-                        {Array.from({ length: 24 }, (_, i) => (
-                            <Picker.Item
-                                key={i}
-                                label={i.toString().padStart(2, '0')}
-                                value={i}
-                                color="black"
-                            />
-                        ))}
-                    </Picker>
+                    <CustomDropdown 
+                        selectedValue={restaurant.closeHour} 
+                        onValueChange={(val) => setRestaurant(prev => ({ ...prev, closeHour: val }))} 
+                        options={hourOptions} 
+                        placeholder="HH" 
+                    />
                 </View>
-
+                <Text style={{fontSize: 20}}>:</Text>
                 <View style={styles.smallPicker}>
-                    <Picker
-                        selectedValue={restaurant.closeMin}
-                        onValueChange={(val) =>
-                            setRestaurant(prev => ({ ...prev, closeMin: val }))
-                        }
-                        style={styles.picker}
-                    >
-                        {Array.from({ length: 60 }, (_, i) => (
-                            <Picker.Item
-                                key={i}
-                                label={i.toString().padStart(2, '0')}
-                                value={i}
-                                color="black"
-                            />
-                        ))}
-                    </Picker>
+                    <CustomDropdown 
+                        selectedValue={restaurant.closeMin} 
+                        onValueChange={(val) => setRestaurant(prev => ({ ...prev, closeMin: val }))} 
+                        options={minuteOptions} 
+                        placeholder="MM" 
+                    />
                 </View>
-
             </View>
 
             <Text style={styles.sectionTitle}>Categories</Text>
@@ -198,7 +196,6 @@ export default function RestaurantInfoEditor({
                 </View>
             ) : null}
 
-             
             <TouchableOpacity
                 style={styles.button}
                 onPress={handleUpdateRestaurant}
@@ -209,107 +206,3 @@ export default function RestaurantInfoEditor({
         </View>
     );
 }
-
-const styles = {
-    card: {
-        backgroundColor: '#fff',
-        padding: 15,
-        borderRadius: 12,
-        marginBottom: 15
-    },
-    timeRow: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 10,
-        alignItems: 'center',
-    },
-    smallPicker: {
-        width: 90,
-        height: 60,
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 20,
-        justifyContent: 'center',
-        overflow: 'hidden',
-    },
-    picker: {
-        height: 45,
-        width: 90,
-        color: 'black',
-        transform: [{ scaleY: 0.9 }]
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: '700',
-        marginBottom: 10
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#ddd',
-        padding: 10,
-        borderRadius: 8,
-        marginBottom: 8,
-        color: 'black'
-    },
-    label: {
-        fontWeight: '600',
-        marginTop: 10,
-        marginBottom: 5
-    },
-    pickerBox: {
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 10,
-        marginBottom: 10,
-        overflow: 'hidden'
-    },
-    catWrap: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: 8
-    },
-    catBtn: {
-        padding: 8,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        marginRight: 5,
-        marginBottom: 5
-    },
-    catActive: {
-        backgroundColor: '#00c2e8',
-        borderColor: '#00c2e8'
-    },
-    imageBtn: {
-        backgroundColor: '#eee',
-        padding: 10,
-        borderRadius: 10,
-        marginTop: 10,
-        alignItems: 'center'
-    },
-    previewWrapper: {
-        alignItems: 'center',
-        marginTop: 10
-    },
-    previewImage: {
-        width: 100,
-        height: 100,
-        borderRadius: 50
-    },
-    button: {
-        backgroundColor: '#00c2e8',
-        padding: 12,
-        borderRadius: 10,
-        alignItems: 'center',
-        marginTop: 15
-    },
-    buttonText: {
-        color: '#fff',
-        fontWeight: '700'
-    },
-    error: {
-        color: 'red',
-        fontSize: 12,
-        marginBottom: 5
-    }
-};

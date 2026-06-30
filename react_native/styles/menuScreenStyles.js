@@ -181,5 +181,45 @@ export const menuScreenStyles = StyleSheet.create({
         flexDirection: 'row', 
         alignItems: 'center', 
         flexWrap: 'wrap' 
+    },
+    floatingCartButton: {
+        position: 'absolute',
+        bottom: 30,
+        left: 20,
+        right: 20,
+        backgroundColor: '#00c2e8',
+        borderRadius: 30,
+        paddingVertical: 15,
+        paddingHorizontal: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        elevation: 6,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4.65,
+    },
+    floatingCartText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    floatingCartTotal: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    cartBadge: {
+        backgroundColor: '#008ba3',
+        borderRadius: 15,
+        width: 30,
+        height: 30,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    cartBadgeText: {
+        color: '#fff',
+        fontWeight: 'bold',
     }
 });

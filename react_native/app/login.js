@@ -7,6 +7,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
 import { globalStyles, colors } from '../styles/theme';
+import PasswordInput from '../components/PasswordInput';
 
 export default function LoginScreen() {
     const { login } = useAuth();
@@ -107,14 +108,10 @@ export default function LoginScreen() {
 
                     <View>
                         <Text style={globalStyles.inputLabel}>Password</Text>
-                        <TextInput
-                            style={globalStyles.input}
-                            placeholder="Enter your password"
-                            placeholderTextColor={colors.textMuted}
+                        <PasswordInput
                             value={credentials.password}
                             onChangeText={(text) => handleInputChange('password', text)}
-                            secureTextEntry
-                            autoCapitalize="none"
+                            placeholder="Enter your password"
                             editable={!loading}
                         />
                     </View>
