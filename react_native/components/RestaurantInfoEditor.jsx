@@ -14,7 +14,7 @@ import { CATEGORY_OPTIONS } from '../utils/ownerHomeHelpers';
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
     const [modalVisible, setModalVisible] = useState(false);
     const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
-  
+
     return (
       <>
         <TouchableOpacity style={styles.dropdownButton} onPress={() => setModalVisible(true)}>

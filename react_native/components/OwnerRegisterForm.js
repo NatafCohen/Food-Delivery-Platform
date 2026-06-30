@@ -47,6 +47,12 @@ export default function OwnerRegisterForm() {
         setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
 
+    const handleOpeningHoursChange = (name, value) => {
+        setFormData(prev => ({
+            ...prev, openingHours: { ...prev.openingHours, [name]: value }
+        }));
+    };
+
     const handleCategoryToggle = (val) => {
         setFormData(prev => {
             const exists = prev.categories.includes(val);
@@ -111,6 +117,9 @@ export default function OwnerRegisterForm() {
         finally { setLoading(false); }
     };
 
+    const hourOptions = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
+    const minuteOptions = Array.from({ length: 60 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
+
     return (
         <View style={{ gap: 16, marginTop: 10 }}>
             {step === 1 ? (
@@ -163,6 +172,29 @@ export default function OwnerRegisterForm() {
                             {errors.lng && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text>}
                         </View>
                     </View>
+                    {/* Hours Row */}
+                    <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
+                        <View style={{ flex: 1 }}>
+                            <Text style={globalStyles.inputLabel}>Opening Time</Text>
+                            <TextInput
+                                style={[globalStyles.input, { marginBottom: 0 }]}
+                                placeholder="09:00"
+                                placeholderTextColor={colors.textMuted}
+                                value={formData.openingHours.open}
+                                onChangeText={(text) => handleOpeningHoursChange('open', text)}
+                            />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                            <Text style={globalStyles.inputLabel}>Closing Time</Text>
+                            <TextInput
+                                style={[globalStyles.input, { marginBottom: 0 }]}
+                                placeholder="22:00"
+                                placeholderTextColor={colors.textMuted}
+                                value={formData.openingHours.close}
+                                onChangeText={(text) => handleOpeningHoursChange('close', text)}
+                            />
+                        </View>
+                    </View>
                     <View>
                         <Text style={globalStyles.inputLabel}>Categories</Text>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -174,9 +206,19 @@ export default function OwnerRegisterForm() {
                         </View>
                         {errors.categories && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10, marginTop: 4 }}>{errors.categories}</Text>}
                     </View>
+                    {/* Action Buttons */}
                     <View style={{ flexDirection: 'row', gap: 10 }}>
-                        <TouchableOpacity style={[globalStyles.btnSecondary, { flex: 1 }]} onPress={() => setStep(1)}><Text style={globalStyles.btnSecondaryText}>Back</Text></TouchableOpacity>
-                        <TouchableOpacity style={[globalStyles.btnPrimary, { flex: 2, marginTop: 0 }, loading && { opacity: 0.7 }]} onPress={handleSubmit} disabled={loading}>
+                        <TouchableOpacity 
+                            style={[globalStyles.btnSecondary, { flex: 1 }]} 
+                            onPress={() => setStep(1)}
+                        >
+                            <Text style={globalStyles.btnSecondaryText}>Back</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity 
+                            style={[globalStyles.btnPrimary, { flex: 2, marginTop: 0 }, loading && { opacity: 0.7 }]} 
+                            onPress={handleSubmit}
+                            disabled={loading}
+                        >
                             {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={globalStyles.btnPrimaryText}>Complete</Text>}
                         </TouchableOpacity>
                     </View>
