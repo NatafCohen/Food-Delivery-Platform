@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable, ScrollView, Modal, TouchableOpacity } from 'react-native';
 import ImageUpload from '../components/imageUpload';
 import { OwnerHomePageFormStyles as styles } from '../styles/OwnerHomePageFormStyles';
-
-
 import {
     CATEGORY_OPTIONS,
     PRODUCT_CATEGORIES,
@@ -14,7 +12,8 @@ import {
 
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
       const [modalVisible, setModalVisible] = useState(false);
-      const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
+      const selectedOption = options.find(opt => String(opt.value) === String(selectedValue));
+      const selectedLabel = selectedOption ? selectedOption.label : null;
 
       return (
           <>
@@ -89,8 +88,8 @@ export default function OwnerHomePageForm({
       setTempProduct(DEFAULT_TEMP_PRODUCT);
     };
 
-    const hourOptions = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i.toString().padStart(2, '0') }));
-    const minuteOptions = Array.from({ length: 60 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i.toString().padStart(2, '0') }));
+    const hourOptions = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
+    const minuteOptions = Array.from({ length: 60 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
     const productCategoryOptions = PRODUCT_CATEGORIES.map(c => ({ label: c, value: c }));
 
     return (

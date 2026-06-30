@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 import { AddressesStyles as styles } from '../../styles/AddressesStyles';
 import { validateLatitude, validateLongitude } from '../../utils/validators';
+import {Stack } from 'expo-router';
 
 export default function AddressesScreen() {
     const { user, token, switchActiveAddress, setUser } = useAuth();
@@ -126,6 +127,7 @@ export default function AddressesScreen() {
 
     return (
         <ScrollView style={styles.container}>
+            <Stack.Screen options={{  title: 'My Addresses',  headerBackTitle: 'Back', }} />
             <Text style={styles.title}>My Addresses</Text>
             
             {homeAddress && (

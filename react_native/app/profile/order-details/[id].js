@@ -1,22 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import {Stack, useLocalSearchParams } from 'expo-router';
 import { AuthenticatedFetch } from '../../../context/AuthenticatedFetch';
 import { OrderDetailsStyles as styles } from '../../../styles/OrderDetailsStyles';
+import { useAuth } from '../../../context/AuthContext';
 
 export default function OrderDetailsScreen() {
     const { id } = useLocalSearchParams();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
+    const { token } = useAuth();
 
     useEffect(() => {
+        if (!token || !id) return;
+
         const fetchOrderDetails = async () => {
             try {
-                const response = await AuthenticatedFetch(`/api/orders/${id}`);
-                if (response.ok) {
-                    const data = await response.json();
-                    setOrder(data);
-                }
+                setLoading(true);
+                const response = await AuthenticatedFetch(`/api/orders/${id}`, token);
+                if (!response.ok) throw new Error("Failed to fetch order");
+                const orderData = await response.json();
+
+                const [restRes, menuRes] = await Promise.all([
+                    AuthenticatedFetch(`/api/restaurants/${orderData.restaurantId}`, token),
+                    AuthenticatedFetch(`/api/restaurants/${orderData.restaurantId}/products`, token)
+                ]);
+
+                const restaurant = await restRes.json();
+                const menu = await menuRes.json();
+
+                const productCounts = {};
+                orderData.products.forEach(prodId => {
+                    productCounts[prodId] = (productCounts[prodId] || 0) + 1;
+                });
+
+                const enrichedProducts = Object.keys(productCounts).map(prodId => {
+                    const item = menu.find(p => p.id === prodId || p._id === prodId);
+                    if (!item) return null;
+                    
+                    return {
+                        ...item,
+                        quantity: productCounts[prodId]
+                    };
+                }).filter(item => item);
+
+                const total = enrichedProducts.reduce((sum, item) => {
+                    const price = Number(item.price) || 0;
+                    return sum + (price * item.quantity);
+                }, 0);
+                setOrder({
+                    ...orderData,
+                    fetchedRestaurantName: restaurant.name,
+                    enrichedProducts: enrichedProducts,
+                    calculatedTotal: total
+                });
+
             } catch (err) {
                 console.error("Error loading order:", err);
             } finally {
@@ -24,12 +62,18 @@ export default function OrderDetailsScreen() {
             }
         };
         fetchOrderDetails();
-    }, [id]);
+    }, [id, token]);
     if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#00C2E8" /></View>;
     if (!order) return <View style={styles.center}><Text>Order not found.</Text></View>;
 
     return (
         <ScrollView style={styles.container}>
+            <Stack.Screen 
+                options={{ 
+                    title: 'Order Details',
+                    headerBackTitle: 'Back',
+                }} 
+            />
             <Text style={styles.header}>Order Details</Text>
             <View style={styles.card}>
                 <Text style={styles.restaurantName}>{order.fetchedRestaurantName || 'Restaurant'}</Text>

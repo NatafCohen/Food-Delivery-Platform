@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
-import { useRouter } from 'expo-router';
+import {Stack, useRouter } from 'expo-router';
 import { OrderHistoryStyles as styles } from '../../styles/OrderHistoryStyles';
 
 export default function OrderHistoryScreen() {
@@ -85,6 +85,12 @@ export default function OrderHistoryScreen() {
 
     return (
         <View style={styles.container}>
+            <Stack.Screen 
+                            options={{ 
+                                title: 'Order History',
+                                headerBackTitle: 'Back',
+                            }} 
+                        />
             <Text style={styles.title}>Order History</Text>
             {orders.length === 0 ? (
                 <View style={styles.emptyContainer}>
