@@ -63,7 +63,7 @@ export default function ProductManager({
     handleSaveProduct,
     handleDeleteProduct
 }) {
-
+    const [productError, setProductError] = useState('');
     const validateProduct = (product) => {
         if (!product.name?.trim()) return "Name is required";
         if (!product.price) return "Price is required";
@@ -73,16 +73,23 @@ export default function ProductManager({
 
     const onAdd = () => {
         const error = validateProduct(newProduct);
-        if (error) return Alert.alert("Error", error);
-        handleSaveProduct(undefined, false);
+        if (error) {
+            setProductError(error);
+            return;
+        }
+        setProductError('');
+        handleSaveProduct(false); 
     };
 
-    const onUpdate = (e, prod) => {
-        const error = validateProduct(prod);
-        if (error) return Alert.alert("Error", error);
-        handleSaveProduct(e, true);
+    const onUpdate = () => {
+        const error = validateProduct(editingProduct);
+        if (error) {
+            setProductError(error);
+            return;
+        }
+        setProductError('');
+        handleSaveProduct(true);
     };
-
     const categoryOptions = categoryOrder.map(c => ({ label: c, value: c }));
 
     return (
@@ -111,8 +118,8 @@ export default function ProductManager({
                                 {editingProduct?.id === prod.id && (
                                     <View style={styles.editBox}>
                                         <TextInput style={styles.input} placeholder="Name" value={editingProduct.name} onChangeText={(t) => setEditingProduct({ ...editingProduct, name: t })} />
-                                        <TextInput style={styles.input} placeholder="Price" keyboardType="numeric" value={String(editingProduct.price)} onChangeText={(t) => setEditingProduct({ ...editingProduct, price: t })} />
-                                        <TextInput style={styles.input} placeholder="Description" value={editingProduct.description} onChangeText={(t) => setEditingProduct({ ...editingProduct, description: t })} />
+                                        <TextInput style={styles.input} placeholder="Price (e.g. 50)" keyboardType="numeric" value={String(editingProduct.price)} onChangeText={(t) => setEditingProduct({ ...editingProduct, price: t.replace(/[^0-9]/g, '') })} />
+                                        <TextInput style={[styles.input, { height: 80 }]} placeholder="Description" multiline={true} numberOfLines={3} textAlignVertical="top" value={editingProduct.description} onChangeText={(t) => setEditingProduct({ ...editingProduct, description: t })} />
                                         
                                         <View style={styles.pickerBox}>
                                             <CustomDropdown 
@@ -131,6 +138,7 @@ export default function ProductManager({
                                                 <Image source={{ uri: editingProduct.image }} style={styles.previewImage} />
                                             </View>
                                         )}
+                                        {productError ? <Text style={{ color: 'red', marginBottom: 10, textAlign: 'center' }}>{productError}</Text> : null}
                                         <TouchableOpacity style={styles.updateBtn} onPress={() => onUpdate(null, editingProduct)}>
                                             <Text style={styles.updateText}>Update</Text>
                                         </TouchableOpacity>
@@ -144,9 +152,9 @@ export default function ProductManager({
             <View style={styles.addBox}>
                 <Text style={styles.subtitle}>Add New Product</Text>
                 <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#888" value={newProduct.name} onChangeText={(t) => setNewProduct({ ...newProduct, name: t })} />
-                <TextInput style={styles.input} placeholder="Price" placeholderTextColor="#888" keyboardType="numeric" value={String(newProduct.price)} onChangeText={(t) => setNewProduct({ ...newProduct, price: t })} />
-                <TextInput style={styles.input} placeholder="Description" placeholderTextColor="#888" value={newProduct.description} onChangeText={(t) => setNewProduct({ ...newProduct, description: t })} />
-                
+                <TextInput style={styles.input} placeholder="Price (e.g. 45)" placeholderTextColor="#888" keyboardType="numeric" value={String(newProduct.price)} onChangeText={(t) => setNewProduct({ ...newProduct, price: t.replace(/[^0-9]/g, '') })} />
+                <TextInput style={[styles.input, { height: 80 }]} placeholder="Description (ingredients, size, etc.)" placeholderTextColor="#888" multiline={true} numberOfLines={3} textAlignVertical="top" value={newProduct.description} onChangeText={(t) => setNewProduct({ ...newProduct, description: t })} />
+
                 <View style={styles.pickerBox}>
                     <CustomDropdown 
                         selectedValue={newProduct.category}
@@ -164,6 +172,7 @@ export default function ProductManager({
                         <Image source={{ uri: newProduct.image }} style={styles.previewImage} />
                     </View>
                 )}
+                {productError ? <Text style={{ color: 'red', marginBottom: 10, textAlign: 'center' }}>{productError}</Text> : null}
                 <TouchableOpacity style={styles.addBtn} onPress={onAdd}>
                     <Text style={styles.addText}>+ Add Product</Text>
                 </TouchableOpacity>

@@ -1,19 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, Button, Alert, ScrollView, Image } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { router, useLocalSearchParams  } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
-
+import { validateLatitude, validateLongitude } from '../utils/validators';
 import RestaurantInfoEditor from '../components/RestaurantInfoEditor';
 import ProductManager from '../components/ProductManager';
-import { navigate } from 'expo-router/build/global-state/routing';
 
 export default function OwnerManagement() {
-    const navigation = useNavigation();
-    const route = useRoute();
-
-    const { id } = route.params;
+    const { id } = useLocalSearchParams ();
 
     const [restaurant, setRestaurant] = useState({
         name: '',
@@ -93,12 +89,17 @@ export default function OwnerManagement() {
         fetchData();
     }, [fetchData]);
 
-    const handleLocationChange = (name, value) => {
+    const handleInputChange = (name, value) => {
         setRestaurant(prev => ({ ...prev, [name]: value }));
 
         let errorMsg = '';
-        if (!value?.toString().trim()) errorMsg = `${name} is required.`;
-        else if (isNaN(value)) errorMsg = 'Must be a number.';
+        if (!value?.toString().trim()) {
+            errorMsg = 'This field is required.';
+        } else if (name === 'lat') {
+            errorMsg = validateLatitude(value);
+        } else if (name === 'lng') {
+            errorMsg = validateLongitude(value);
+        }
 
         setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
@@ -197,7 +198,7 @@ export default function OwnerManagement() {
             });
         }
         fetchData();
-        navigation.goBack();
+        router.back();
     };
 
     const handleSaveProduct = async (isUpdate) => {
@@ -251,14 +252,14 @@ export default function OwnerManagement() {
 
             <Button
                 title="← Back"
-                onPress={() => navigation.goBack()}
+                onPress={() => router.back()}
             />
 
             <RestaurantInfoEditor
                 restaurant={restaurant}
                 setRestaurant={setRestaurant}
                 errors={errors}
-                handleLocationChange={handleLocationChange}
+                handleInputChange={handleInputChange}
                 handleUpdateRestaurant={handleUpdateRestaurant}
                 handleRestaurantImageChange={handleRestaurantImageChange}
             />

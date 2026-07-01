@@ -6,8 +6,10 @@ export const DEFAULT_NEW_RESTAURANT = {
     address: '',
     lat: '',
     lng: '',
-    open: '09:00',
-    close: '22:00',
+    openHour: 9,
+    openMin: 0,
+    closeHour: 22,
+    closeMin: 0,
     categories: [],
     products: [],
     image: ''
@@ -27,14 +29,19 @@ export const CATEGORY_OPTIONS = ['Italian', 'Asian', 'Burgers', 'Cafe', 'Dessert
 export const PRODUCT_CATEGORIES = ['Starters', 'Mains', 'Desserts', 'Drinks'];
 
 // formats the restaurant object to match what your backend API expects
-export const buildRestaurantBody = (restaurant) => ({
-    name: restaurant.name,
-    address: restaurant.address,
-    location: { lat: parseFloat(restaurant.lat), lng: parseFloat(restaurant.lng) },
-    openingHours: { open: restaurant.open, close: restaurant.close },
-    categories: restaurant.categories,
-    image: restaurant.image || '/images/defaultRestaurant.png'
-});
+export const buildRestaurantBody = (restaurant) => {
+    const formattedOpen = `${String(restaurant.openHour || 0).padStart(2, '0')}:${String(restaurant.openMin || 0).padStart(2, '0')}`;
+    const formattedClose = `${String(restaurant.closeHour || 0).padStart(2, '0')}:${String(restaurant.closeMin || 0).padStart(2, '0')}`;
+
+    return {
+        name: restaurant.name,
+        address: restaurant.address,
+        location: { lat: parseFloat(restaurant.lat), lng: parseFloat(restaurant.lng) },
+        openingHours: { open: formattedOpen, close: formattedClose },
+        categories: restaurant.categories,
+        image: restaurant.image || '/images/defaultRestaurant.png'
+    };
+};
 
 // check to see if the restaurant creation form has any missing or invalid data
 export const isFormInvalid = (restaurant, locationErrors) =>

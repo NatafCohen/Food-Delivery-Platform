@@ -53,7 +53,7 @@ export default function RestaurantInfoEditor({
     restaurant,
     setRestaurant,
     errors,
-    handleLocationChange,
+    handleInputChange,
     handleUpdateRestaurant,
     handleRestaurantImageChange
 }) {
@@ -81,37 +81,39 @@ export default function RestaurantInfoEditor({
                 style={styles.input}
                 value={restaurant.name}
                 onChangeText={(t) =>
-                    setRestaurant({ ...restaurant, name: t })
+                    handleInputChange('name', t)
                 }
                 placeholder="Name"
             />
+            {errors.name && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.name}</Text>}
 
             <TextInput
                 style={styles.input}
                 value={restaurant.address}
                 onChangeText={(t) =>
-                    setRestaurant({ ...restaurant, address: t })
+                    handleInputChange('address', t)
                 }
                 placeholder="Address"
             />
+            {errors.address && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.address}</Text>}
 
             <TextInput
                 style={styles.input}
                 value={String(restaurant.lat || '')}
-                onChangeText={(t) => handleLocationChange('lat', t)}
+                onChangeText={(t) => handleInputChange('lat', t)}
                 placeholder="Lat"
                 keyboardType="numeric"
             />
-            {errors.lat && <Text style={styles.error}>{errors.lat}</Text>}
+            {errors.lat && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.lat}</Text>}
 
             <TextInput
                 style={styles.input}
                 value={String(restaurant.lng || '')}
-                onChangeText={(t) => handleLocationChange('lng', t)}
+                onChangeText={(t) => handleInputChange('lng', t)}
                 placeholder="Lng"
                 keyboardType="numeric"
             />
-            {errors.lng && <Text style={styles.error}>{errors.lng}</Text>}
+            {errors.lng && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.lng}</Text>}
 
             <Text style={styles.label}>Opening Hour</Text>
 
