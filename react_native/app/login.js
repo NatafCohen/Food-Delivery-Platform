@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
 import { globalStyles, colors } from '../styles/theme';
 import PasswordInput from '../components/PasswordInput';
+import { Stack } from 'expo-router';
 
 export default function LoginScreen() {
     const { login } = useAuth();
@@ -138,11 +139,21 @@ export default function LoginScreen() {
             </KeyboardAvoidingView>
     )
 
-    return Platform.OS === 'web' ? (
-            content
-        ) : (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            {content}
-        </TouchableWithoutFeedback>
-        );
+    return (
+        <>
+            <Stack.Screen 
+                options={{ 
+                    title: 'Login', 
+                    headerBackTitle: 'Back' 
+                }} 
+            />
+            {Platform.OS === 'web' ? (
+                content
+            ) : (
+                <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                    {content}
+                </TouchableWithoutFeedback>
+            )}
+        </>
+    );
 }
