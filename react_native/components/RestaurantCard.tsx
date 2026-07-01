@@ -5,6 +5,12 @@ import { getIconForCategory } from '../utils/RestaurantUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { restaurantCardStyles as styles } from '../styles/restaurantCardStyles';
 
+const imageMapping: { [key: string]: any } = {
+    '/images/defaultRestaurant.png': require('../assets/images/defaultRestaurant.png'),
+};
+
+const fallbackImage = require('../assets/images/defaultRestaurant.png');
+
 export const RestaurantStatusBadge = ({ isOpen, closingSoon }: { isOpen: boolean; closingSoon?: boolean }) => {
     const statusText = isOpen ? (closingSoon ? 'Closing Soon' : 'Open') : 'Closed';
     const bgColor = isOpen ? (closingSoon ? '#FFF3E0' : '#E8F5E9') : '#FFEDEF';
@@ -50,9 +56,7 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
     return (
         <Pressable style={styles.card} onPress={onPress}>
             <Image
-                source={{
-                    uri: restaurant?.image
-                }}
+                source={restaurant?.image ? (imageMapping[restaurant.image] || fallbackImage) : fallbackImage}
                 style={{ width: '100%', height: 150, borderTopLeftRadius: 15, borderTopRightRadius: 15 }}
             />
 

@@ -55,8 +55,6 @@ const seedData = async () => {
             body: JSON.stringify(masterOwnerPayload)
         });
 
-        if (!registerRes.ok) { return; }
-
         const loginRes = await fetch(`${API_BASE}/owner-tokens`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -87,7 +85,6 @@ const seedData = async () => {
             if (restRes.ok) {
                 const locationHeader = restRes.headers.get('Location');
                 const newRestId = locationHeader.split('/').pop();
-                
                 createdRestaurantIds[restData.name] = newRestId;
             }
             await new Promise(r => setTimeout(r, 500)); 

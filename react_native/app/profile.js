@@ -10,12 +10,12 @@ import {
   Platform
 } from 'react-native';
 
-import { API_URL } from '../../apiConfig';
-import { useAuth } from '../../context/AuthContext';
-import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
+import { API_URL } from '../apiConfig';
+import { useAuth } from '../context/AuthContext';
+import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { profileStyles as styles } from '../../styles/profileStyles';
+import { profileStyles as styles } from '../styles/profileStyles';
 
 export default function ProfileScreen() {
   const { user, setUser, token, logout } = useAuth();

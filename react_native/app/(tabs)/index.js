@@ -203,11 +203,12 @@ export default function RestaurantList() {
 
                 <MenuScreen 
                     visible={!!selectedRestaurant}
-                    restaurantId={selectedRestaurant ? selectedRestaurant.id : null} 
-                    isFavorite={selectedRestaurant ? favorites.includes(selectedRestaurant.id) : false}
+                    restaurantId={selectedRestaurant ? (selectedRestaurant.id || selectedRestaurant._id) : null} 
+                    token={token}
+                    isFavorite={selectedRestaurant ? favorites.includes(selectedRestaurant.id || selectedRestaurant._id) : false}
                     onToggleFavorite={() => {
                         if (selectedRestaurant) {
-                            toggleFavorite(selectedRestaurant.id);
+                            toggleFavorite(selectedRestaurant.id || selectedRestaurant._id);
                         }
                     }}
                     onClose={() => setSelectedRestaurant(null)} 

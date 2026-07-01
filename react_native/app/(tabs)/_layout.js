@@ -56,35 +56,6 @@ export default function TabsLayout() {
     ),
         }}
       />
-
-<Tabs.Screen
-  name="profile"
-  options={{
-    tabBarLabel: 'Profile',
-    href: isGuest ? null : '/profile',
-    tabBarIcon: ({ size, color, focused }) => (
-      <View
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: focused ? 56 : size,
-          height: focused ? 56 : size,
-          borderRadius: focused ? 28 : 0,
-          backgroundColor: focused ? '#00C2E8' : 'transparent',
-          top: focused ? -15 : 0,
-          elevation: focused ? 5 : 0,
-        }}
-      >
-        <Ionicons 
-           name={focused ? "person" : "person-outline"} 
-           size={focused ? 28 : size} 
-           color={focused ? "#fff" : color} 
-        />
-      </View>
-    ),
-  }}
-/>
-
     </Tabs>
   );
 }
