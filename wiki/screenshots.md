@@ -27,16 +27,16 @@
 ## Order Process:
 
 ### screenshot of the restaurant menu
-***missing***
+<img width="1170" height="2532" alt="IMG_9528" src="https://github.com/user-attachments/assets/b6bc86b6-e9e1-4152-885d-90bfbc611f88" />
 
 ### screenshot of view product
-***missing***
+<img width="1170" height="2532" alt="IMG_9529" src="https://github.com/user-attachments/assets/1f82fc16-1d1a-4fae-a826-f86b170aa88a" />
 
 ### screenshot of add product to cart
 <img width="1170" height="2532" alt="IMG_9494" src="https://github.com/user-attachments/assets/7d63b00f-9b6f-48ec-b873-65dd5dc3deb7" />
 
 ### screenshot of the cart to view the order
-***missing***
+<img width="1170" height="2532" alt="IMG_9530" src="https://github.com/user-attachments/assets/c85dfb39-c621-4174-99d8-1584a61ad1ca" />
 
 ### screenshot of order success message
 <img width="1170" height="2532" alt="IMG_9496" src="https://github.com/user-attachments/assets/87cf6162-e82b-4f33-b5ff-d5d0bd221b69" />
