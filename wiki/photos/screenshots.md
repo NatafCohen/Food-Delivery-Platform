@@ -16,7 +16,8 @@
 
 ## Screenshot of the login/registration screen showing a validation error
 ### login
-<img width="1170" height="2532" alt="IMG_9489" src="https://github.com/user-attachments/assets/75688fc7-2c10-4408-ad36-08db6e8f3c52" />
+<img width="1170" height="2532" alt="IMG_9489" src="https://github.com/user-attachments/assets/eb596b5a-6197-437b-9c2a-9ef6d9eabee6" />
+
 ### registration
 <img width="1170" height="2532" alt="IMG_9490" src="https://github.com/user-attachments/assets/8f2ca310-de7f-4e42-aa4a-c5bf87854877" />
 
