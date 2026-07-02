@@ -59,3 +59,22 @@ services:
     volumes:
       - ./react_app:/app
       - /app/node_modules
+  
+  react-native:
+    build:
+      context: ./react_native
+    ports:
+      - "${REACT_NATIVE_PORT:-8081}:${REACT_NATIVE_PORT:-8081}"
+    command: ["npx", "expo", "start", "-c", "--lan", "--port", "${REACT_NATIVE_PORT:-8081}"]
+    environment:
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${MY_LAN_IP}
+      - EXPO_PUBLIC_API_PORT=${PORT:-5000}
+      - PORT=${REACT_NATIVE_PORT:-8081}
+    depends_on:
+      node_backend:
+        condition: service_started
+    volumes:
+      - ./react_native:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
