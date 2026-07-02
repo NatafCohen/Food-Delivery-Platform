@@ -55,7 +55,25 @@ export default function RestaurantList() {
                 const response = await AuthenticatedFetch(url, token);
                 if (response.ok) {
                     const data = await response.json();
-                    setRestaurants(data);
+
+const restaurantsWithProducts = await Promise.all(
+    data.map(async (r) => {
+        try {
+            const res = await AuthenticatedFetch(
+                `/api/restaurants/${r.id}/products`,
+                token
+            );
+
+            const products = res.ok ? await res.json() : [];
+
+            return products.length > 0 ? r : null;
+        } catch {
+            return null;
+        }
+    })
+);
+
+setRestaurants(restaurantsWithProducts.filter(Boolean));
                 }
             } catch (error) {
                 console.error("Error fetching restaurants:", error);

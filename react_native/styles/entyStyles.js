@@ -70,6 +70,7 @@ export const entyStyles = (colors) => StyleSheet.create({
     btnSecondaryText: {
         color: colors.btnSecondaryText,
         fontWeight: 'bold',
+        padding: 5,
     },
     errorText: {
         color: '#dc3545',

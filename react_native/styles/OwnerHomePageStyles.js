@@ -35,18 +35,23 @@ export const OwnerHomePageStyles = (colors) => StyleSheet.create({
     primaryBtn: {
         backgroundColor: colors.btnPrimaryBg,
         padding: 12,
-        borderRadius: 8
+        borderRadius: 20
     },
     btnText: { 
         color: colors.btnPrimaryText, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold' ,
     },
     logoutButton: {
-        padding: 8,
-        backgroundColor: colors.card,
+        padding: 12,
+        backgroundColor: '#fd7373',
         borderRadius: 20,
         elevation: 2
     },
+    logoutbtnText: { 
+        color: colors.btnPrimaryText, 
+        fontWeight: 'bold' ,
+    },
+
     error: { 
         color: 'red', 
         textAlign: 'center', 

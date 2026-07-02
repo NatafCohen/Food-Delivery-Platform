@@ -35,6 +35,12 @@ export default function PersonalInfoScreen() {
         }
     };
 
+    const imageMapping = {
+    '/images/defaultUser.png': require('../../assets/images/defaultUser.png'),
+    };
+
+    const fallbackImage = require('../../assets/images/defaultUser.png');
+
     const handleSave = async () => {
         try {
             const response = await AuthenticatedFetch(`/api/users`, token, {
@@ -62,11 +68,16 @@ export default function PersonalInfoScreen() {
             <Text style={styles.title}>Personal Info</Text>
             
             <View style={{ alignItems: 'center', marginBottom: 20 }}>
-                <Image 
-                    source={{ uri: form.image 
-                }}
-                    style={styles.avatar} 
-                />
+                <Image
+                    source={
+                        !form.image
+                        ? fallbackImage
+                        : form.image.startsWith('data:')
+                            ? { uri: form.image }
+                            : imageMapping[form.image] || fallbackImage
+                    }
+                    style={styles.avatar}
+                    />
                 {isEditing && (
                     <TouchableOpacity onPress={pickImage} style={styles.uploadBtn}>
                         <Text style={styles.uploadBtnText}>📷 Change Photo</Text>

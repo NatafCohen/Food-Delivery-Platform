@@ -5,13 +5,12 @@ const CartContext = createContext(null);
 
 const isSameItem = (item, productId, note) => item.id === productId && (item.note || "") === note;
 
-const updateItemQuantity = (cart, productId, note, amount) => {
-    return cart.map(item => 
-        isSameItem(item, productId, note) 
-            ? { ...item, quantity: item.quantity + amount } 
-            : item
-    );
-};
+const updateItemQuantity = (cart, productId, amount) =>
+  cart.map(item =>
+    item.id === productId
+      ? { ...item, quantity: item.quantity + amount }
+      : item
+  );
 
 export const CartProvider = ({ children }) => {
     const [cart, setCart] = useState([]);
@@ -53,39 +52,34 @@ export const CartProvider = ({ children }) => {
     }, [cart, restaurantId, isLoaded]);
 
     const addToCart = (product, newRestaurantId, note = "") => {
-        if (restaurantId && restaurantId !== newRestaurantId) {
-            setCart([{ ...product, quantity: 1, note }]);
-            setRestaurantId(newRestaurantId);
-            return;
-        }
+  setRestaurantId(newRestaurantId);
 
-        setRestaurantId(newRestaurantId);
-        setCart(prevCart => {
-            const existingItem = prevCart.find(item => isSameItem(item, product.id, note));
-            if (existingItem) {
-                return updateItemQuantity(prevCart, product.id, note, 1);
-            }
-            return [...prevCart, { ...product, quantity: 1, note }];
-        });
-    };
+  setCart(prevCart => {
+    const existingItem = prevCart.find(item => item.id === product.id);
 
-    const removeFromCart = (productId, note = "") => {
-        setCart(prevCart => {
-            const existingItem = prevCart.find(item => isSameItem(item, productId, note));
-            if (!existingItem) return prevCart;
-            
-            let updatedCart;
-            if (existingItem.quantity === 1) {
-                updatedCart = prevCart.filter(item => !isSameItem(item, productId, note));
-            } else {
-                updatedCart = updateItemQuantity(prevCart, productId, note, -1);
-            }
+    if (existingItem) {
+      return prevCart.map(item =>
+        item.id === product.id
+          ? { ...item, quantity: item.quantity + 1, note }
+          : item
+      );
+    }
 
-            if (updatedCart.length === 0) setRestaurantId(null);
-            
-            return updatedCart;
-        });
-    };
+    return [...prevCart, { ...product, quantity: 1, note }];
+  });
+};
+
+    const removeFromCart = (productId) => {
+  setCart(prev =>
+    prev
+      .map(item =>
+        item.id === productId
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+      .filter(item => item.quantity > 0)
+  );
+};
 
     const updateItemNote = (productId, currentNote, newNote) => {
         setCart(prevCart => prevCart.map(item => 

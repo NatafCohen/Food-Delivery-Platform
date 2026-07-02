@@ -58,7 +58,7 @@ export default function RestaurantInfoEditor({
     errors,
     handleInputChange,
     handleUpdateRestaurant,
-    handleRestaurantImageChange
+    pickResImage
 }) {
     const { colors } = useTheme();
     const styles = RestaurantInfoEditorStyles(colors);
@@ -75,6 +75,12 @@ export default function RestaurantInfoEditor({
 
     const hourOptions = Array.from({ length: 24 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
     const minuteOptions = Array.from({ length: 60 }, (_, i) => ({ label: i.toString().padStart(2, '0'), value: i }));
+    const imageMapping = {
+    '/images/defaultRestaurant.png': require('../assets/images/defaultRestaurant.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultRestaurant.png');
+
 
     return (
         <View style={styles.card}>
@@ -186,19 +192,22 @@ export default function RestaurantInfoEditor({
 
             <TouchableOpacity
                 style={styles.imageBtn}
-                onPress={handleRestaurantImageChange}
+                onPress={pickResImage}
             >
-                <Text style = {{color: colors.text }}>📷 Change Restaurant Image</Text>
+                <Text style = {{color: colors.text , padding: 5}}>📷 Change Restaurant Image</Text>
             </TouchableOpacity>
-
-            {restaurant.image ? (
                 <View style={styles.previewWrapper}>
-                    <Image
-                        source={{ uri: restaurant.image }}
-                        style={styles.previewImage}
-                    />
+            <Image
+                source={
+                    !restaurant.image
+                    ? fallbackImage
+                    : restaurant.image.startsWith('data:')
+                        ? { uri: restaurant.image }
+                        : imageMapping[restaurant.image] || fallbackImage
+                }
+                style={styles.previewImage}
+                />
                 </View>
-            ) : null}
 
             <TouchableOpacity
                 style={styles.button}

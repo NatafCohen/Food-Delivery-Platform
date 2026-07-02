@@ -2,7 +2,9 @@ import { StyleSheet } from 'react-native';
 
 export const ProductManagerStyles = (colors) => StyleSheet.create({
     container: { 
-        padding: 10 
+        backgroundColor: colors.card, 
+        padding: 10 ,
+        borderRadius: 14 
     },
     title: { 
         fontSize: 20, 
@@ -11,7 +13,7 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
         color: colors.text
     },
     categoryBlock: { 
-        marginBottom: 20 
+        marginBottom: 20 ,
     },
     categoryTitle: { 
         fontSize: 16, 
@@ -21,9 +23,13 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
     },
     card: { 
         backgroundColor: colors.card, 
-        borderRadius: 14, 
+        borderRadius: 20, 
         padding: 10,
         marginBottom: 10, 
+        shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
         elevation: 2 
     },
     row: { 
@@ -50,11 +56,11 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
     deleteBtn: { 
         backgroundColor: '#ffe5e5', 
         padding: 6, 
-        borderRadius: 8 
+        borderRadius: 20 
     },
     deleteText: { 
         color: '#ff3b3b', 
-        fontWeight: '700' 
+        fontWeight: '700' ,
     },
     editBox: { 
         marginTop: 10 
@@ -62,33 +68,42 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
     input: { 
         backgroundColor: colors.inputBg, 
         padding: 10, 
-        borderRadius: 10, 
+        borderRadius: 20, 
         marginBottom: 8, 
         color: colors.text
     },
     pickerBox: { 
         backgroundColor: colors.inputBg, 
-        borderRadius: 10, 
+        borderRadius: 20, 
         marginBottom: 8, 
         overflow: 'hidden', 
         justifyContent: 'center', 
         height: 50 
     },
+    dropdownText: {
+    color: colors.text,
+    textAlign: 'center'
+},
+
+placeholderText: {
+    color: colors.placeholder,
+    textAlign: 'center'
+},
     imageBtn: { 
         backgroundColor: colors.btnSecondaryBg, 
         padding: 10, 
-        borderRadius: 10, 
+        borderRadius: 20, 
         alignItems: 'center', 
         marginBottom: 8 
     },
     updateBtn: { 
         backgroundColor: colors.btnPrimaryBg, 
         padding: 12, 
-        borderRadius: 10, 
+        borderRadius: 20, 
         alignItems: 'center' 
     },
     updateText: { 
-        color: colors.btnPrimaryText, 
+        color: colors.text, 
         fontWeight: '700' 
     },
     addBox: { 
@@ -106,7 +121,7 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
     addBtn: { 
         backgroundColor: '#28a745', 
         padding: 12, 
-        borderRadius: 10, 
+        borderRadius: 20, 
         alignItems: 'center' 
     },
     addText: { 
@@ -119,6 +134,7 @@ export const ProductManagerStyles = (colors) => StyleSheet.create({
         marginVertical: 10 
     },
     previewImage: { 
+        
         width: 90, 
         height: 90, 
         borderRadius: 45, 

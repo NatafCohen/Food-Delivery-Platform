@@ -5,7 +5,7 @@ export const lightColors = {
   card: '#ffffff',
   border: '#ebebeb',
   
-  inputBg: '#ffffff',
+  inputBg: '#f3f4f5',
   inputBorder: '#dcdcdc',
   
   btnPrimaryBg: '#00c2e8',

@@ -10,26 +10,34 @@ export default function ImageUpload({
     previewStyle
 }) {
 
-    const pickImage = async () => {
-        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+const pickImage = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-        if (!permission.granted) {
-            Alert.alert('Permission required', 'You need to allow access to photos');
-            return;
-        }
+    if (!permission.granted) {
+        Alert.alert('Permission required', 'You need to allow access to photos');
+        return;
+    }
 
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            allowsEditing: true,
-            quality: 0.8
-        });
+    const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        quality: 0.8,
+        base64: true,
+    });
 
-        if (!result.canceled) {
-            onImageChange(result.assets[0].uri);
-        }
-    };
+    if (!result.canceled) {
+        const asset = result.assets[0];
 
-    return (
+        onImageChange(
+            asset.base64
+                ? `data:image/jpeg;base64,${asset.base64}`
+                : asset.uri
+        );
+    }
+};
+
+
+return (
         <View style={{ marginBottom: 12 }}>
 
             {label && (
@@ -43,7 +51,7 @@ export default function ImageUpload({
                 style={{
                     backgroundColor: '#ddd',
                     padding: 10,
-                    borderRadius: 8,
+                    borderRadius: 20,
                     alignItems: 'center'
                 }}
             >

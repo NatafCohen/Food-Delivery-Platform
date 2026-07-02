@@ -24,7 +24,12 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
                 style={styles.dropdownButton} 
                 onPress={() => setModalVisible(true)}
             >
-                <Text style={{ color: selectedLabel ? 'black' : '#888', textAlign: 'center' }}>
+                <Text
+    style={[
+        styles.dropdownText,
+        !selectedLabel && styles.placeholderText
+    ]}
+>
                     {selectedLabel || placeholder}
                 </Text>
             </TouchableOpacity>
@@ -72,6 +77,7 @@ export default function ProductManager({
     const validateProduct = (product) => {
         if (!product.name?.trim()) return "Name is required";
         if (!product.price) return "Price is required";
+        if (!product.description?.trim()) return "description is required";
         if (!product.category?.trim()) return "Category is required";
         return null;
     };
@@ -97,6 +103,12 @@ export default function ProductManager({
     };
     const categoryOptions = categoryOrder.map(c => ({ label: c, value: c }));
 
+    const imageMapping = {
+    '/images/defaultProduct.png': require('../assets/images/defaultProduct.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultProduct.png');
+
     return (
         <ScrollView style={styles.container}>
             <Text style={styles.title}>Menu Management</Text>
@@ -109,7 +121,13 @@ export default function ProductManager({
                         .map(prod => (
                             <View key={prod.id} style={styles.card}>
                                 <TouchableOpacity style={styles.row} onPress={() => setEditingProduct(editingProduct?.id === prod.id ? null : prod)}>
-                                    <Image source={{ uri: prod.image }} style={styles.image} />
+                                    <Image source={
+                                        !prod.image
+                                        ? fallbackImage
+                                        : prod.image.startsWith('data:')
+                                            ? { uri: prod.image }
+                                            : imageMapping[prod.image] || fallbackImage
+                                    } style={styles.image} />
                                     <View style={{ flex: 1 }}>
                                         <Text style={styles.name}>{prod.name}</Text>
                                         <Text style={styles.price}>₪{prod.price}</Text>
@@ -136,11 +154,17 @@ export default function ProductManager({
                                         </View>
 
                                         <TouchableOpacity style={styles.imageBtn} onPress={() => handleProductImageChange(true)}>
-                                            <Text>📷 Change Image</Text>
+                                            <Text style={{color: colors.text}} >📷 Change Image</Text>
                                         </TouchableOpacity>
                                         {editingProduct.image && (
                                             <View style={styles.previewWrapper}>
-                                                <Image source={{ uri: editingProduct.image }} style={styles.previewImage} />
+                                                <Image source={
+                                                    !editingProduct.image
+                                                    ? fallbackImage
+                                                    : editingProduct.image.startsWith('data:')
+                                                        ? { uri: editingProduct.image }
+                                                        : imageMapping[editingProduct.image] || fallbackImage
+                                                } style={styles.previewImage} />
                                             </View>
                                         )}
                                         {productError ? <Text style={{ color: 'red', marginBottom: 10, textAlign: 'center' }}>{productError}</Text> : null}
@@ -166,6 +190,7 @@ export default function ProductManager({
                         onValueChange={(val) => setNewProduct({ ...newProduct, category: val })}
                         options={categoryOptions}
                         placeholder="Select Category"
+                        style={styles.pickerText}
                     />
                 </View>
 

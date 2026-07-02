@@ -27,7 +27,7 @@ export const homeStyles = (colors) => StyleSheet.create({
     },
     categoryBtn: { 
         alignItems: 'center', 
-        width: 75 
+        width: 75 ,
     },
     iconCircle: { 
         width: 55, 

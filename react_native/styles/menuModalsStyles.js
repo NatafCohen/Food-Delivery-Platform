@@ -25,11 +25,11 @@ export const menuModalsStyles = (colors) => StyleSheet.create({
         color: colors.text,
         marginBottom: 8 
     },
-    modalSubtitle: { 
+    modalSubTitle: { 
         fontSize: 16, 
         textAlign: 'center',
         marginBottom: 20,
-        color: colors.text
+        color:colors.text
     },
     modalDesc: { 
         marginBottom: 20,

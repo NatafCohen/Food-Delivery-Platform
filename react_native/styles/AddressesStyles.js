@@ -20,8 +20,8 @@ export const AddressesStyles = (colors) => StyleSheet.create({
     addressCard: { 
         backgroundColor: colors.card, 
         padding: 18, 
-        borderRadius: 12, 
-        marginBottom: 12, 
+        borderRadius: 20, 
+        marginVertical: 12, 
         borderWidth: 1, 
         borderColor: colors.border
     },
@@ -85,7 +85,7 @@ export const AddressesStyles = (colors) => StyleSheet.create({
     addButton: { 
         backgroundColor: colors.btnPrimaryBg, 
         padding: 15, 
-        borderRadius: 8, 
+        borderRadius: 20, 
         alignItems: 'center', 
         marginTop: 10 
     },

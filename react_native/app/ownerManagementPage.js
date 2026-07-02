@@ -122,22 +122,25 @@ export default function OwnerManagement() {
         }
     };
 
-    const handleRestaurantImageChange = async () => {
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            quality: 0.5,
-            base64: true,
-        });
+    const pickResImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+        base64: true,
+    });
 
-        if (result.canceled) return;
+    if (result.canceled) return;
 
-        const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
+    const base64Image = `data:image/jpeg;base64,${result.assets[0].base64}`;
 
-        setRestaurant(prev => ({
-            ...prev,
-            image: base64Image
-        }));
-    };
+    setRestaurant(prev => ({
+        ...prev,
+        image: base64Image,
+    }));
+};
+    
 
     const handleUpdateRestaurant = async () => {
         if (errors.lat || errors.lng) return;
@@ -261,7 +264,7 @@ export default function OwnerManagement() {
                 errors={errors}
                 handleInputChange={handleInputChange}
                 handleUpdateRestaurant={handleUpdateRestaurant}
-                handleRestaurantImageChange={handleRestaurantImageChange}
+                pickResImage={pickResImage}
             />
 
             <ProductManager

@@ -36,6 +36,14 @@ export default function FavoritesScreen() {
 
     const favoriteRestaurants = allRestaurants.filter(r => favorites.includes(r.id));
 
+    const imageMapping = {
+    '/images/defaultRestaurant.png': require('../../assets/images/defaultRestaurant.png'),
+    };
+
+    const fallbackImage = require('../../assets/images/defaultRestaurant.png');
+
+
+
     if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#00C2E8" /></View>;
 
     return (
@@ -54,7 +62,15 @@ export default function FavoritesScreen() {
                             style={styles.card} 
                             onPress={() => setSelectedRestaurant(item)}
                         >
-                            <Image source={{ uri: item?.image }} style={styles.image} />
+                            <Image
+                                source={
+                            !item.image
+                            ? fallbackImage
+                            : item.image.startsWith('data:')
+                                ? { uri: item.image }
+                                : imageMapping[item.image] || fallbackImage
+                        }  
+                 style={styles.image} />
                             <View style={styles.info}>
                                 <Text style={styles.name}>{item.name}</Text>
                                 <Text style={styles.address}>📍 {item.address}</Text>

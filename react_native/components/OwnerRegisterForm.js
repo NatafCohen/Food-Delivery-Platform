@@ -162,7 +162,7 @@ export default function OwnerRegisterForm() {
                 </View>
             ) : (
                 <View style={{ gap: 16 }}>
-                    <View style={{ backgroundColor: '#e3f2fd', padding: 15, borderRadius: 10 }}>
+                    <View style={{ backgroundColor: '#e3f2fd', padding: 15, borderRadius: 20 }}>
                         <Text style={{ color: '#0d47a1', fontWeight: 'bold' }}>💡 Important Note:</Text>
                         <Text style={{ color: '#0d47a1', fontSize: 12, marginTop: 5 }}>Restaurants with no menu items will not be visible to customers on the app.</Text>
                     </View>
@@ -215,7 +215,7 @@ export default function OwnerRegisterForm() {
                         <Text style={styles.inputLabel}>Categories</Text>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                             {CATEGORIES.map(cat => (
-                                <TouchableOpacity key={cat.value} onPress={() => handleCategoryToggle(cat.value)} style={{ padding: 8, borderWidth: 1, borderRadius: 8, borderColor: formData.categories.includes(cat.value) ? colors.primary : '#ccc', backgroundColor: formData.categories.includes(cat.value) ? colors.primary : 'transparent' }}>
+                                <TouchableOpacity key={cat.value} onPress={() => handleCategoryToggle(cat.value)} style={{ padding: 8, borderWidth: 1, borderRadius: 20, borderColor: formData.categories.includes(cat.value) ? colors.primary : '#ccc', backgroundColor: formData.categories.includes(cat.value) ? colors.primary : 'transparent' }}>
                                     <Text style={{ color: formData.categories.includes(cat.value) ? '#fff' : colors.text }}>{cat.label}</Text>
                                 </TouchableOpacity>
                             ))}

@@ -14,7 +14,7 @@ const ThemeToggleButton = ({ style }) => {
       <Ionicons 
         name={theme === 'light' ? 'moon' : 'sunny'} 
         size={24} 
-        color={theme === 'light' ? '#333' : '#FFD700'} 
+        color={theme === 'light' ? '#1b2e42' : '#FFD700'} 
       />
     </TouchableOpacity>
   );

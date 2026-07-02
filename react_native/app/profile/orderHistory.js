@@ -110,7 +110,7 @@ export default function OrderHistoryScreen() {
                         >
                             <View>
                                 <Text style={styles.restaurantName}>{item.fetchedRestaurantName || 'Restaurant'}</Text>
-                                <Text style={styles.status}>Delivered</Text>
+                                <Text style={styles.status}>{item.status}</Text>
                             </View>
                             <View style={{ alignItems: 'flex-end' }}>
                                 <Text style={styles.price}>₪{item.calculatedTotal || 0}</Text>

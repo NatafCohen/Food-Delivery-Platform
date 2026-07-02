@@ -15,6 +15,13 @@ export const groupMenuByCategory = (menu = []) => {
     }, {});
 };
 
+const imageMapping = {
+    '/images/defaultProduct.png': require('../assets/images/defaultProduct.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultProduct.png');
+
+
 export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
     const { colors } = useTheme();
     const styles = menuModalsStyles(colors);
@@ -23,11 +30,13 @@ export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
         <Modal visible={visible} transparent animationType="fade">
             <View style={styles.modalOverlay}>
                 <View style={styles.modalContent}>
-                    <Image source={{ 
-                            uri: product.image?.startsWith('http') 
-                            ? product.image 
-                            : `${API_URL}/${product.image?.replace(/^\//, '')}` 
-                        }}  
+                    <Image source={
+                    !product.image
+                    ? fallbackImage
+                    : product.image.startsWith('data:')
+                        ? { uri: product.image }
+                        : imageMapping[product.image] || fallbackImage
+                }
                             style={styles.modalImage} />
                     <Text style={styles.modalTitle}>{product.name}</Text>
                     <Text style={styles.modalDesc}>{product.description}</Text>

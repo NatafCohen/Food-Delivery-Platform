@@ -1,20 +1,23 @@
 import { StyleSheet } from 'react-native';
 
 export const ownerRestaurantCardStyles = (colors) => StyleSheet.create({
-    cardContainer: {
-        backgroundColor: colors.card,
-        borderRadius: 12,
-        overflow: 'hidden',
-        marginBottom: 20,
-        elevation: 3,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4
-    },
+cardContainer: {
+    backgroundColor: colors.card,
+    borderRadius: 20,
+    marginBottom: 20,
+
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+
+    elevation: 5,
+},
     cardImage: {
-        width: '100%',
-        height: 160
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    width: '100%',
+    height: 160
     },
     cardBody: {
         padding: 16
@@ -55,7 +58,7 @@ export const ownerRestaurantCardStyles = (colors) => StyleSheet.create({
         backgroundColor: '#ff4d4d',
         paddingHorizontal: 12,
         paddingVertical: 8,
-        borderRadius: 8
+        borderRadius: 20
     },
     deleteBtnText: {
         color: '#fff',

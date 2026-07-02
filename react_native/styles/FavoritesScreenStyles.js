@@ -25,17 +25,17 @@ export const FavoritesScreenStyles = (colors) => StyleSheet.create({
     card: { 
         backgroundColor: colors.card, 
         padding: 15, 
-        borderRadius: 12, 
+        borderRadius: 20, 
         marginBottom: 12, 
         flexDirection: 'row', 
         alignItems: 'center', 
         shadowColor: '#000', 
         shadowOffset: { 
-            width: 0, 
+            width: 1, 
             height: 1 
         }, 
         shadowOpacity: 0.1, 
-        shadowRadius: 2 
+        shadowRadius: 5 
     },
     image: { 
         width: 60, 
