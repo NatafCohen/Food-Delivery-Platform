@@ -1,3 +1,4 @@
+// Function to calculate the distance between two geographical points using the Haversine formula
 export const getDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
     const R = 6371;
@@ -10,6 +11,7 @@ export const getDistance = (lat1, lon1, lat2, lon2) => {
     return R * c;
 };
 
+// Function to get the icon for a given category value
 export const getIconForCategory = (value) => {
     if (value === 'favorites') return '⭐';
     if (value === 'closest') return '📍';
@@ -19,6 +21,7 @@ export const getIconForCategory = (value) => {
     return cat ? cat.label.split(' ').pop() : '🏷️';
 };
 
+// List of restaurant categories with their corresponding labels and icons
 export const CATEGORIES = [
     { value: 'Italian', label: 'Italian 🍝' },
     { value: 'Asian', label: 'Asian 🥢' },

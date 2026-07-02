@@ -5,9 +5,10 @@ import { useAuth } from '../context/AuthContext';
 export function useFavorites() {
     const { user } = useAuth();
     const [favorites, setFavorites] = useState([]);
-
+    // Load favorites from AsyncStorage
     useEffect(() => {
         const loadFavorites = async () => {
+            // If there's no user, clear favorites and return
             if (!user) {
                 setFavorites([]);
                 return;
@@ -23,11 +24,12 @@ export function useFavorites() {
         };
         loadFavorites();
     }, [user]);
-
+    // Function to toggle a restaurant's favorite status
     const toggleFavorite = async (restaurantId) => {
         if (!user) return;
         
         try {
+            // Update the favorites state and save it to AsyncStorage
             const newFavorites = favorites.includes(restaurantId)
                 ? favorites.filter(id => id !== restaurantId)
                 : [...favorites, restaurantId];

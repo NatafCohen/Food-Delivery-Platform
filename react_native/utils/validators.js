@@ -30,6 +30,7 @@ export const validatePhone = (phone) => {
     return "";
 };
 
+// validates owner registration data: username, password, restaurant name, address, location, and categories
 export const validateOwnerRegistration = (data) => {
     if (!data.username || !data.password) return "Username and password are required.";
     if (!data.restaurantName || !data.restaurantAddress) return "Restaurant details are required.";
