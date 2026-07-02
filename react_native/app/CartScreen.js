@@ -3,10 +3,11 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator,
 import { useAuth } from '../context/AuthContext';
 import { useCartContext } from '../context/CartContext';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
-import { useRouter } from 'expo-router';
+import { useRouter , Stack} from 'expo-router';
 import { CartScreenStyles } from '../styles/CartScreenStyles';
 import { useTheme } from '../context/ThemeContext';
 
+// Manages the user's shopping cart, displays selected items, allows editing, and handles the checkout process.
 export default function CartScreen() {
     const { colors } = useTheme();
     const styles = CartScreenStyles(colors);
@@ -15,13 +16,13 @@ export default function CartScreen() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     
     const { cart, removeFromCart, addToCart, updateItemNote, clearCart, restaurantId } = useCartContext();
-    
+    // Initialize the default selected address based on the user's active address or their first available address
     const activeAddress = user?.addresses?.find(addr => addr.isActive);
     const initialAddressId = activeAddress?.id || user?.addresses?.[0]?.id || '';
     const [selectedAddressId, setSelectedAddressId] = useState(initialAddressId);
 
     const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
+    // Handles the order submission, validates the address, and communicates with the backend
     const handleCheckout = async () => {
      if (!user) {
          router.push('/login');
@@ -36,7 +37,7 @@ export default function CartScreen() {
      }
 
    setIsSubmitting(true);
-    
+    // Flatten the cart items for the backend API structure
     const products = [];
     cart.forEach(item => {
         for (let i = 0; i < item.quantity; i++) {
@@ -57,7 +58,7 @@ export default function CartScreen() {
             })
         });
 
-
+        // Handle specific error responses from the backend
          if (!response.ok) {
              if (response.status === 403 || response.status === 400) {
                  throw new Error('This restaurant is currently closed.');
@@ -76,7 +77,7 @@ export default function CartScreen() {
          setIsSubmitting(false);
      }
  };
-
+    // If the cart is empty, display a message indicating that there are no items to show
     if (cart.length === 0) {
         return (
             <View style={styles.emptyContainer}>
@@ -87,10 +88,13 @@ export default function CartScreen() {
     }
 
     return (
+        <>
+        {/* Header configuration to display Cart title without back-button text */}
+        <Stack.Screen options={{  title: 'Cart Screen',  headerBackTitle: 'Back', }} />
         <View style={styles.container}>
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 <Text style={styles.sectionTitle}>Your Order</Text>
-                
+                {/* List of items currently in the cart with quantity controls and notes */}
                 <View style={styles.itemsContainer}>
                     {cart.map((item, index) => (
                         <View key={`${item.id}-${index}`} style={styles.itemRow}>
@@ -105,7 +109,7 @@ export default function CartScreen() {
                                     onChangeText={(text) => updateItemNote(item.id, item.note || '', text)}
                                 />
                             </View>
-
+                            {/* Delivery address selection section */}
                             <View style={styles.quantityControls}>
                                 <TouchableOpacity 
                                     style={styles.qtyBtn} 
@@ -124,7 +128,7 @@ export default function CartScreen() {
                         </View>
                     ))}
                 </View>
-
+                    {/* Delivery address selection section */}
                 <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Delivery Details</Text>
                 {user?.addresses?.length > 0 ? (
                     user.addresses.map((addr) => (
@@ -146,7 +150,7 @@ export default function CartScreen() {
                     <Text style={styles.errorText}>No addresses found. Add one in your profile.</Text>
                 )}
             </ScrollView>
-
+                {/* Footer showing total order cost and the checkout confirmation button */}
             <View style={styles.footer}>
                 <View style={styles.totalRow}>
                     <Text style={styles.totalLabel}>Total to pay:</Text>
@@ -165,5 +169,6 @@ export default function CartScreen() {
                 </TouchableOpacity>
             </View>
         </View>
+        </>
     );
 }

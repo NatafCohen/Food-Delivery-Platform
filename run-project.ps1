@@ -1,14 +1,11 @@
 param (
-    [string]$NodePort = "5000",
+    [string]$NodePort = "5000",   
     [string]$CppPort = "8080",
-    [string]$ReactPort = "3000",
+    [string]$ReactPort = "3000",  
     [string]$ReactNativePort = "8081"
 )
 
-$LanIP = (Get-NetIPAddress -InterfaceAlias "Wi-Fi" -AddressFamily IPv4 -ErrorAction SilentlyContinue).IPAddress
-if (-not $LanIP) {
-    $LanIP = (Get-NetIPAddress -InterfaceAlias "Ethernet" -AddressFamily IPv4 -ErrorAction SilentlyContinue).IPAddress
-}
+$LanIP = (Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -ne $null }).IPv4Address.IPAddress
 if (-not $LanIP) {
     $LanIP = "localhost"
 }
@@ -23,6 +20,6 @@ $env:EXPO_PUBLIC_API_PORT=$NodePort
 
 Set-Location "$PSScriptRoot"
 
-Write-Host "🚀 Starting Docker with Node Port: $env:PORT..." -ForegroundColor Green
+Write-Host "🚀 Starting Docker with Node Port: $env:PORT and LAN IP: $env:MY_LAN_IP..." -ForegroundColor Green
 
 docker-compose --profile seed --ansi never up --build

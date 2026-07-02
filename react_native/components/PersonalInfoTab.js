@@ -5,19 +5,19 @@ import { API_URL } from '../apiConfig';
 import { PersonalInfoTabStyles } from '../styles/PersonalInfoTabStyles';
 import { useTheme } from '../context/ThemeContext';
 
-
+// A component to display and edit personal information of the user, with a toggle for editing mode
 export default function PersonalInfoTab({ userData, onRefresh }) {
     const { colors } = useTheme();
     const styles = PersonalInfoTabStyles(colors);
     const { user, setUser } = useAuth(); 
     const [isEditing, setIsEditing] = useState(false);
-    
+    // Form state to manage user input for display name and phone number
     const [form, setForm] = useState({ 
         userName: userData?.username || user?.username || '',
         displayName: userData?.displayName || user?.displayName || '', 
         phone: userData?.phone || user?.phone || '' 
     });
-
+    // Handles the update of user information by sending a PUT request to the server
     const handleUpdate = async () => {
         try {
             const response = await fetch(`${API_URL}/api/users`, {
@@ -34,10 +34,11 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
             Alert.alert("Error", "Could not update profile");
         }
     };
-    
+    // Renders the personal information form with conditional editing capabilities
     return (
         <View style={styles.container}>
             <Text style={styles.label}>Username</Text>
+            {/* Display name field, editable when isEditing is true */}
             <TextInput 
                 style={[styles.input, !isEditing && styles.disabledInput]}
                 value={form.userName}
@@ -45,13 +46,14 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
             />
 
             <Text style={styles.label}>Display Name</Text>
+            {/* Phone number field, supports numeric keyboard and is editable in edit mode */}
             <TextInput 
                 style={[styles.input, !isEditing && styles.disabledInput]}
                 value={form.displayName}
                 onChangeText={(text) => setForm({...form, displayName: text})}
                 editable={isEditing}
             />
-
+            {/* Toggle between Edit/Save actions based on current mode */}
             <Text style={styles.label}>Phone Number</Text>
             <TextInput 
                 style={[styles.input, !isEditing && styles.disabledInput]}
@@ -60,7 +62,6 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
                 editable={isEditing}
                 keyboardType="phone-pad"
             />
-
             {isEditing ? (
                 <View style={styles.buttonContainer}>
                     <TouchableOpacity style={[styles.btn, styles.saveBtn]} onPress={handleUpdate}>

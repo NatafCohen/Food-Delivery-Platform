@@ -6,6 +6,7 @@ import {Stack, useRouter } from 'expo-router';
 import { OrderHistoryStyles } from '../../styles/OrderHistoryStyles';
 import { useTheme } from '../../context/ThemeContext';
 
+// Displays a list of the user's past orders with summary details and navigation to full order breakdown.
 export default function OrderHistoryScreen() {
     const { colors } = useTheme();
     const styles = OrderHistoryStyles(colors);
@@ -15,6 +16,7 @@ export default function OrderHistoryScreen() {
     const [error, setError] = useState(null);
     const router = useRouter();
 
+    // Enriches raw order data by mapping product IDs to full product details (name, price) and fetching restaurant names.
     const enrichOrders = async (rawOrders, allRestsList) => {
         const menusCache = {};
         const enriched = await Promise.all(rawOrders.map(async (order) => {
@@ -22,19 +24,19 @@ export default function OrderHistoryScreen() {
             const populatedProducts = [];
             const productCounts = {};
             const productsArray = order.products || [];
-            
+            // Tally quantities for each product ID
             productsArray.forEach(id => {
                 const prodId = typeof id === 'object' ? (id.id || id._id) : id;
                 if (prodId) productCounts[prodId] = (productCounts[prodId] || 0) + 1;
             });
-            
+            // Resolve restaurant name from the cached list
             const restId = order.restaurantId || order.restaurant;
             let rName = 'Unknown Restaurant';
             if (allRestsList?.length > 0 && restId) {
                 const found = allRestsList.find(r => String(r.id) === String(restId) || String(r._id) === String(restId));
                 if (found) rName = found.name;
             }
-            
+            // Fetch product details per restaurant and calculate totals
             if (restId) {
                 if (!menusCache[restId]) {
                     try {
@@ -56,11 +58,11 @@ export default function OrderHistoryScreen() {
             }
             return { ...order, enrichedProducts: populatedProducts, calculatedTotal: total, fetchedRestaurantName: rName };
         }));
-        
+        // Show most recent orders first
         enriched.reverse();
         setOrders(enriched);
     };
-
+    // Fetches initial restaurant list and user orders upon component mount
     useEffect(() => {
         const fetchOrders = async () => {
             try {
@@ -88,6 +90,7 @@ export default function OrderHistoryScreen() {
 
     return (
         <View style={styles.container}>
+            {/* Header configuration for the stack navigator */}
             <Stack.Screen 
                             options={{ 
                                 title: 'Order History',
@@ -95,6 +98,7 @@ export default function OrderHistoryScreen() {
                             }} 
                         />
             <Text style={styles.title}>Order History</Text>
+            {/* Displays a list of orders or an empty state message */}
             {orders.length === 0 ? (
                 <View style={styles.emptyContainer}>
                     <Text style={styles.emptyText}>No orders yet.</Text>

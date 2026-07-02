@@ -12,6 +12,7 @@ import { OwnerHomePageFormStyles } from '../styles/OwnerHomePageFormStyles';
 import { validateLongitude, validateLatitude } from '../utils/validators';
 import { useTheme } from '../context/ThemeContext';
 
+// A reusable dropdown component using a Modal to select values from a provided list
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
     const { colors } = useTheme();
     const styles = OwnerHomePageFormStyles(colors);
@@ -59,6 +60,7 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
     );
 };
 
+// Main form component for restaurant owners to create new restaurants and add initial menu items
 export default function OwnerHomePageForm({
     formError,
     restaurant,
@@ -72,7 +74,7 @@ export default function OwnerHomePageForm({
   const { colors } = useTheme();
   const styles = OwnerHomePageFormStyles(colors);
   const [productError, setProductError] = useState('');
-
+// Handles changes to text inputs, updating the restaurant state and validating required fields
   const handleInputChange = (name, value) => {
     setRestaurant(prev => ({ ...prev, [name]: value }));
     let errorMsg = '';
@@ -82,6 +84,7 @@ export default function OwnerHomePageForm({
     setLocationErrors(prev => ({ ...prev, [name]: errorMsg }));
   };
 
+  // Handles changes to latitude and longitude inputs, ensuring only numeric values are accepted and validated
   const handleLocationChange = (name, value) => {
     const numericValue = value.replace(/[^0-9.-]/g, '');
     setRestaurant(prev => ({ ...prev, [name]: value }));
@@ -94,6 +97,7 @@ export default function OwnerHomePageForm({
     }));
   };
 
+  // Toggles the presence of a category in the restaurant's category list
   const handleCategoryToggle = (catValue) => {
     setRestaurant(prev => ({
       ...prev,
@@ -101,6 +105,7 @@ export default function OwnerHomePageForm({
     }));
   };
 
+  // Validates menu item fields and appends the product to the restaurant's product list
   const handleAddProduct = () => {
     if (!tempProduct.name?.trim()) {
       setProductError("Product name is required");
@@ -125,6 +130,7 @@ export default function OwnerHomePageForm({
 
   return (
     <ScrollView style={styles.container}>
+      {/* Display form-level error message if validation fails */}
       {formError ? <Text style={styles.errorText}>{formError}</Text> : null}
 
       <Text style={styles.label}>Restaurant Name</Text>
@@ -144,7 +150,7 @@ export default function OwnerHomePageForm({
         style={[styles.input, locationErrors.address && { borderColor: 'red' }]} 
       />
       {locationErrors.address ? <Text style={styles.validationError}>{locationErrors.address}</Text> : null}
-
+    {/* Location coordinates inputs with numeric keyboard */}
       <Text style={styles.label}>Latitude</Text>
       <TextInput 
         placeholder=" "
@@ -164,7 +170,7 @@ export default function OwnerHomePageForm({
         style={[styles.input, locationErrors.lng && { borderColor: 'red' }]} 
       />
       {locationErrors.lng ? <Text style={styles.validationError}>{locationErrors.lng}</Text> : null}
-
+      {/* Operating hours selection using custom dropdowns */}
       <Text style={styles.label}>Opening Hour</Text>
       <View style={styles.timeRow}>
         <View style={styles.pickerBoxSmall}>
@@ -186,7 +192,7 @@ export default function OwnerHomePageForm({
             <CustomDropdown selectedValue={restaurant.closeMin} onValueChange={(v) => setRestaurant(p => ({...p, closeMin: v}))} options={minuteOptions} placeholder="MM" />
         </View>
       </View>
-
+    {/* Category selection grid */}
       <Text style={styles.sectionTitle}>Categories</Text>
       <View style={styles.categoriesWrap}>
         {CATEGORY_OPTIONS.map(cat => (
@@ -196,13 +202,14 @@ export default function OwnerHomePageForm({
         ))}
       </View>
 
+        {/* Restaurant image upload component */}
       <Text style={styles.imageTitle}>Restaurant Image</Text>
       <ImageUpload 
         image={restaurant.image} 
         onImageChange={(img) => setRestaurant(p => ({...p, image: img}))} 
         onImageRemove={() => setRestaurant(p => ({...p, image: ''}))} 
       />
-
+      {/* Add product section: Input fields for new menu items */}
       <Text style={styles.sectionTitle}>Add Menu Items</Text>
       <TextInput 
         placeholder="Product Name" 
@@ -235,14 +242,14 @@ export default function OwnerHomePageForm({
       <View style={styles.pickerBoxFull}>
           <CustomDropdown selectedValue={tempProduct.category} onValueChange={(v) => setTempProduct(p => ({...p, category: v}))} options={productCategoryOptions} placeholder="Select category..." />
       </View>
-
+      {/* Button to add the product to the local restaurant list */}
       {productError ? <Text style={styles.validationError}>{productError}</Text> : null}
       <Pressable onPress={handleAddProduct} style={styles.addBtn}>
         <Text style={{ color: 'white' ,fontWeight: 'bold' }}>Add Item</Text>
       </Pressable>
-
+        {/* Preview of products added so far */}
       {restaurant.products?.map((p, i) => <Text key={i} style={styles.productItem}>• {p.name} ({p.category}) - ₪{p.price}</Text>)}
-
+      {/* Final submission button */}
       <Pressable onPress={onSubmit} style={styles.saveBtn}>
         <Text style={{ color: 'white' }}>Save Restaurant</Text>
       </Pressable>

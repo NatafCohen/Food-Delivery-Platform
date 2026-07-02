@@ -1,5 +1,6 @@
 import Animated from 'react-native-reanimated';
 
+// hello-wave.tsx
 export function HelloWave() {
   return (
     <Animated.Text

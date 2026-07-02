@@ -5,7 +5,7 @@ import { menuModalsStyles } from '../styles/menuModalsStyles';
 import { useTheme } from '../context/ThemeContext';
 
 export const CATEGORIES_ORDER = ['Starters', 'Mains', 'Desserts', 'Drinks'];
-
+// Helper function to categorize menu items into an object keyed by their category name
 export const groupMenuByCategory = (menu = []) => {
     return menu.reduce((acc, product) => {
         const cat = product.category || 'Other';
@@ -21,7 +21,7 @@ const imageMapping = {
 
     const fallbackImage = require('../assets/images/defaultProduct.png');
 
-
+// Modal to show full product details, description, and an option to add it to the cart
 export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
     const { colors } = useTheme();
     const styles = menuModalsStyles(colors);
@@ -49,7 +49,7 @@ export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
         </Modal>
     );
 }
-
+// Modal to capture user-specific notes (special requests) before adding an item to the cart
 export function AddToCartModal({ visible, product, onClose, onConfirm }) {
     const { colors } = useTheme();
     const styles = menuModalsStyles(colors);
@@ -57,11 +57,13 @@ export function AddToCartModal({ visible, product, onClose, onConfirm }) {
     if (!product) return null;
     return (
         <Modal visible={visible} transparent animationType="fade">
+            {/* Use inner TouchableOpacity to handle outside-tap to close */}
              <TouchableOpacity 
                 style={styles.modalOverlay} 
                 activeOpacity={1} 
                 onPress={onClose} 
             >
+                {/* Nested TouchableOpacity stops the touch propagation so tapping the modal doesn't close it */}
                 <TouchableOpacity 
                     style={styles.modalContent} 
                     activeOpacity={1} 
@@ -77,7 +79,7 @@ export function AddToCartModal({ visible, product, onClose, onConfirm }) {
         </Modal>
     );
 }
-
+// Modal prompted when an unauthenticated user attempts to perform an action requiring a login
 export function LoginRequiredModal({ visible, onClose, onLogin }) {
     const { colors } = useTheme();
     const styles = menuModalsStyles(colors);

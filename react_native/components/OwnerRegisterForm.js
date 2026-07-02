@@ -8,27 +8,29 @@ import PasswordInput from './PasswordInput';
 import { useTheme } from '../context/ThemeContext';
 
 const ERRORCOLOR = '#dc3545';
-
+// Pre-defined list of available restaurant categories
 export const CATEGORIES = [
     { value: 'Italian', label: 'Italian 🍝' }, { value: 'Asian', label: 'Asian 🥢' },
     { value: 'Burgers', label: 'Burgers 🍔' }, { value: 'Cafe', label: 'Cafe & Bakery ☕' },
     { value: 'Desserts', label: 'Desserts 🍰' }, { value: 'Vegan', label: 'Vegan 🌱' },
     { value: 'Meat', label: 'Meat 🥩' }
 ];
-
+// A two-step registration form specifically for new restaurant owners.
 export default function OwnerRegisterForm() {
     const { colors } = useTheme();
     const styles = entyStyles(colors);
     const router = useRouter();
+    // Tracks form progression (1 = Credentials, 2 = Restaurant Details)
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    // Centralized state for all registration data
     const [formData, setFormData] = useState({
         username: '', password: '', confirmPassword: '',
         restaurantName: '', restaurantAddress: '', location: { lat: '', lng: '' },
         openingHours: { open: '09:00', close: '22:00' }, categories: []
     });
-
+    // Handles standard text inputs and performs real-time validation for required fields
     const handleInputChange = (name, value) => {
         setFormData(prev => ({ ...prev, [name]: value }));
         
@@ -41,7 +43,7 @@ export default function OwnerRegisterForm() {
         
         setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
-
+    // Cleans coordinate inputs to ensure they are numeric and runs lat/lng specific validations
     const handleLocationChange = (name, value) => {
         const numericValue = value.replace(/[^0-9.-]/g, '');
         setFormData(prev => ({ ...prev, location: { ...prev.location, [name]: numericValue } }));
@@ -51,13 +53,14 @@ export default function OwnerRegisterForm() {
         if (name === 'lng') errorMsg = validateLongitude(numericValue);
         setErrors(prev => ({ ...prev, [name]: errorMsg }));
     };
-
+    // Updates the opening and closing hours in the form state
     const handleOpeningHoursChange = (name, value) => {
         setFormData(prev => ({
             ...prev, openingHours: { ...prev.openingHours, [name]: value }
         }));
     };
 
+    // Adds or removes a selected category from the formData array
     const handleCategoryToggle = (val) => {
         setFormData(prev => {
             const exists = prev.categories.includes(val);
@@ -65,7 +68,7 @@ export default function OwnerRegisterForm() {
         });
         setErrors(prev => ({ ...prev, categories: '' }));
     };
-
+    // Ensures all account credentials are valid before proceeding to Step 2
     const validateStep1 = () => {
         const newErrors = {};
         if (!formData.username.trim()) newErrors.username = 'Username is required.';
@@ -76,7 +79,7 @@ export default function OwnerRegisterForm() {
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
-
+    // Ensures all business details are filled correctly before submitting to the backend
     const validateStep2 = () => {
         const newErrors = {};
         if (!formData.restaurantName.trim()) newErrors.restaurantName = 'Restaurant Name is required.';
@@ -93,7 +96,7 @@ export default function OwnerRegisterForm() {
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
-
+    // Submits the complete payload to the server and handles success/error routing
     const handleSubmit = async () => {
         if (!validateStep2()) return;
         setLoading(true);
@@ -117,6 +120,7 @@ export default function OwnerRegisterForm() {
             else {
                 const data = await response.json().catch(() => ({}));
                 console.log("Server Error Data:", data);
+                // Handle specific duplicate username error by kicking user back to Step 1
                 if (data.error?.message === 'Username already exists.') {
                     setStep(1);
                     setErrors({ username: 'This username is already taken.' });
@@ -138,6 +142,7 @@ export default function OwnerRegisterForm() {
 
     return (
         <View style={{ gap: 16, marginTop: 10 }}>
+            {/* STEP 1: Account Credentials */}
             {step === 1 ? (
                 <View style={{ gap: 16 }}>
                     <View>
@@ -162,6 +167,7 @@ export default function OwnerRegisterForm() {
                 </View>
             ) : (
                 <View style={{ gap: 16 }}>
+                    {/* STEP 2: Restaurant Business Details */}
                     <View style={{ backgroundColor: '#e3f2fd', padding: 15, borderRadius: 20 }}>
                         <Text style={{ color: '#0d47a1', fontWeight: 'bold' }}>💡 Important Note:</Text>
                         <Text style={{ color: '#0d47a1', fontSize: 12, marginTop: 5 }}>Restaurants with no menu items will not be visible to customers on the app.</Text>
@@ -176,6 +182,7 @@ export default function OwnerRegisterForm() {
                         <TextInput style={[styles.input, errors.restaurantAddress && { borderColor: ERRORCOLOR }]} value={formData.restaurantAddress} onChangeText={(t) => handleInputChange('restaurantAddress', t)} />
                         {errors.restaurantAddress && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.restaurantAddress}</Text>}
                     </View>
+                    {/* Location Coordinates Row */}
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                         <View style={{ flex: 1 }}>
                             <Text style={styles.inputLabel}>Latitude</Text>
@@ -188,7 +195,7 @@ export default function OwnerRegisterForm() {
                             {errors.lng && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text>}
                         </View>
                     </View>
-                    {/* Hours Row */}
+                    {/* Operating Hours Row */}
                     <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
                         <View style={{ flex: 1 }}>
                             <Text style={styles.inputLabel}>Opening Time</Text>
@@ -211,6 +218,7 @@ export default function OwnerRegisterForm() {
                             />
                         </View>
                     </View>
+                    {/* Categories Selection Grid */}
                     <View>
                         <Text style={styles.inputLabel}>Categories</Text>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

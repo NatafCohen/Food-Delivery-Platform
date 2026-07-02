@@ -4,15 +4,15 @@ import { AuthProvider, useAuth } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import { View, Text } from 'react-native';
 import { CartProvider } from '../context/CartContext';
-
+// Handles navigation logic and authentication guards for the app
 function RootLayoutNav() {
     const { token, isLoading, user } = useAuth();
     const segments = useSegments();
     const router = useRouter();
-
+// Authentication Guard: Redirects users based on their role and authentication status
 useEffect(() => {
     if (isLoading) return;
-
+    // Redirect owners to their management dashboard
     if (token && user?.role === 'owner' && segments[0] !== 'owner-home') {
         const isOwnerAllowedRoute = 
             segments[0] === 'owner-home' || 
@@ -28,10 +28,11 @@ useEffect(() => {
         segments[0] === 'login' || 
         segments[0] === 'register' || 
         segments[0] === '(tabs)';
-
+    // Redirect unauthenticated users to the root
     if (!token && !isPublicRoute) {
         router.replace('/');
     } else if (token && (segments[0] === 'login' || segments[0] === 'register')) {
+        // Prevent logged-in users from accessing auth pages
         if (user?.role === 'owner') {
             router.replace('/owner-home');
         } else {
@@ -40,7 +41,7 @@ useEffect(() => {
     }
 }, [token, isLoading, segments, user]);
 
-
+// Display a loading screen while authentication status is being determined
 if (isLoading) {
         return (
             <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -61,7 +62,7 @@ if (isLoading) {
         </Stack>
     );
 }
-
+// Wraps the application with necessary Providers (Theme, Auth, and Cart)
 export default function RootLayout() {
     return (
         <ThemeProvider>

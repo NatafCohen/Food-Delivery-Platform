@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { ProductManagerStyles } from '../styles/ProductManagerStyles';
 import { useTheme } from '../context/ThemeContext';
-
+// A reusable custom dropdown component using a Modal for mobile-friendly selection
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
     const { colors } = useTheme();
     const styles = ProductManagerStyles(colors);
@@ -33,7 +33,7 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
                     {selectedLabel || placeholder}
                 </Text>
             </TouchableOpacity>
-
+            {/* Modal displays all available options in a scrollable list */}
             <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
                 <TouchableOpacity style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
                     <View style={styles.modalContent}>
@@ -59,7 +59,7 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
         </>
     );
 };
-
+// Manages the menu items, allowing owners to view, update, delete, or add products
 export default function ProductManager({
     products,
     categoryOrder,
@@ -74,6 +74,7 @@ export default function ProductManager({
     const { colors } = useTheme();
     const styles = ProductManagerStyles(colors);
     const [productError, setProductError] = useState('');
+    // Validates that required product fields are filled
     const validateProduct = (product) => {
         if (!product.name?.trim()) return "Name is required";
         if (!product.price) return "Price is required";
@@ -81,7 +82,7 @@ export default function ProductManager({
         if (!product.category?.trim()) return "Category is required";
         return null;
     };
-
+    // Handles the addition of a new product after validation
     const onAdd = () => {
         const error = validateProduct(newProduct);
         if (error) {
@@ -91,7 +92,7 @@ export default function ProductManager({
         setProductError('');
         handleSaveProduct(false); 
     };
-
+    // Handles the update of an existing product after validation
     const onUpdate = () => {
         const error = validateProduct(editingProduct);
         if (error) {
@@ -112,7 +113,7 @@ export default function ProductManager({
     return (
         <ScrollView style={styles.container}>
             <Text style={styles.title}>Menu Management</Text>
-
+            {/* Groups products by category for organized editing */}
             {categoryOrder.map(cat => (
                 <View key={cat} style={styles.categoryBlock}>
                     <Text style={styles.categoryTitle}>{cat}</Text>
@@ -137,7 +138,7 @@ export default function ProductManager({
                                         <Text style={styles.deleteText}>Delete</Text>
                                     </TouchableOpacity>
                                 </TouchableOpacity>
-
+                                {/* Inline Edit Form: visible only when this specific product is selected for editing */}
                                 {editingProduct?.id === prod.id && (
                                     <View style={styles.editBox}>
                                         <TextInput style={styles.input} placeholder="Name" value={editingProduct.name} onChangeText={(t) => setEditingProduct({ ...editingProduct, name: t })} />
@@ -156,6 +157,7 @@ export default function ProductManager({
                                         <TouchableOpacity style={styles.imageBtn} onPress={() => handleProductImageChange(true)}>
                                             <Text style={{color: colors.text}} >📷 Change Image</Text>
                                         </TouchableOpacity>
+                                        {/* Image preview during edit */}
                                         {editingProduct.image && (
                                             <View style={styles.previewWrapper}>
                                                 <Image source={
@@ -177,7 +179,7 @@ export default function ProductManager({
                         ))}
                 </View>
             ))}
-
+            {/* Form to create a brand new product */}
             <View style={styles.addBox}>
                 <Text style={styles.subtitle}>Add New Product</Text>
                 <TextInput style={styles.input} placeholder="Name" placeholderTextColor="#888" value={newProduct.name} onChangeText={(t) => setNewProduct({ ...newProduct, name: t })} />

@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 import { homeStyles } from '../../styles/homeStyles';
 
+// Function to calculate the distance between two geographical points using the Haversine formula
 const getDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
     const R = 6371; 
@@ -26,7 +27,7 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
     return R * c; 
 };
-
+// Main component to display the list of restaurants
 export default function RestaurantList() {
     const { colors } = useTheme();
     const styles = homeStyles(colors);
@@ -42,6 +43,7 @@ export default function RestaurantList() {
 
     const activeAddress = user?.addresses?.find(addr => addr.isActive === true);
 
+    // Fetches restaurants based on user's active address and filters out those without any products
     useEffect(() => {
         const fetchRestaurants = async () => {
             setIsLoading(true);
@@ -73,6 +75,7 @@ const restaurantsWithProducts = await Promise.all(
     })
 );
 
+// Filter out any null values (restaurants without products) and update the state
 setRestaurants(restaurantsWithProducts.filter(Boolean));
                 }
             } catch (error) {
@@ -84,6 +87,7 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
         fetchRestaurants();
     }, [user, activeAddress]);
 
+    // Dynamically builds the category sections (Favorites, Closest, Open Now, specific foods)
     const sections = [
         ...(user && favorites.length > 0 ? [{ 
             id: 'favorites', 
@@ -109,6 +113,7 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
         }))
     ];
 
+    // Handles category button clicks: scrolls to the section or shows a temporary message if empty
     const handleCategoryClick = (id) => {
         setNoRestaurantsMessage(null);
         const section = sections.find(s => s.id === id);
@@ -140,12 +145,13 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
             <HomeHeader searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
             
             <View style={styles.container}>
+                {/* Shows a temporary alert if a clicked category has no restaurants */}
                 {noRestaurantsMessage && (
                     <View style={styles.alertContainer}>
                         <Text style={styles.alertText}>{noRestaurantsMessage}</Text>
                     </View>
                 )}
-
+                {/* Horizontal scrollable navigation bar for categories */}
                 <View style={styles.categoryNavWrapper}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryNav}>
                         {sections.map(sec => (
@@ -160,7 +166,7 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
                         ))}
                     </ScrollView>
                 </View>
-
+                {/* Renders the main list of sections, or an empty state if search yields no results */}
                 {searchQuery.length > 0 && restaurants.filter(r => r.name?.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
                     <View style={styles.emptyContainer}>
                         <Text style={styles.emptyText}>No restaurants found for "{searchQuery}"</Text>
@@ -184,10 +190,10 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
                             }
 
                             if (filteredData.length === 0) return null;
-
                             return (
                                 <View style={styles.sectionContainer}>
                                     <Text style={styles.sectionTitle}>{section.title}</Text>
+                                    {/* Horizontal list of restaurant cards for each specific section */}
                                     <FlatList
                                         horizontal
                                         data={filteredData}
@@ -211,7 +217,7 @@ setRestaurants(restaurantsWithProducts.filter(Boolean));
                         }}
                     />
                 )}
-
+                {/* Modal screen that opens when a specific restaurant is selected */}
                 <MenuScreen 
                     visible={!!selectedRestaurant}
                     restaurantId={selectedRestaurant ? (selectedRestaurant.id || selectedRestaurant._id) : null} 

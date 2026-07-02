@@ -12,7 +12,7 @@ To simplify the startup process and automatically resolve local network IP addre
 1. Open PowerShell in the root directory of the project.
 2. Execute the run script:
    ```powershell
-   .\run_project.ps1
+   .\run-project.ps1
 
 ## What happens behind the scenes:
 

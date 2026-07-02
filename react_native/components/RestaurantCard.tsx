@@ -12,6 +12,7 @@ const imageMapping: { [key: string]: any } = {
 
 const fallbackImage = require('../assets/images/defaultRestaurant.png');
 
+// Displays a small badge indicating the current operational status of the restaurant
 export const RestaurantStatusBadge = ({ isOpen, closingSoon }: { isOpen: boolean; closingSoon?: boolean }) => {
     const statusText = isOpen ? (closingSoon ? 'Closing Soon' : 'Open') : 'Closed';
     const bgColor = isOpen ? (closingSoon ? '#FFF3E0' : '#E8F5E9') : '#FFEDEF';
@@ -32,7 +33,7 @@ export const RestaurantStatusBadge = ({ isOpen, closingSoon }: { isOpen: boolean
         </View>
     );
 };
-
+    // Props definition for the RestaurantCard component, including restaurant data, user info, and interaction handlers
 interface RestaurantCardProps {
     rest: {
         id?: string;
@@ -51,6 +52,7 @@ interface RestaurantCardProps {
     onPress: () => void;
 }
 
+// A reusable card component to display restaurant information, including status, categories, and interaction buttons
 export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite, onDelete, onPress }: RestaurantCardProps) {
     const restaurant = rest || {};
     const { colors } = useTheme();
@@ -58,6 +60,7 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
     
     return (
         <Pressable style={styles.card} onPress={onPress}>
+            {/* Restaurant thumbnail image with conditional source handling */}
             <Image
                 source={
                     !restaurant.image
@@ -72,7 +75,7 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
             <View style={styles.body}>
                 <View style={styles.headerRow}>
                     <Text style={styles.name} numberOfLines={1}>{restaurant.name || 'Unnamed Restaurant'}</Text>
-                    
+                    {/* Favorite star toggle button */}
                     {user && toggleFavorite && (
                         <Pressable 
                             onPress={(e) => {
@@ -91,7 +94,7 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
                 </View>
 
                 <Text style={styles.address}>📍 {restaurant.address}</Text>
-
+                {/* Badge row displaying category icons */}
                 <View style={styles.badgeRow}>
                     {restaurant.categories?.map((catValue, idx) => (
                         <View key={idx} style={styles.categoryBadge}>
@@ -99,9 +102,9 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
                         </View>
                     ))}
                 </View>
-
+                {/* Status indicator badge */}
                 <RestaurantStatusBadge isOpen={!!restaurant.isOpen} closingSoon={!!restaurant.closingSoon} />
-
+                {/* Optional delete button for admin or owner views */}
                 {onDelete && (
                     <View style={styles.buttonContainer}>
                         <Pressable

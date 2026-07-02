@@ -5,16 +5,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../context/AuthContext';
 import { ThemeContext } from '../../context/ThemeContext';
 
-
+// This layout is used for the tabs in the app. It checks if the user is logged in and applies the appropriate theme to the tab bar.
 export default function TabsLayout() {
   const { user } = useAuth();
   const { theme } = useContext(ThemeContext);
 
   const isGuest = !user;
-
+// Set dynamic background colors for the tab bar based on the theme
   const backgroundColor = theme === 'light' ? '#ffffff' : '#1C1C1E';
   const borderTopColor = theme === 'light' ? '#eeeeee' : '#333333';
 
+// Render the Tabs component with customized screen options and icons
   return (
     <Tabs
       screenOptions={{

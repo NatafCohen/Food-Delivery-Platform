@@ -1,13 +1,13 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
-
 import { useThemeColor } from '@/hooks/use-theme-color';
-
+// Props definition for the ThemedText component, allowing customization of text color based on theme and text type
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
   type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link';
 };
 
+// A text component that adapts its color based on the current theme and supports different text styles
 export function ThemedText({
   style,
   lightColor,
@@ -32,7 +32,7 @@ export function ThemedText({
     />
   );
 }
-
+// Styles for different text types used in the ThemedText component
 const styles = StyleSheet.create({
   default: {
     fontSize: 16,

@@ -16,7 +16,7 @@ To start the entire environment (MongoDB, Node server, C++ server, Web app, and 
 
 ### Run Commands with defults Ports:
 ```
-.\run_project.ps1
+.\run-project.ps1
  ```
 
 ### Run Commands with selected Ports:

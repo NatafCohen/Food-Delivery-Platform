@@ -8,11 +8,13 @@ import { API_URL } from '../../apiConfig';
 import {Stack } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 
+// Allows the user to view and edit their profile information, including display name, username, and profile photo.
 export default function PersonalInfoScreen() {
     const { colors } = useTheme();
     const styles = personalInfoStyles(colors);
     const { user, setUser, token } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
+    // Local form state initialized with the current user's data
     const [form, setForm] = useState({ 
         displayName: user?.displayName || '', 
         phone: user?.phone || '',
@@ -20,6 +22,7 @@ export default function PersonalInfoScreen() {
         image: user?.image || '' 
     });
 
+    // Opens the device's image library and updates the local form state with a base64 string
     const pickImage = async () => {
         let result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -40,7 +43,7 @@ export default function PersonalInfoScreen() {
     };
 
     const fallbackImage = require('../../assets/images/defaultUser.png');
-
+    // Sends the updated profile data to the server and updates the global user context on success
     const handleSave = async () => {
         try {
             const response = await AuthenticatedFetch(`/api/users`, token, {
@@ -59,6 +62,7 @@ export default function PersonalInfoScreen() {
 
     return (
         <View style={styles.container}>
+            {/* Screen configuration for the navigation stack */}
             <Stack.Screen 
                 options={{ 
                     title: 'Personal Info',
@@ -66,7 +70,7 @@ export default function PersonalInfoScreen() {
                 }} 
             />
             <Text style={styles.title}>Personal Info</Text>
-            
+            {/* User profile image display with an optional upload button when in edit mode */}
             <View style={{ alignItems: 'center', marginBottom: 20 }}>
                 <Image
                     source={
@@ -85,14 +89,14 @@ export default function PersonalInfoScreen() {
                 )}
                 
             </View>
-
+            {/* Input fields for profile details, editable only when isEditing is true */}
             <Text style={styles.label}>Display Name</Text>
             <TextInput style={styles.input} value={form.displayName} onChangeText={t => setForm({...form, displayName: t})} editable={isEditing} />
             <Text style={styles.label}>Username</Text>
             <TextInput style={styles.input} value={form.username} onChangeText={t => setForm({...form, username: t})} editable={isEditing} autoCapitalize="none" />
             <Text style={styles.label}>Phone</Text>
             <TextInput style={styles.input} value={form.phone} onChangeText={t => setForm({...form, phone: t})} editable={isEditing} keyboardType="phone-pad" />
-
+            {/* Toggle between Edit mode and View mode controls */}
             {isEditing ? (
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                     <TouchableOpacity style={[styles.actionBtn, { flex: 1 }]} onPress={handleSave}>
