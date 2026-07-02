@@ -1,6 +1,13 @@
 ## Screenshot showing the terminal after the script finishes and containers are running
 <img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/9ed89045-6cba-462d-81d6-e3b4f4ba3c16" />
 
+
+
+
+
+
+
+
 ## Screenshot of the Home Page before log in
 <img width="1170" height="2532" alt="IMG_9509" src="https://github.com/user-attachments/assets/94bb116b-6abe-4e4a-8134-a768331ed4d7" />
 
