@@ -4,12 +4,9 @@ A comprehensive food delivery platform modeled after Wolt. The system features a
 
 ## Workflow & Methodology
 This project was developed using Agile methodology and managed in Jira. Our workflow included:
-* #### Sprints & Tasks:
-Planning tasks via Jira Epics, Stories, and Sub-tasks.
-* #### Version Control:
-Working strictly with Feature Branches.
-* #### Code Reviews:
-Merging code into the main branch only via Pull Requests, requiring review and approval from other team members.
+* **Sprints & Tasks:** Planning tasks via Jira Epics, Stories, and Sub-tasks.
+* **Version Control:** Working strictly with Feature Branches.
+* **Code Reviews:** Merging code into the main branch only via Pull Requests, requiring review and approval from other team members.
 
 ## App execution
 Before you execute, please ensure you have Docker, Docker Compose, and Windows PowerShell installed on your machine.
