@@ -69,6 +69,7 @@
 ## Screenshots of the registration
 ### step 1
 <img width="1170" height="2532" alt="IMG_9502" src="https://github.com/user-attachments/assets/c883167c-6cfe-469f-a4d0-b77daf25d128" />
+
 ### step 2
 <img width="1170" height="2532" alt="IMG_9503" src="https://github.com/user-attachments/assets/9099f781-22b8-4ac8-a79d-1b3101ee47fb" />
 
