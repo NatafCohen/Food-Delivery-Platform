@@ -48,17 +48,11 @@ export const profileStyles = (colors) => StyleSheet.create({
         fontSize: 22,
         fontWeight: 'bold',
         color: colors.text, 
-        textShadowColor: '#000',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 4, 
     },
     username: {
         fontSize: 16,
         fontWeight: 'bold',
         color: colors.text, 
-        textShadowColor: '#000',
-        textShadowOffset: { width: 0, height: 0 },
-        textShadowRadius: 4, 
     },
     menuContainer: {
         marginTop: 20,

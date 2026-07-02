@@ -218,31 +218,43 @@ export default function OwnerHomePage() {
                     headerBackTitle: 'Back'}} 
             />
             <View style={styles.header}>
-                <View>
-                    <Text style={styles.h2}>Management</Text>
-                    <Text style={styles.muted}>Welcome back! Manage your business here.</Text>
-                    {console.log("User Object:", user)}
-                </View>
-                <ThemeToggleButton /> 
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <TouchableOpacity
-                        style={[
-                            styles.primaryBtn,
-                            showForm && { backgroundColor: '#6c757d' }
-                        ]}
-                        onPress={() => setShowForm(!showForm)}
-                    >
-                        <Text style={styles.btnText}>
-                            {showForm ? 'Cancel' : 'Add New Restaurant'}
-                        </Text>
-                    </TouchableOpacity>
+    <View>
+        <Text style={styles.h2}>Management</Text>
+        <Text style={styles.muted}>
+            Welcome back! Manage your business here.
+        </Text>
+    </View>
 
-                    <TouchableOpacity onPress={handleLogout} style={[styles.logoutButton, { flexDirection: 'row', alignItems: 'center' }]}>
-                        <Ionicons name="log-out-outline" size={24} color="#ff4d4d" />
-                        <Text style={{ color: '#ff4d4d', fontWeight: 'bold', marginLeft: 5 }}>Log Out</Text>
-                    </TouchableOpacity>
-                </View>
-            </View>
+    <ThemeToggleButton />
+</View>
+
+<View style={{
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 15,
+}}>
+    <TouchableOpacity
+        style={[
+            styles.primaryBtn,
+            showForm && { backgroundColor: '#6c757d' }
+        ]}
+        onPress={() => setShowForm(!showForm)}
+    >
+        <Text style={styles.btnText}>
+            {showForm ? 'Cancel' : 'Add New Restaurant'}
+        </Text>
+    </TouchableOpacity>
+
+    <TouchableOpacity
+    style={styles.logoutButton}
+    onPress={handleLogout}
+>
+    <Text style={styles.logoutbtnText}>
+        Log Out
+    </Text>
+</TouchableOpacity>
+</View>
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
 

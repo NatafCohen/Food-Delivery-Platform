@@ -17,6 +17,12 @@ export default function RestaurantCard({ restaurant, onDelete }) {
         });
     };
 
+    const imageMapping = {
+    '/images/defaultRestaurant.png': require('../assets/images/defaultRestaurant.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultRestaurant.png');
+    
 
     return (
         <TouchableOpacity 
@@ -25,13 +31,16 @@ export default function RestaurantCard({ restaurant, onDelete }) {
             activeOpacity={0.8}
         >
             <Image
-                source={{ 
-                    uri: restaurant.image?.startsWith('http') 
-                    ? restaurant.image 
-                    : `${API_URL}/${restaurant.image?.replace(/^\//, '')}` 
-                }}  
+                
+                 source={
+                    !restaurant.image
+                    ? fallbackImage
+                    : restaurant.image.startsWith('data:')
+                        ? { uri: restaurant.image }
+                        : imageMapping[restaurant.image] || fallbackImage
+                }
                 style={styles.cardImage}
-            />
+                />
 
             <View style={styles.cardBody}>
                 <Text style={styles.cardTitle}>{restaurant.name}</Text>

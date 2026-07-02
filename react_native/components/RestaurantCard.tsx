@@ -59,7 +59,13 @@ export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite,
     return (
         <Pressable style={styles.card} onPress={onPress}>
             <Image
-                source={restaurant?.image ? (imageMapping[restaurant.image] || fallbackImage) : fallbackImage}
+                source={
+                    !restaurant.image
+                    ? fallbackImage
+                    : restaurant.image.startsWith('data:')
+                        ? { uri: restaurant.image }
+                        : imageMapping[restaurant.image] || fallbackImage
+                }
                 style={{ width: '100%', height: 150, borderTopLeftRadius: 15, borderTopRightRadius: 15 }}
             />
 

@@ -20,18 +20,20 @@ export const OrderHistoryStyles = (colors) => StyleSheet.create({
     orderCard: { 
         backgroundColor: colors.card, 
         padding: 20, 
-        borderRadius: 12, 
+        borderRadius: 20, 
         marginBottom: 15,
+        marginHorizontal: 5,
         flexDirection: 'row', 
         justifyContent: 'space-between', 
         alignItems: 'center',
-        shadowColor: '#000', 
-        shadowOffset: { 
-            width: 0, 
-            height: 1 
-        }, 
-        shadowOpacity: 0.1, 
-        shadowRadius: 2
+        shadowColor: '#000',
+        shadowOffset: {
+            width: 2,
+            height: 2,
+        },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
+        elevation: 5,
     },
     restaurantName: { 
         fontSize: 16, 

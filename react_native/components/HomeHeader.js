@@ -24,6 +24,14 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
     setModalVisible(false);
   };
 
+  const imageMapping = {
+    '/images/defaultUser.png': require('../assets/images/defaultUser.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultUser.png');
+
+
+
   return (
     <SafeAreaView style={styles.headerContainer}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
@@ -52,14 +60,13 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <ThemeToggleButton /> 
             <TouchableOpacity onPress={() => router.push('/profile')}>
-              {user.image ? (
-                <Image source={{ uri: user?.image }} style={styles.avatar} />
-              ) : (
-                <Image
-                  source={require('../assets/images/defaultUser.png')} 
-                  style={styles.avatar}
-                />
-              )}
+              <Image
+                          source={!user.image
+                                          ? fallbackImage
+                                          : user.image.startsWith('data:')
+                                              ? { uri: user.image }
+                                              : imageMapping[user.image] || fallbackImage}
+                            style={styles.avatar} />
             </TouchableOpacity>
           </View>
         ) : (

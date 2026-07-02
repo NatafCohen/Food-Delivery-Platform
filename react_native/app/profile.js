@@ -113,6 +113,12 @@ const handleLogout = async () => {
     </TouchableOpacity>
   );
 
+  const imageMapping = {
+    '/images/defaultUser.png': require('../assets/images/defaultUser.png'),
+    };
+
+    const fallbackImage = require('../assets/images/defaultUser.png');
+
 
   if (error) {
     return (
@@ -157,21 +163,20 @@ const handleLogout = async () => {
     >
       {/* HEADER */}
       <View style={styles.profileHeader}>
-        {user.image ? (
-          <Image source={{ uri: user?.image }} style={styles.avatar} />
-        ) : (
-          <Image
-            source={require('../assets/images/defaultUser.png')} 
-            style={styles.avatar}
-          />
-        )}
+        <Image
+            source={!userData.image
+                            ? fallbackImage
+                            : userData.image.startsWith('data:')
+                                ? { uri: userData.image }
+                                : imageMapping[userData.image] || fallbackImage}
+              style={styles.avatar} />
 
         <Text style={styles.displayName}>
           {userData?.displayName}
         </Text>
 
         <Text style={styles.username}>
-          @{userData?.username}
+          @{userData?.name}
         </Text>
       </View>
 

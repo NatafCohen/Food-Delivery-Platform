@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { View, Modal, Text, SectionList, TouchableOpacity, Image, ImageBackground, ActivityIndicator, ScrollView, Pressable } from 'react-native';
+import { View, Modal, Text, TouchableOpacity, Image, ImageBackground, ActivityIndicator, ScrollView, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch'; 
 import { ProductDetailsModal, AddToCartModal, LoginRequiredModal, groupMenuByCategory, CATEGORIES_ORDER } from './MenuModals';
@@ -20,9 +20,11 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(true);
     const [restaurant, setRestaurant] = useState(null);
-    const sectionListRef = useRef(null);
-    const { user } = useAuth(); 
     
+    const scrollViewRef = useRef(null); 
+    const sectionPositions = useRef({});
+
+    const { user, token } = useAuth(); 
     const { cart, addToCart, restaurantId: cartRestaurantId } = useCartContext();
 
     const [selectedProduct, setSelectedProduct] = useState(null);
@@ -54,19 +56,30 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
     }, [restaurantId, visible]);
 
     const grouped = groupMenuByCategory(menu);
-    const sections = CATEGORIES_ORDER.map(cat => ({
+    const sections = CATEGORIES_ORDER
+      .map(cat => ({
+        key: cat,
         title: cat,
         data: grouped[cat] || []
-    })).filter(s => s.data.length > 0);
+      }))
+      .filter(s => s.data.length > 0);
 
-    const scrollToCategory = (index) => {
-        sectionListRef.current?.scrollToLocation({ 
-            sectionIndex: index, 
-            itemIndex: 0, 
-            animated: true,
-            viewPosition: 0 
-        });
+    const scrollToCategory = (key) => {
+        const position = sectionPositions.current[key];
+        if (position !== undefined) {
+            scrollViewRef.current?.scrollTo({
+                y: position,
+                animated: true
+            });
+        }
     };
+
+    const imageMapping = {
+        '/images/defaultRestaurant.png': require('../assets/images/defaultRestaurant.png'),
+    };
+
+    const restaurantFallback = require('../assets/images/defaultRestaurant.png');
+    const productFallback = require('../assets/images/defaultProduct.png');
 
     const handleAction = async (product, action) => {
         if (!user) {
@@ -76,11 +89,10 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
 
         if (action === 'details') {
             try {
-                const res = await AuthenticatedFetch(`/api/restaurants/${restaurantId}/products/${product.id}`);
-                if (res.ok) {
-                    const detailed = await res.json();
-                    setSelectedProduct(detailed); 
-                }
+                const res = await AuthenticatedFetch(`/api/restaurants/${restaurantId}/products/${product.id}`, token);
+                if (!res.ok) return;
+                const detailed = await res.json();
+                setSelectedProduct(detailed);
             } catch (err) {
                 console.error("Failed to fetch product details", err);
             }
@@ -95,21 +107,20 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
         return (
             <View style={styles.headerContainer}>
                 <ImageBackground 
-                    source={{ 
-                        uri: restaurant.image?.startsWith('http') 
-                        ? restaurant.image 
-                        : `${API_URL}/${restaurant.image?.replace(/^\//, '')}` 
-                    }}  
+                    source={
+                        !restaurant.image
+                        ? restaurantFallback
+                        : restaurant.image.startsWith('data:')
+                            ? { uri: restaurant.image }
+                            : imageMapping[restaurant.image] || restaurantFallback
+                    }
                     style={styles.restImageBackground}
                 >
                     <View style={styles.headerOverlay}>
                         <View style={styles.titleRow}>
                             <Text style={styles.restName}>{restaurant.name}</Text>
                             {user && (
-                                <Pressable 
-                                    onPress={onToggleFavorite}
-                                    style={styles.favoriteButton}
-                                >
+                                <Pressable onPress={onToggleFavorite} style={styles.favoriteButton}>
                                     <Ionicons 
                                         name={isFavorite ? "star" : "star-outline"} 
                                         size={28} 
@@ -149,8 +160,12 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
 
                 <View style={styles.categoryBarWrapper}>
                     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryBar}>
-                        {sections.map((s, i) => (
-                            <TouchableOpacity key={s.title} onPress={() => scrollToCategory(i)} style={styles.catBtn}>
+                        {sections.map((s) => (
+                            <TouchableOpacity
+                                key={s.key}
+                                onPress={() => scrollToCategory(s.key)}
+                                style={styles.catBtn}
+                            >
                                 <Text style={styles.catText}>{s.title}</Text>
                             </TouchableOpacity>
                         ))}
@@ -173,39 +188,52 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                             <ActivityIndicator size="large" color="#FF3254" />
                         </View>
                     ) : (
-                        <SectionList
-                            ref={sectionListRef}
-                            sections={sections}
-                            stickySectionHeadersEnabled={true}
+                        <ScrollView
+                            ref={scrollViewRef}
                             contentContainerStyle={{ paddingBottom: 120 }}
-                            ListHeaderComponent={renderHeader}
-                            stickySectionHeadersEnabled={true}
-                            keyExtractor={item => item.id.toString()}
-                            renderSectionHeader={({ section: { title } }) => (
-                                <Text style={styles.sectionHeader}>{title}</Text>
-                            )}
-                            renderItem={({ item }) => (
-                                <View style={styles.productCard}>
-                                    <TouchableOpacity 
-                                        style={{ flexDirection: 'row', flex: 1 }} 
-                                        onPress={() => setSelectedProduct(item)}
-                                    >
-                                        <Image 
-                                            source={{ uri: item.image?.startsWith('http') ? item.image : `${API_URL}/${item.image?.replace(/^\//, '')}` }}  
-                                            style={styles.productImage} 
-                                        />
-                                        <View style={styles.productInfo}>
-                                            <Text style={styles.productName}>{item.name}</Text>
-                                            <Text style={styles.productDescription} numberOfLines={2}>{item.description}</Text>
-                                            <Text style={styles.productPrice}>₪{item.price}</Text>
+                            keyboardShouldPersistTaps="handled"
+                        >
+                            {renderHeader()}
+                            
+                            {sections.map((section) => (
+                                <View 
+                                    key={section.key}
+                                    onLayout={(e) => {
+                                        sectionPositions.current[section.key] = e.nativeEvent.layout.y;
+                                    }}
+                                >
+                                    <Text style={styles.sectionHeader}>{section.title}</Text>
+                                    
+                                    {section.data.map((item) => (
+                                        <View key={item.id} style={styles.productCard}>
+                                            <TouchableOpacity 
+                                                style={{ flexDirection: 'row', flex: 1 }} 
+                                                onPress={() => handleAction(item, 'details')}
+                                            >
+                                                <Image 
+                                                    source={
+                                                        !item.image
+                                                        ? productFallback
+                                                        : item.image.startsWith('data:')
+                                                            ? { uri: item.image }
+                                                            : imageMapping[item.image] || productFallback
+                                                    }  
+                                                    style={styles.productImage} 
+                                                />
+                                                <View style={styles.productInfo}>
+                                                    <Text style={styles.productName}>{item.name}</Text>
+                                                    <Text style={styles.productDescription} numberOfLines={2}>{item.description}</Text>
+                                                    <Text style={styles.productPrice}>₪{item.price}</Text>
+                                                </View>
+                                            </TouchableOpacity>
+                                            <TouchableOpacity style={styles.addButton} onPress={() => handleAction(item, 'add')}>
+                                                <Text style={styles.addButtonText}>+ Add</Text>
+                                            </TouchableOpacity>
                                         </View>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity style={styles.addButton} onPress={() => handleAction(item, 'add')}>
-                                        <Text style={styles.addButtonText}>+ Add</Text>
-                                    </TouchableOpacity>
+                                    ))}
                                 </View>
-                            )}
-                        />
+                            ))}
+                        </ScrollView>
                     )}
                 </View>
 
@@ -226,17 +254,7 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
                 )}
 
                 <ProductDetailsModal visible={!!selectedProduct} product={selectedProduct} onClose={() => setSelectedProduct(null)} onAdd={() => {setAddingProduct(selectedProduct); setSelectedProduct(null);}} />
-                
-                <AddToCartModal 
-                    visible={!!addingProduct} 
-                    product={addingProduct} 
-                    onClose={() => setAddingProduct(null)} 
-                    onConfirm={(note) => { 
-                        addToCart(addingProduct, restaurantId, note); 
-                        setAddingProduct(null); 
-                    }} 
-                />
-                
+                <AddToCartModal visible={!!addingProduct} product={addingProduct} onClose={() => setAddingProduct(null)} onConfirm={(note) => { addToCart(addingProduct, restaurantId, note); setAddingProduct(null); }} />
                 <LoginRequiredModal visible={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} onLogin={() => { setShowLoginPrompt(false); onClose(); navigation.navigate('login'); }} />
             </View>
         </Modal>

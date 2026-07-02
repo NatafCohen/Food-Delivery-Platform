@@ -8,7 +8,9 @@ export const CartScreenStyles = (colors) => StyleSheet.create({
     emptyContainer: { 
         flex: 1, 
         justifyContent: 'center', 
-        alignItems: 'center' 
+        alignItems: 'center' ,
+        backgroundColor: colors.background 
+
     },
     emptyEmoji: { 
         fontSize: 60, 
@@ -58,7 +60,7 @@ export const CartScreenStyles = (colors) => StyleSheet.create({
     },
     noteInput: { 
         backgroundColor: colors.inputBg, 
-        borderRadius: 8, 
+        borderRadius: 15, 
         padding: 8, 
         marginTop: 8, 
         fontSize: 13,
@@ -92,7 +94,7 @@ export const CartScreenStyles = (colors) => StyleSheet.create({
     addressCard: { 
         backgroundColor: colors.card, 
         padding: 15, 
-        borderRadius: 12, 
+        borderRadius: 30, 
         marginBottom: 10, 
         borderWidth: 1, 
         borderColor: colors.border

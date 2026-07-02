@@ -110,6 +110,10 @@ export default function OwnerHomePageForm({
       setProductError("Product price is required");
       return;
     }
+    if (!tempProduct.description) {
+      setProductError("Product description is required");
+      return;
+    }
     setProductError('');
     setRestaurant(prev => ({ ...prev, products: [...prev.products, tempProduct] }));
     setTempProduct(DEFAULT_TEMP_PRODUCT);
@@ -143,7 +147,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Latitude</Text>
       <TextInput 
-        placeholder="Lat"
+        placeholder=" "
         value={String(restaurant.lat || '')} 
         keyboardType="numeric" 
         onChangeText={(t) => handleLocationChange('lat', t.replace(/[^0-9]/g, ''))} 
@@ -153,7 +157,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Longitude</Text>
       <TextInput 
-        placeholder="Lng"
+        placeholder=" "
         value={String(restaurant.lng || '')} 
         keyboardType="numeric" 
         onChangeText={(t) => handleLocationChange('lng', t.replace(/[^0-9]/g, ''))} 
@@ -234,7 +238,7 @@ export default function OwnerHomePageForm({
 
       {productError ? <Text style={styles.validationError}>{productError}</Text> : null}
       <Pressable onPress={handleAddProduct} style={styles.addBtn}>
-        <Text style={{ color: 'white' }}>Add Item</Text>
+        <Text style={{ color: 'white' ,fontWeight: 'bold' }}>Add Item</Text>
       </Pressable>
 
       {restaurant.products?.map((p, i) => <Text key={i} style={styles.productItem}>• {p.name} ({p.category}) - ₪{p.price}</Text>)}

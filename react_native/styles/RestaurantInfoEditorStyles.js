@@ -23,7 +23,7 @@ export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
         borderWidth: 1,
         borderColor: colors.inputBorder,
         padding: 10,
-        borderRadius: 8,
+        borderRadius: 20,
         marginBottom: 8,
         color: colors.text,
         backgroundColor: colors.inputBg
@@ -50,7 +50,7 @@ export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
     },
     catBtn: {
         padding: 8,
-        borderRadius: 10,
+        borderRadius: 20,
         borderWidth: 1,
         borderColor: colors.border,
         marginRight: 5,
@@ -63,8 +63,8 @@ export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
     imageBtn: {
         backgroundColor: colors.btnSecondaryBg,
         padding: 10,
-        borderRadius: 10,
-        marginTop: 10,
+        borderRadius: 20,
+        marginVertical: 10,
         alignItems: 'center'
     },
     previewWrapper: {
@@ -72,6 +72,8 @@ export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
         marginTop: 10
     },
     previewImage: {
+        justifyContent: 'center',
+        alignItems: 'center',
         width: 100,
         height: 100,
         borderRadius: 50
@@ -79,7 +81,7 @@ export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
     button: {
         backgroundColor: colors.btnPrimaryBg,
         padding: 12,
-        borderRadius: 10,
+        borderRadius: 20,
         alignItems: 'center',
         marginTop: 15
     },

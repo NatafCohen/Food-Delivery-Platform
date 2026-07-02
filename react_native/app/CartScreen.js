@@ -35,20 +35,28 @@ export default function CartScreen() {
          return;
      }
 
-     setIsSubmitting(true);
-     const products = cart.flatMap(item => Array(item.quantity).fill(item.id));
-     const currentDateTime = new Date().toISOString();
+   setIsSubmitting(true);
+    
+    const products = [];
+    cart.forEach(item => {
+        for (let i = 0; i < item.quantity; i++) {
+            products.push(item.id);
+        }
+    });
 
-     try {
-         const response = await AuthenticatedFetch('/api/orders', token, {
-             method: 'POST',
-             body: JSON.stringify({
-                 restaurantId,
-                 products,
-                 addressId: selectedAddressId,
-                 createdAt: currentDateTime
-             })
-         });
+    const currentDateTime = new Date().toISOString();
+
+    try {
+        const response = await AuthenticatedFetch('/api/orders', token, {
+            method: 'POST',
+            body: JSON.stringify({
+                restaurantId,
+                products,
+                addressId: selectedAddressId,
+                createdAt: currentDateTime
+            })
+        });
+
 
          if (!response.ok) {
              if (response.status === 403 || response.status === 400) {

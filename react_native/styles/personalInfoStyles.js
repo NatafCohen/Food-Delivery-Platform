@@ -37,14 +37,14 @@ export const personalInfoStyles = (colors) => StyleSheet.create({
     input: { 
         borderWidth: 1, 
         borderColor: colors.inputBorder, 
-        borderRadius: 8, 
+        borderRadius: 15, 
         padding: 10, 
         marginBottom: 15,
         color: colors.text
     },
     actionBtn: { 
         backgroundColor: colors.btnPrimaryBg, 
-        padding: 15, borderRadius: 8, 
+        padding: 15, borderRadius: 15, 
         alignItems: 'center' 
     },
     btnText: { 
