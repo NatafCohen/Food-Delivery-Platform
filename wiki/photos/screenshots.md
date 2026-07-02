@@ -79,12 +79,14 @@
 ## Screenshots of add new restaurant
 ### adding restaurant details
 <img width="1170" height="2532" alt="IMG_9506" src="https://github.com/user-attachments/assets/d6eed6de-022c-4722-b0d8-646c493150ae" />
+
 ### adding products
 <img width="1170" height="2532" alt="IMG_9507" src="https://github.com/user-attachments/assets/3cdbcd7c-9ff1-4538-9263-4e850a2cdfad" />
 
 ## Screenshots of edit restaurant
 ### edit restaurant info
 <img width="1170" height="2532" alt="IMG_9513" src="https://github.com/user-attachments/assets/9f92e621-3b48-475c-98c1-63177866489c" />
+
 ### edit and add products
 <img width="1170" height="2532" alt="IMG_9514" src="https://github.com/user-attachments/assets/dc218b6c-5828-4e16-9071-6033b76afb6a" />
 
