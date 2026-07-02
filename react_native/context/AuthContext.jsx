@@ -5,6 +5,7 @@ import { AuthenticatedFetch } from './AuthenticatedFetch';
 
 const AuthContext = createContext(null);
 
+// Helper function to fetch user details based on role and userId
 const fetchUserDetails = async (role, userId, currentToken) => {
     const detailsEndpoint = role === 'owner' ? `/api/owners/${userId}` : `/api/users/${userId}`;
     const response = await AuthenticatedFetch(detailsEndpoint, currentToken);
@@ -12,27 +13,30 @@ const fetchUserDetails = async (role, userId, currentToken) => {
     return await response.json();
 };
 
+// AuthProvider component to manage authentication state and provide context to children
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [token, setToken] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
+    // when the app first loads, check if we already have saved info
     useEffect(() => {
         const loadStorageData = async () => {
             try {
                 const storedToken = await AsyncStorage.getItem('token');
                 if (storedToken) {
+                    // If a token exists, retrieve user details from AsyncStorage
                     const username = await AsyncStorage.getItem('username');
                     const role = await AsyncStorage.getItem('role');
                     const userId = await AsyncStorage.getItem('userId');
                     const avatar = await AsyncStorage.getItem('avatar');
                     const addressesStr = await AsyncStorage.getItem('addresses');
-
                     const detailsEndpoint = role === 'owner' ? `/api/owners/${userId}` : `/api/users/${userId}`;
+                    // ping the server to see if the token is still good
                     const response = await fetch(`${API_URL}${detailsEndpoint}`, {
                         headers: { Authorization: `Bearer ${storedToken}` }
                     });
-
+                    // if the server says no (token expired or user gone), kick them out
                     if (response.status === 401 || response.status === 404) {
                         await AsyncStorage.multiRemove(['token', 'username', 'role', 'userId', 'addresses', 'avatar']);
                         setToken(null);
@@ -59,11 +63,13 @@ export const AuthProvider = ({ children }) => {
         loadStorageData();
     }, []);
 
+    // Logout function to clear user data and token
     const logout = async () => {
         setToken(null);
         setUser(null);
 
         try {
+            // Clear all relevant data from AsyncStorage
             await AsyncStorage.multiRemove([
                 'token', 
                 'username', 
@@ -77,6 +83,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // Function to switch the active address for the user
     const switchActiveAddress = async (selectedAddressId) => {
         if (!user || !token) return;
         try {
@@ -95,6 +102,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // Login function to authenticate the user and retrieve their details
     const login = async (username, password, role) => {
         try {
             const endpoint = role === 'owner' ? '/api/owner-tokens' : '/api/tokens';
@@ -110,11 +118,12 @@ export const AuthProvider = ({ children }) => {
             const jwtToken = data.token;
             const userId = data.id.toString();
             if (!jwtToken) throw new Error("No token returned");
-
+            // Save the token in state and AsyncStorage
             setToken(jwtToken);
 
             let avatar = '';
             let addresses = [];
+            // Fetch user details
             try {
                 const details = await fetchUserDetails(role, userId, jwtToken);
                 avatar = details.image || '';
@@ -122,7 +131,7 @@ export const AuthProvider = ({ children }) => {
             } catch (err) {
                 console.warn("Could not fetch details", err);
             }
-
+            // Save user details in state and AsyncStorage
             setUser({ id: userId, username, role, avatar, addresses });
             try {
                 await AsyncStorage.setItem('token', jwtToken);
@@ -143,6 +152,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
+        // Provide the authentication context to child components
         <AuthContext.Provider value={{ user, token, isLoading, logout, login, switchActiveAddress, setUser, setToken }}>
             {children}
         </AuthContext.Provider>
