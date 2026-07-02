@@ -3,7 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import { View, Modal, Text, TouchableOpacity, Image, ImageBackground, ActivityIndicator, ScrollView, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch'; 
-import { ProductDetailsModal, AddToCartModal, LoginRequiredModal, groupMenuByCategory, CATEGORIES_ORDER } from './MenuModals';
+import { ProductDetailsModal, AddToCartModal, groupMenuByCategory, CATEGORIES_ORDER } from './MenuModals';
 import { API_URL } from '../apiConfig';
 import { RestaurantStatusBadge } from './RestaurantCard';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +29,6 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
 
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [addingProduct, setAddingProduct] = useState(null);
-    const [showLoginPrompt, setShowLoginPrompt] = useState(false);
 
     const cartItemsCount = cart.reduce((sum, item) => sum + item.quantity, 0);
     const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -82,24 +81,27 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
     const productFallback = require('../assets/images/defaultProduct.png');
 
     const handleAction = async (product, action) => {
-        if (!user) {
-            setShowLoginPrompt(true);
-            return;
-        }
+    if (!user) {
+        onClose();
+        setTimeout(() => {
+            router.push('/login'); 
+        }, 100);
+        return;
+    }
 
-        if (action === 'details') {
-            try {
-                const res = await AuthenticatedFetch(`/api/restaurants/${restaurantId}/products/${product.id}`, token);
-                if (!res.ok) return;
-                const detailed = await res.json();
-                setSelectedProduct(detailed);
-            } catch (err) {
-                console.error("Failed to fetch product details", err);
-            }
-        } else if (action === 'add') {
-            setAddingProduct(product);
+    if (action === 'details') {
+        try {
+            const res = await AuthenticatedFetch(`/api/restaurants/${restaurantId}/products/${product.id}`, token);
+            if (!res.ok) return;
+            const detailed = await res.json();
+            setSelectedProduct(detailed);
+        } catch (err) {
+            console.error("Failed to fetch product details", err);
         }
-    };
+    } else if (action === 'add') {
+        setAddingProduct(product);
+    }
+};
 
     const renderHeader = () => {
         if (!restaurant) return null;
@@ -255,7 +257,6 @@ export default function MenuScreen({ visible, onClose, restaurantId, isFavorite,
 
                 <ProductDetailsModal visible={!!selectedProduct} product={selectedProduct} onClose={() => setSelectedProduct(null)} onAdd={() => {setAddingProduct(selectedProduct); setSelectedProduct(null);}} />
                 <AddToCartModal visible={!!addingProduct} product={addingProduct} onClose={() => setAddingProduct(null)} onConfirm={(note) => { addToCart(addingProduct, restaurantId, note); setAddingProduct(null); }} />
-                <LoginRequiredModal visible={showLoginPrompt} onClose={() => setShowLoginPrompt(false)} onLogin={() => { setShowLoginPrompt(false); onClose(); navigation.navigate('login'); }} />
             </View>
         </Modal>
     );

@@ -11,13 +11,13 @@ import {
 import { RestaurantInfoEditorStyles } from '../styles/RestaurantInfoEditorStyles';
 import { CATEGORY_OPTIONS } from '../utils/ownerHomeHelpers';
 import { useTheme } from '../context/ThemeContext';
-
+// A reusable custom dropdown component using a Modal for mobile-friendly selection
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
     const { colors } = useTheme();
     const styles = RestaurantInfoEditorStyles(colors);
     const [modalVisible, setModalVisible] = useState(false);
     const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
-
+    // The component renders a button that shows the selected value or a placeholder. When pressed, it opens a modal with a list of options to choose from.
     return (
       <>
         <TouchableOpacity style={styles.dropdownButton} onPress={() => setModalVisible(true)}>
@@ -51,7 +51,7 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
       </>
     );
 };
-
+// Form component for restaurant owners to edit existing restaurant details
 export default function RestaurantInfoEditor({
     restaurant,
     setRestaurant,
@@ -62,6 +62,7 @@ export default function RestaurantInfoEditor({
 }) {
     const { colors } = useTheme();
     const styles = RestaurantInfoEditorStyles(colors);
+    // Toggles a category selection status in the restaurant's category list
     const toggleCategory = (cat) => {
         const exists = restaurant.categories.includes(cat);
 
@@ -86,7 +87,7 @@ export default function RestaurantInfoEditor({
         <View style={styles.card}>
 
             <Text style={styles.title}>Restaurant Info</Text>
-
+            {/* Input fields for basic restaurant information */}
             <TextInput
                 style={styles.input}
                 value={restaurant.name}
@@ -96,7 +97,7 @@ export default function RestaurantInfoEditor({
                 placeholder="Name"
             />
             {errors.name && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.name}</Text>}
-
+            {/* Coordinates inputs */}
             <TextInput
                 style={styles.input}
                 value={restaurant.address}
@@ -124,7 +125,7 @@ export default function RestaurantInfoEditor({
                 keyboardType="numeric"
             />
             {errors.lng && <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{errors.lng}</Text>}
-
+            {/* Operational hours configuration */}
             <Text style={styles.label}>Opening Hour</Text>
 
             <View style={styles.timeRow}>
@@ -168,7 +169,7 @@ export default function RestaurantInfoEditor({
                     />
                 </View>
             </View>
-
+            {/* Category selection */}
             <Text style={styles.sectionTitle}>Categories</Text>
 
             <View style={styles.catWrap}>
@@ -189,7 +190,7 @@ export default function RestaurantInfoEditor({
                     </TouchableOpacity>
                 ))}
             </View>
-
+            {/* Image upload and preview */}
             <TouchableOpacity
                 style={styles.imageBtn}
                 onPress={pickResImage}
@@ -208,7 +209,7 @@ export default function RestaurantInfoEditor({
                 style={styles.previewImage}
                 />
                 </View>
-
+            {/* Save submission button */}
             <TouchableOpacity
                 style={styles.button}
                 onPress={handleUpdateRestaurant}

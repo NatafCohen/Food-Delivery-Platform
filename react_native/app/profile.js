@@ -13,11 +13,11 @@ import {
 import { API_URL } from '../apiConfig';
 import { useAuth } from '../context/AuthContext';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
-import { useRouter } from 'expo-router';
+import { useRouter , Stack} from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { profileStyles } from '../styles/profileStyles';
 import { useTheme } from '../context/ThemeContext';
-
+// Displays the user profile, including personal details, navigation menu to settings, and logout functionality.
 export default function ProfileScreen() {
   const { user, setUser, token, logout } = useAuth();
   const { colors } = useTheme();
@@ -27,7 +27,7 @@ export default function ProfileScreen() {
   const [error, setError] = useState('');
 
   const router = useRouter();
-
+// Fetches updated user profile data from the server and updates the auth context.
 const fetchInitialData = useCallback(async () => {
   if (!user?.id || !token) return;
 
@@ -62,7 +62,7 @@ useEffect(() => {
   fetchInitialData();
 }, [user?.id, token]);
 
-
+// Handles the logout process, showing a confirmation alert before clearing the auth state.
 const handleLogout = async () => {
      const doLogout = async () => {
          if (logout) await logout();
@@ -85,7 +85,7 @@ const handleLogout = async () => {
          );
      }
  };
-
+// Reusable component for menu navigation buttons in the profile settings.
   const MenuButton = ({ icon, title, onPress, isDestructive }) => (
     <TouchableOpacity
       onPress={onPress}
@@ -118,8 +118,7 @@ const handleLogout = async () => {
     };
 
     const fallbackImage = require('../assets/images/defaultUser.png');
-
-
+  // Error handling state: Shows error message and a retry button if data fetch fails.
   if (error) {
     return (
       <View style={styles.centerContainer}>
@@ -132,7 +131,7 @@ const handleLogout = async () => {
       </View>
     );
   }
-
+ // Not logged in state: Displays a prompt to navigate to the login screen.
   if (!user) {
     return (
       <View style={styles.centerContainer}>
@@ -157,11 +156,13 @@ const handleLogout = async () => {
 
 
   return (
+    <>
+    <Stack.Screen options={{  title: 'Profile',  headerBackTitle: 'Back', }} />
     <ScrollView
       style={styles.container}
       contentContainerStyle={{ paddingBottom: 40 }}
     >
-      {/* HEADER */}
+      {/* Profile Header: Displays avatar, display name, and username */}
       <View style={styles.profileHeader}>
         <Image
             source={!userData.image
@@ -179,7 +180,7 @@ const handleLogout = async () => {
           @{userData?.name}
         </Text>
       </View>
-
+      {/* Profile Menu: Navigation buttons for various settings */}
       <View style={styles.menuContainer}>
         <MenuButton
           icon="person-outline"
@@ -219,5 +220,6 @@ const handleLogout = async () => {
         />
       </View>
     </ScrollView>
+    </>
   );
 }

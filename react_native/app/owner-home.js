@@ -27,6 +27,7 @@ import { useRouter, useFocusEffect , Stack} from 'expo-router';
 import { OwnerHomePageStyles } from '../styles/OwnerHomePageStyles';
 import ThemeToggleButton from '../components/ThemeToggleButton';
 
+// Manages the dashboard for restaurant owners, displaying their owned restaurants and providing tools to add or delete them.
 export default function OwnerHomePage() {
     const { logout , user } = useAuth();
     const router = useRouter();
@@ -41,6 +42,7 @@ export default function OwnerHomePage() {
     const [formError, setFormError] = useState('');
     const [error, setError] = useState('');
 
+    // Fetches all restaurants and filters them to display only those owned by the current user.
     const fetchOwnerRestaurants = useCallback(async () => {
         try {
             setLoading(true);
@@ -52,6 +54,7 @@ export default function OwnerHomePage() {
                 throw new Error('Missing auth data');
             }
 
+            // Verify session before fetching
             await AuthenticatedFetch(
                 `/api/owners/${ownerId}?t=${Date.now()}`,
                 token
@@ -63,7 +66,7 @@ export default function OwnerHomePage() {
             );
 
             const allRestaurants = await resRestaurants.json();
-
+            // Filter results on the client side based on owner ID
             const filtered = allRestaurants.filter(
                 r => String(r.owner) === String(ownerId)
             );
@@ -77,7 +80,7 @@ export default function OwnerHomePage() {
         }
     }, []);
 
-    
+    // Ensures the data is refreshed every time the owner navigates back to this screen.
     useFocusEffect(
         useCallback(() => {
             const checkAuth = async () => {
@@ -93,6 +96,7 @@ export default function OwnerHomePage() {
         }, [fetchOwnerRestaurants])
     );
 
+    // Triggers a confirmation dialog and deletes the selected restaurant via API.
     const handleDeleteRestaurant = async (id) => {
         Alert.alert(
             "Delete",
@@ -121,7 +125,7 @@ export default function OwnerHomePage() {
             ]
         );
     };
-
+    // Handles user logout by clearing auth context and redirecting to the login screen.
     const handleLogout = async () => {
         const doLogout = async () => {
             if (logout) await logout();
@@ -139,7 +143,7 @@ export default function OwnerHomePage() {
             ]);
         }
     };
-
+    // Validates the new restaurant form and sends a POST request to the server, followed by product uploads.
     const handleAddRestaurant = async () => {
         setFormError('');
 
@@ -171,14 +175,14 @@ export default function OwnerHomePage() {
             if (response.status !== 201) {
                 throw new Error('Failed to create restaurant.');
             }
-
+            // Extract the new ID from the response header to link products
             const locationHeader = response.headers.get('location') || response.headers.get('Location');
             const restaurantId = locationHeader?.split('/').pop();
 
             if (!restaurantId) {
                 console.error("Could not find Location header to extract restaurant ID");
             }
-
+            // Upload associated products
             for (const product of newRestaurant.products) {
                 await AuthenticatedFetch(
                     `/api/restaurants/${restaurantId}/products`,
@@ -217,6 +221,7 @@ export default function OwnerHomePage() {
                 options={{ 
                     headerBackTitle: 'Back'}} 
             />
+            {/* Header section with welcome text and theme toggle */}
             <View style={styles.header}>
     <View>
         <Text style={styles.h2}>Management</Text>
@@ -227,7 +232,7 @@ export default function OwnerHomePage() {
 
     <ThemeToggleButton />
 </View>
-
+{/* Action bar for adding restaurants and logging out */}
 <View style={{
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -257,7 +262,7 @@ export default function OwnerHomePage() {
 </View>
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
-
+            {/* Form conditionally rendered when "Add New Restaurant" is clicked */}
             {showForm && (
                 <OwnerHomePageForm
                     formError={formError}
@@ -274,7 +279,7 @@ export default function OwnerHomePage() {
             <Text style={styles.h4}>
                 Your Managed Restaurants ({restaurants.length})
             </Text>
-
+            {/* Displays a list of cards for each managed restaurant */}
             {restaurants.map((restaurant) => (
                 <RestaurantCard
                     key={restaurant.id}

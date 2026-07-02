@@ -18,7 +18,7 @@ type Props = PropsWithChildren<{
   headerImage: ReactElement;
   headerBackgroundColor: { dark: string; light: string };
 }>;
-
+// A scroll view with a parallax header effect
 export default function ParallaxScrollView({
   children,
   headerImage,
@@ -47,6 +47,7 @@ export default function ParallaxScrollView({
     };
   });
 
+  // Render the parallax scroll view with a header image and content
   return (
     <Animated.ScrollView
       ref={scrollRef}

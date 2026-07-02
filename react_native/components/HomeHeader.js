@@ -10,15 +10,16 @@ import { homeHeaderStyles } from '../styles/homeHeaderStyles';
 import { StatusBar } from 'react-native'; 
 import ThemeToggleButton from '../components/ThemeToggleButton';
 
+// Displays the header section of the home screen, including address selection, search bar, and user profile navigation.
 export default function HomeHeader({ searchQuery, setSearchQuery }) {
   const { colors } = useTheme();
   const styles = homeHeaderStyles(colors);
   const { user, switchActiveAddress } = useAuth();
   const router = useRouter();
+  // Finds the address currently marked as active to display to the user
   const activeAddress = user?.addresses?.find(addr => addr.isActive);
-  
   const [isModalVisible, setModalVisible] = useState(false);
-
+// Updates the user's active address selection and closes the selection modal
   const handleSelectAddress = (id) => {
     switchActiveAddress(id);
     setModalVisible(false);
@@ -27,16 +28,13 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
   const imageMapping = {
     '/images/defaultUser.png': require('../assets/images/defaultUser.png'),
     };
-
     const fallbackImage = require('../assets/images/defaultUser.png');
-
-
 
   return (
     <SafeAreaView style={styles.headerContainer}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent={true} />
       <View style={styles.topRow}>
-        
+        {/* Top row containing delivery address info or welcome message, and profile/theme toggles */}
         <View style={styles.addressContainer}>
           {user ? (
             <>
@@ -75,7 +73,7 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
           </TouchableOpacity>
         )}
       </View>
-
+        {/* Main search bar for filtering restaurants */}
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}
@@ -86,7 +84,7 @@ export default function HomeHeader({ searchQuery, setSearchQuery }) {
           returnKeyType="search"
         />
       </View>
-
+        {/* Address selection modal triggered when tapping the delivery address area */}
       {user && (
         <Modal
           animationType="slide"

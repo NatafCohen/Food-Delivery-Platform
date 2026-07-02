@@ -5,11 +5,13 @@ import { API_URL } from '../apiConfig';
 import { ownerRestaurantCardStyles } from '../styles/ownerRestaurantCardStyles';
 import { useTheme } from '../context/ThemeContext';
 
+// A card component to display restaurant details for the owner, with options to edit or delete.
 export default function RestaurantCard({ restaurant, onDelete }) {
     const { colors } = useTheme();
     const styles = ownerRestaurantCardStyles(colors);
     const router = useRouter();
 
+    // Navigates the owner to the restaurant management page for editing
     const handlePress = () => {
         router.push({
             pathname: '/ownerManagementPage',
@@ -30,6 +32,7 @@ export default function RestaurantCard({ restaurant, onDelete }) {
             onPress={handlePress}
             activeOpacity={0.8}
         >
+            {/* Restaurant image with fallback for missing or local images */}
             <Image
                 
                  source={
@@ -48,7 +51,7 @@ export default function RestaurantCard({ restaurant, onDelete }) {
                 <Text style={styles.cardText}>
                     📍 {restaurant.address}
                 </Text>
-
+                {/* Badge list for restaurant categories */}
                 {restaurant.categories && restaurant.categories.length > 0 && (
                     <View style={styles.categoriesContainer}>
                         {restaurant.categories.map((cat, idx) => (
@@ -60,6 +63,7 @@ export default function RestaurantCard({ restaurant, onDelete }) {
                 )}
 
                 <View style={styles.footer}>
+                    {/* Delete button: uses stopPropagation to prevent triggering the card's press event */}
                     <TouchableOpacity
                         style={styles.deleteBtn}
                         onPress={(e) => {

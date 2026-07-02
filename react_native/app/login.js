@@ -11,6 +11,7 @@ import PasswordInput from '../components/PasswordInput';
 import { Stack } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 
+// Handles user/owner login, including credential validation and navigation based on user role.
 export default function LoginScreen() {
     const { login } = useAuth();
     const router = useRouter();
@@ -21,11 +22,13 @@ export default function LoginScreen() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    // Updates local state on input change and clears any previous error messages
     const handleInputChange = (name, value) => {
         setCredentials(prev => ({ ...prev, [name]: value }));
         setError('');
     };
 
+    // Validates inputs, triggers the authentication service, and routes users to the appropriate home screen
     const handleSubmit = async () => {
         Keyboard.dismiss(); 
         
@@ -46,7 +49,7 @@ export default function LoginScreen() {
             setError(result.error || "Login failed. Please check your credentials.");
         }
     };
-
+    // Renders the login form, toggles between user and owner login, and provides navigation to the registration page
     const content = (
             <KeyboardAvoidingView
                 style={{ flex: 1 }}
@@ -65,7 +68,7 @@ export default function LoginScreen() {
                     </Text>
 
                     {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
+                    {/* Role toggle between standard User and Restaurant Owner */}
                     <View style={{ flexDirection: 'row', gap: 10, marginBottom: 24 }}>
                         <TouchableOpacity 
                             style={[
@@ -118,7 +121,7 @@ export default function LoginScreen() {
                             editable={!loading}
                         />
                     </View>
-
+                    {/* Login action button with loading state */}
                     <TouchableOpacity 
                         style={[styles.btnPrimary, loading && { opacity: 0.7 }]}
                         onPress={handleSubmit}
@@ -149,6 +152,7 @@ export default function LoginScreen() {
                     headerBackTitle: 'Back' 
                 }} 
             />
+            {/* TouchableWithoutFeedback allows dismissing the keyboard by tapping outside inputs */}
             {Platform.OS === 'web' ? (
                 content
             ) : (

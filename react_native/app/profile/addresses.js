@@ -8,6 +8,7 @@ import { validateLatitude, validateLongitude } from '../../utils/validators';
 import {Stack } from 'expo-router';
 import { useTheme } from '../../context/ThemeContext';
 
+// Manages the user's delivery addresses, allowing them to add, delete, and set active/home addresses.
 export default function AddressesScreen() {
     const { colors } = useTheme();
     const styles = AddressesStyles(colors);
@@ -22,6 +23,7 @@ export default function AddressesScreen() {
     const [newLng, setNewLng] = useState('');
     const [addrErrors, setAddrErrors] = useState({});
 
+    // Fetches the latest address list from the server and updates the global user state.
     const fetchAddresses = async () => {
         try {
             setLoading(true);
@@ -39,7 +41,7 @@ export default function AddressesScreen() {
     useEffect(() => {
         if (user?.id) fetchAddresses();
     }, [user?.id, token]);
-
+    // Sends a delete request to the API and refreshes the list on success.
     const deleteAddress = async (addrId) => {
         try {
             const res = await AuthenticatedFetch(
@@ -60,6 +62,7 @@ export default function AddressesScreen() {
         }
     };
 
+    // Prompts the user with a confirmation dialog before triggering the delete action
     const handleDelete = (addrId) => {
         if (Platform.OS === "web") {
             const confirmed = window.confirm("Delete this address?");
@@ -82,6 +85,7 @@ export default function AddressesScreen() {
         }
     };
 
+    // Validates the form, submits a new address to the server, and resets the modal state.
     const handleAddAddress = async () => {
         if (!newLabel || !newAddressStr || !newLat || !newLng) return Alert.alert("Error", "Please fill all fields");
         try {
@@ -104,6 +108,8 @@ export default function AddressesScreen() {
             Alert.alert("Error", e.message);
         }
     };
+
+    // Updates a specific address to be the user's primary "Home" address.
     const handleSetHome = async (addrId) => {
         try {
             const res = await AuthenticatedFetch(`/api/users/${user.id}/addresses/${addrId}/home`, token, { 
@@ -132,7 +138,7 @@ export default function AddressesScreen() {
         <ScrollView style={styles.container}>
             <Stack.Screen options={{  title: 'My Addresses',  headerBackTitle: 'Back', }} />
             <Text style={styles.title}>My Addresses</Text>
-            
+            {/* Displays the designated Home Address at the top with a distinct layout */}
             {homeAddress && (
                 <View style={{ marginBottom: 20 }}>
                     <Text style={styles.sectionHeader}>🏡 Home Address</Text>
@@ -151,7 +157,7 @@ export default function AddressesScreen() {
                     </View>
                 </View>
             )}
-
+            {/* Lists all other saved addresses with options to set as active, set as home, or delete */}
             {otherAddresses.length > 0 && (
                 <View>
                     <Text style={styles.sectionHeader}>📍 Other Addresses</Text>
@@ -195,14 +201,14 @@ export default function AddressesScreen() {
             <TouchableOpacity style={styles.addButton} onPress={() => setShowAddModal(true)}>
                 <Text style={styles.addButtonText}>+ Add New</Text>
             </TouchableOpacity>
-
+            {/* Modal overlay containing the form to add a new address */}
             <Modal visible={showAddModal} transparent animationType="slide">
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         <Text style={styles.modalTitle}>Add New Address</Text>
                         <TextInput style={styles.input} placeholder="Label (e.g. Work)" value={newLabel} onChangeText={setNewLabel} />
                         <TextInput style={styles.input} placeholder="Full Address" value={newAddressStr} onChangeText={setNewAddressStr} />
-                        
+                        {/* Real-time validation for Latitude input */}
                         <TextInput 
                             style={styles.input} 
                             placeholder="Latitude" 
@@ -215,7 +221,7 @@ export default function AddressesScreen() {
                             keyboardType="numeric" 
                         />
                         {addrErrors.lat ? <Text style={{ color: 'red', fontSize: 12, marginBottom: 10 }}>{addrErrors.lat}</Text> : null}
-
+                        {/* Real-time validation for Longitude input */}
                         <TextInput 
                             style={styles.input} 
                             placeholder="Longitude" 

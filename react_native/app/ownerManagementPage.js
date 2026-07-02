@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, Button, Alert, ScrollView, Image } from 'react-native';
-import { router, useLocalSearchParams  } from 'expo-router';
+import { View, Text, Button, Alert, ScrollView, Image, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
@@ -251,34 +252,40 @@ export default function OwnerManagement() {
     }
 
     return (
-        <ScrollView style={{ padding: 16 }}>
+        <SafeAreaView style={{ flex: 1 }}>
+            <ScrollView style={{ padding: 16 }}>
 
-            <Button
-                title="← Back"
-                onPress={() => router.back()}
-            />
+                <TouchableOpacity 
+                    onPress={() => router.back()}
+                    style={{ alignSelf: 'flex-start', paddingBottom: 15, paddingRight: 15 }}
+                >
+                    <Text style={{ color: '#00C2E8', fontSize: 18, fontWeight: 'bold' }}>
+                        ← Back
+                    </Text>
+                </TouchableOpacity>
 
-            <RestaurantInfoEditor
-                restaurant={restaurant}
-                setRestaurant={setRestaurant}
-                errors={errors}
-                handleInputChange={handleInputChange}
-                handleUpdateRestaurant={handleUpdateRestaurant}
-                pickResImage={pickResImage}
-            />
+                <RestaurantInfoEditor
+                    restaurant={restaurant}
+                    setRestaurant={setRestaurant}
+                    errors={errors}
+                    handleInputChange={handleInputChange}
+                    handleUpdateRestaurant={handleUpdateRestaurant}
+                    pickResImage={pickResImage}
+                />
 
-            <ProductManager
-                products={products}
-                categoryOrder={categoryOrder}
-                editingProduct={editingProduct}
-                setEditingProduct={setEditingProduct}
-                newProduct={newProduct}
-                setNewProduct={setNewProduct}
-                handleSaveProduct={handleSaveProduct}
-                handleDeleteProduct={handleDeleteProduct}
-                handleProductImageChange={handleProductImageChange}
-            />
+                <ProductManager
+                    products={products}
+                    categoryOrder={categoryOrder}
+                    editingProduct={editingProduct}
+                    setEditingProduct={setEditingProduct}
+                    newProduct={newProduct}
+                    setNewProduct={setNewProduct}
+                    handleSaveProduct={handleSaveProduct}
+                    handleDeleteProduct={handleDeleteProduct}
+                    handleProductImageChange={handleProductImageChange}
+                />
 
-        </ScrollView>
+            </ScrollView>
+        </SafeAreaView>
     );
 }
