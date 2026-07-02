@@ -78,7 +78,8 @@ We implemented a theme switcher that changes the app's colors in real-time.
 ## Personal Area and Shopping Cart:
 ### Advanced Shopping Cart:
 The cart is managed using a Custom Hook (useCart) that handles adding items, updating quantities, calculating the total price, and adding special notes to a dish.
-<img width="959" height="473" alt="image" src="https://github.com/user-attachments/assets/93fbc395-97b4-4d24-853b-982b5a7266dd" />
+<img width="1170" height="2532" alt="IMG_9530" src="https://github.com/user-attachments/assets/a08e22b7-9a0b-47dd-9741-7850d4e0ca89" />
+
 
 ### Rich User Profile:
 The profile area is divided into tabs. Users can edit their personal details, add and manage addresses (like setting a home address), view a detailed order history, and manage their favorite restaurants.
