@@ -1,21 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-export const colors = {
-    background: '#ffffff',
-    surface: '#ffffff',
-    primary: '#00c2e8',
-    text: '#212529',
-    textMuted: '#6c757d',
-    inputBg: '#ffffff',
-    inputBorder: '#dcdcdc',
-    btnPrimaryBg: '#00c2e8',
-    btnPrimaryText: '#ffffff',
-    btnSecondaryBg: '#e6f7fc',
-    btnSecondaryText: '#008ba3', 
-    danger: '#dc3545',
-};
-
-export const globalStyles = StyleSheet.create({
+export const entyStyles = (colors) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: colors.background,
@@ -25,11 +10,11 @@ export const globalStyles = StyleSheet.create({
     card: {
         width: '100%',
         maxWidth: 400,
-        backgroundColor: colors.surface,
+        backgroundColor: colors.card,
         borderRadius: 16,
         padding: 24,
         borderWidth: 1,
-        borderColor: '#ebebeb',
+        borderColor: colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.07,
@@ -65,6 +50,7 @@ export const globalStyles = StyleSheet.create({
     btnPrimary: {
         backgroundColor: colors.btnPrimaryBg,
         borderRadius: 50,
+        borderColor: colors.inputBorder,
         paddingVertical: 14,
         alignItems: 'center',
         marginTop: 8,
@@ -77,6 +63,7 @@ export const globalStyles = StyleSheet.create({
     btnSecondary: {
         backgroundColor: colors.btnSecondaryBg,
         borderRadius: 50,
+        borderColor: colors.inputBorder,
         paddingVertical: 12,
         alignItems: 'center',
     },
@@ -85,7 +72,7 @@ export const globalStyles = StyleSheet.create({
         fontWeight: 'bold',
     },
     errorText: {
-        color: colors.danger,
+        color: '#dc3545',
         textAlign: 'center',
         fontSize: 14,
         marginBottom: 16,

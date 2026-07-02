@@ -3,9 +3,12 @@ import { View, Text, FlatList, ActivityIndicator, TouchableOpacity } from 'react
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import {Stack, useRouter } from 'expo-router';
-import { OrderHistoryStyles as styles } from '../../styles/OrderHistoryStyles';
+import { OrderHistoryStyles } from '../../styles/OrderHistoryStyles';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function OrderHistoryScreen() {
+    const { colors } = useTheme();
+    const styles = OrderHistoryStyles(colors);
     const { token } = useAuth();
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -94,7 +97,7 @@ export default function OrderHistoryScreen() {
             <Text style={styles.title}>Order History</Text>
             {orders.length === 0 ? (
                 <View style={styles.emptyContainer}>
-                    <Text>No orders yet.</Text>
+                    <Text style={styles.emptyText}>No orders yet.</Text>
                 </View>
             ) : (
                 <FlatList

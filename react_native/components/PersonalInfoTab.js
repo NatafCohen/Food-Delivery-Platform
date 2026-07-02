@@ -2,9 +2,13 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../apiConfig';
-import { PersonalInfoTabStyles as styles } from '../styles/PersonalInfoTabStyles';
+import { PersonalInfoTabStyles } from '../styles/PersonalInfoTabStyles';
+import { useTheme } from '../context/ThemeContext';
+
 
 export default function PersonalInfoTab({ userData, onRefresh }) {
+    const { colors } = useTheme();
+    const styles = PersonalInfoTabStyles(colors);
     const { user, setUser } = useAuth(); 
     const [isEditing, setIsEditing] = useState(false);
     

@@ -1,10 +1,13 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { OrderSuccessStyles as styles } from '../styles/OrderSuccessStyles';
+import { OrderSuccessStyles } from '../styles/OrderSuccessStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export default function OrderSuccess() {
     const router = useRouter();
+    const { colors } = useTheme();
+    const styles = OrderSuccessStyles(colors);
 
     return (
         <View style={styles.container}>

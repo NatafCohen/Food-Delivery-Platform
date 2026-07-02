@@ -5,13 +5,16 @@ import { useAuth } from '../../context/AuthContext';
 import { validatePassword } from '../../utils/validators';
 import PasswordInput from '../../components/PasswordInput';
 import { Ionicons } from '@expo/vector-icons';
-import { securityStyles as styles } from '../../styles/securityStyles';
+import { securityStyles } from '../../styles/securityStyles';
 import {Stack } from 'expo-router';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function SecurityScreen() {
     const { user, token } = useAuth();
     const [showForm, setShowForm] = useState(false);
     const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    const { colors } = useTheme();
+    const styles = securityStyles(colors);
 
     const handleChangePassword = async () => {
         const passErr = validatePassword(form.newPassword);
@@ -57,9 +60,9 @@ export default function SecurityScreen() {
             </TouchableOpacity>
 
             <Text style={styles.title}>Change Password</Text>
-            <PasswordInput placeholder="Current Password" value={form.currentPassword} onChangeText={t => setForm({...form, currentPassword: t})} />
-            <PasswordInput placeholder="New Password" value={form.newPassword} onChangeText={t => setForm({...form, newPassword: t})} />
-            <PasswordInput placeholder="Confirm New Password" value={form.confirmPassword} onChangeText={t => setForm({...form, confirmPassword: t})} />
+            <PasswordInput placeholder="Enter current password" value={form.currentPassword} onChangeText={t => setForm({...form, currentPassword: t})} />
+            <PasswordInput placeholder="Enter new password" value={form.newPassword} onChangeText={t => setForm({...form, newPassword: t})} />
+            <PasswordInput placeholder="Re-enter new password" value={form.confirmPassword} onChangeText={t => setForm({...form, confirmPassword: t})} />
             
             <TouchableOpacity style={styles.button} onPress={handleChangePassword}>
                 <Text style={styles.buttonText}>Update Password</Text>

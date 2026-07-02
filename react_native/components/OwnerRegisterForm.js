@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { globalStyles, colors } from '../styles/theme';
+import { entyStyles } from '../styles/entyStyles';
 import { API_URL } from '../apiConfig';
 import { validatePassword, validateLatitude, validateLongitude } from '../utils/validators';
 import PasswordInput from './PasswordInput';
+import { useTheme } from '../context/ThemeContext';
+
+const ERRORCOLOR = '#dc3545';
 
 export const CATEGORIES = [
     { value: 'Italian', label: 'Italian 🍝' }, { value: 'Asian', label: 'Asian 🥢' },
@@ -14,6 +17,8 @@ export const CATEGORIES = [
 ];
 
 export default function OwnerRegisterForm() {
+    const { colors } = useTheme();
+    const styles = entyStyles(colors);
     const router = useRouter();
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
@@ -136,23 +141,23 @@ export default function OwnerRegisterForm() {
             {step === 1 ? (
                 <View style={{ gap: 16 }}>
                     <View>
-                        <Text style={globalStyles.inputLabel}>Username</Text>
-                        <TextInput style={[globalStyles.input, errors.username && { borderColor: colors.danger }]} value={formData.username} onChangeText={(t) => handleInputChange('username', t)} />
-                        {errors.username && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.username}</Text>}
+                        <Text style={styles.inputLabel}>Username</Text>
+                        <TextInput style={[styles.input, errors.username && { borderColor: ERRORCOLOR }]} placeholder= "UserName" value={formData.username} onChangeText={(t) => handleInputChange('username', t)} />
+                        {errors.username && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.username}</Text>}
                     </View>
                     <View>
-                        <Text style={globalStyles.inputLabel}>Password</Text>
-                        <PasswordInput value={formData.password} onChange={(t) => handleInputChange('password', t)} />
-                        {errors.password ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.password}</Text> : null}
+                        <Text style={styles.inputLabel}>Password</Text>
+                        <PasswordInput placeholder= "Enter password" value={formData.password} onChange={(t) => handleInputChange('password', t)} />
+                        {errors.password ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.password}</Text> : null}
                     </View>
         
                     <View>
-                        <Text style={globalStyles.inputLabel}>Confirm Password</Text>
-                        <PasswordInput value={formData.confirmPassword} onChange={(t) => handleInputChange('confirmPassword', t)} />
-                        {errors.confirmPassword ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.confirmPassword}</Text> : null}
+                        <Text style={styles.inputLabel}>Confirm Password</Text>
+                        <PasswordInput placeholder= "Re-enter your password" value={formData.confirmPassword} onChange={(t) => handleInputChange('confirmPassword', t)} />
+                        {errors.confirmPassword ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.confirmPassword}</Text> : null}
                     </View>
-                    <TouchableOpacity style={globalStyles.btnPrimary} onPress={() => { if (validateStep1()) setStep(2); }}>
-                        <Text style={globalStyles.btnPrimaryText}>Next: Setup Business</Text>
+                    <TouchableOpacity style={styles.btnPrimary} onPress={() => { if (validateStep1()) setStep(2); }}>
+                        <Text style={styles.btnPrimaryText}>Next: Setup Business</Text>
                     </TouchableOpacity>
                 </View>
             ) : (
@@ -162,33 +167,33 @@ export default function OwnerRegisterForm() {
                         <Text style={{ color: '#0d47a1', fontSize: 12, marginTop: 5 }}>Restaurants with no menu items will not be visible to customers on the app.</Text>
                     </View>
                     <View>
-                        <Text style={globalStyles.inputLabel}>Restaurant Name</Text>
-                        <TextInput style={[globalStyles.input, errors.restaurantName && { borderColor: colors.danger }]} value={formData.restaurantName} onChangeText={(t) => handleInputChange('restaurantName', t)} />
-                        {errors.restaurantName && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.restaurantName}</Text>}
+                        <Text style={styles.inputLabel}>Restaurant Name</Text>
+                        <TextInput style={[styles.input, errors.restaurantName && { borderColor: ERRORCOLOR }]} value={formData.restaurantName} onChangeText={(t) => handleInputChange('restaurantName', t)} />
+                        {errors.restaurantName && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.restaurantName}</Text>}
                     </View>
                     <View>
-                        <Text style={globalStyles.inputLabel}>Address</Text>
-                        <TextInput style={[globalStyles.input, errors.restaurantAddress && { borderColor: colors.danger }]} value={formData.restaurantAddress} onChangeText={(t) => handleInputChange('restaurantAddress', t)} />
-                        {errors.restaurantAddress && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.restaurantAddress}</Text>}
+                        <Text style={styles.inputLabel}>Address</Text>
+                        <TextInput style={[styles.input, errors.restaurantAddress && { borderColor: ERRORCOLOR }]} value={formData.restaurantAddress} onChangeText={(t) => handleInputChange('restaurantAddress', t)} />
+                        {errors.restaurantAddress && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.restaurantAddress}</Text>}
                     </View>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                         <View style={{ flex: 1 }}>
-                            <Text style={globalStyles.inputLabel}>Latitude</Text>
-                            <TextInput style={[globalStyles.input, errors.lat && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lat} onChangeText={(t) => handleLocationChange('lat', t)} />
-                            {errors.lat && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lat}</Text>}
+                            <Text style={styles.inputLabel}>Latitude</Text>
+                            <TextInput style={[styles.input, errors.lat && { borderColor: ERRORCOLOR }]} keyboardType="numeric" value={formData.location.lat} onChangeText={(t) => handleLocationChange('lat', t)} />
+                            {errors.lat && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.lat}</Text>}
                         </View>
                         <View style={{ flex: 1 }}>
-                            <Text style={globalStyles.inputLabel}>Longitude</Text>
-                            <TextInput style={[globalStyles.input, errors.lng && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lng} onChangeText={(t) => handleLocationChange('lng', t)} />
-                            {errors.lng && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text>}
+                            <Text style={styles.inputLabel}>Longitude</Text>
+                            <TextInput style={[styles.input, errors.lng && { borderColor: ERRORCOLOR }]} keyboardType="numeric" value={formData.location.lng} onChangeText={(t) => handleLocationChange('lng', t)} />
+                            {errors.lng && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text>}
                         </View>
                     </View>
                     {/* Hours Row */}
                     <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
                         <View style={{ flex: 1 }}>
-                            <Text style={globalStyles.inputLabel}>Opening Time</Text>
+                            <Text style={styles.inputLabel}>Opening Time</Text>
                             <TextInput
-                                style={[globalStyles.input, { marginBottom: 0 }]}
+                                style={[styles.input, { marginBottom: 0 }]}
                                 placeholder="09:00"
                                 placeholderTextColor={colors.textMuted}
                                 value={formData.openingHours.open}
@@ -196,9 +201,9 @@ export default function OwnerRegisterForm() {
                             />
                         </View>
                         <View style={{ flex: 1 }}>
-                            <Text style={globalStyles.inputLabel}>Closing Time</Text>
+                            <Text style={styles.inputLabel}>Closing Time</Text>
                             <TextInput
-                                style={[globalStyles.input, { marginBottom: 0 }]}
+                                style={[styles.input, { marginBottom: 0 }]}
                                 placeholder="22:00"
                                 placeholderTextColor={colors.textMuted}
                                 value={formData.openingHours.close}
@@ -207,7 +212,7 @@ export default function OwnerRegisterForm() {
                         </View>
                     </View>
                     <View>
-                        <Text style={globalStyles.inputLabel}>Categories</Text>
+                        <Text style={styles.inputLabel}>Categories</Text>
                         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                             {CATEGORIES.map(cat => (
                                 <TouchableOpacity key={cat.value} onPress={() => handleCategoryToggle(cat.value)} style={{ padding: 8, borderWidth: 1, borderRadius: 8, borderColor: formData.categories.includes(cat.value) ? colors.primary : '#ccc', backgroundColor: formData.categories.includes(cat.value) ? colors.primary : 'transparent' }}>
@@ -215,22 +220,22 @@ export default function OwnerRegisterForm() {
                                 </TouchableOpacity>
                             ))}
                         </View>
-                        {errors.categories && <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10, marginTop: 4 }}>{errors.categories}</Text>}
+                        {errors.categories && <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10, marginTop: 4 }}>{errors.categories}</Text>}
                     </View>
                     {/* Action Buttons */}
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                         <TouchableOpacity 
-                            style={[globalStyles.btnSecondary, { flex: 1 }]} 
+                            style={[styles.btnSecondary, { flex: 1 }]} 
                             onPress={() => setStep(1)}
                         >
-                            <Text style={globalStyles.btnSecondaryText}>Back</Text>
+                            <Text style={styles.btnSecondaryText}>Back</Text>
                         </TouchableOpacity>
                         <TouchableOpacity 
-                            style={[globalStyles.btnPrimary, { flex: 2, marginTop: 0 }, loading && { opacity: 0.7 }]} 
+                            style={[styles.btnPrimary, { flex: 2, marginTop: 0 }, loading && { opacity: 0.7 }]} 
                             onPress={handleSubmit}
                             disabled={loading}
                         >
-                            {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={globalStyles.btnPrimaryText}>Complete</Text>}
+                            {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.btnPrimaryText}>Complete</Text>}
                         </TouchableOpacity>
                     </View>
                 </View>

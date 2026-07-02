@@ -4,11 +4,15 @@ import {
     Platform, TouchableWithoutFeedback, Keyboard, ScrollView 
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { globalStyles, colors } from '../styles/theme';
+import { entyStyles } from '../styles/entyStyles';
 import UserRegisterForm from '../components/UserRegisterForm';
 import OwnerRegisterForm from '../components/OwnerRegisterForm';
+import { useTheme } from '../context/ThemeContext';
+
 
 export default function RegisterScreen() {
+    const { colors } = useTheme();
+    const styles = entyStyles(colors);
     const router = useRouter();
     const [isOwner, setIsOwner] = useState(false);
 
@@ -28,28 +32,28 @@ export default function RegisterScreen() {
                     contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
                     keyboardShouldPersistTaps="handled"    
                 >
-                    <View style={globalStyles.card}>
-                        <Text style={globalStyles.title}>
+                    <View style={styles.card}>
+                        <Text style={styles.title}>
                             {isOwner ? 'Owner Register' : 'User Register'}
                         </Text>
 
                         <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
                             <TouchableOpacity 
-                                style={[globalStyles.btnSecondary, { flex: 1 }, !isOwner && { backgroundColor: colors.primary }]}
+                                style={[styles.btnSecondary, { flex: 1 }, !isOwner && { backgroundColor: colors.primary }]}
                                 onPress={() => setIsOwner(false)}
                             >
-                                <Text style={[globalStyles.btnSecondaryText, !isOwner && { color: '#121212' }]}>User</Text>
+                                <Text style={[styles.btnSecondaryText, !isOwner && { color: '#121212' }]}>User</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity 
-                                style={[globalStyles.btnSecondary, { flex: 1 }, isOwner && { backgroundColor: colors.primary }]}
+                                style={[styles.btnSecondary, { flex: 1 }, isOwner && { backgroundColor: colors.primary }]}
                                 onPress={() => setIsOwner(true)}
                             >
-                                <Text style={[globalStyles.btnSecondaryText, isOwner && { color: '#121212' }]}>Owner</Text>
+                                <Text style={[styles.btnSecondaryText, isOwner && { color: '#121212' }]}>Owner</Text>
                             </TouchableOpacity>
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 10 }}>
-                            <Text style={{ color: colors.textMuted }}>Already have an account? </Text>
+                            <Text style={{ color: colors.text }}>Already have an account? </Text>
                             <TouchableOpacity onPress={() => router.push('/login')}>
                                 <Text style={{ color: colors.primary, fontWeight: 'bold' }}>Log in here</Text>
                             </TouchableOpacity>

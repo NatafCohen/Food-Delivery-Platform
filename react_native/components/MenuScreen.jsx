@@ -9,9 +9,12 @@ import { RestaurantStatusBadge } from './RestaurantCard';
 import { useAuth } from '../context/AuthContext';
 import { useCartContext } from '../context/CartContext';
 import { Ionicons } from '@expo/vector-icons';
-import { menuScreenStyles as styles } from '../styles/menuScreenStyles';
+import { menuScreenStyles } from '../styles/menuScreenStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export default function MenuScreen({ visible, onClose, restaurantId, isFavorite, onToggleFavorite }) {
+    const { colors } = useTheme();
+    const styles = menuScreenStyles(colors);
     const [menu, setMenu] = useState([]);
     const navigation = useNavigation();
     const router = useRouter();

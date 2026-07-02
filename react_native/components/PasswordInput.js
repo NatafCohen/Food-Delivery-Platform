@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { PasswordInputStyles as styles } from '../styles/PasswordInputStyles';
+import { PasswordInputStyles } from '../styles/PasswordInputStyles';
+import { useTheme } from '../context/ThemeContext';
 
 
 export default function PasswordInput({ value, onChange, placeholder, ...props }) {
     const [show, setShow] = useState(false);
-
+    const { colors } = useTheme();
+    const styles = PasswordInputStyles(colors);
     return (
         <View style={styles.container}>
             <TextInput 
@@ -18,7 +20,7 @@ export default function PasswordInput({ value, onChange, placeholder, ...props }
                 {...props}
             />
             <TouchableOpacity onPress={() => setShow(!show)} style={styles.icon}>
-                <Ionicons name={show ? "eye-off" : "eye"} size={20} color="#888" />
+                <Ionicons name={show ? "eye-off" : "eye"} size={20} color = {colors.placeholder} />
             </TouchableOpacity>
         </View>
     );

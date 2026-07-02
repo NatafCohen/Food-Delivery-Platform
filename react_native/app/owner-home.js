@@ -20,17 +20,18 @@ import {
     buildRestaurantBody,
     isFormInvalid
 } from '../utils/ownerHomeHelpers';
-
+import { useTheme } from '../context/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useRouter, useFocusEffect , Stack} from 'expo-router';
-import { OwnerHomePageStyles as styles } from '../styles/OwnerHomePageStyles';
-
+import { OwnerHomePageStyles } from '../styles/OwnerHomePageStyles';
+import ThemeToggleButton from '../components/ThemeToggleButton';
 
 export default function OwnerHomePage() {
     const { logout , user } = useAuth();
     const router = useRouter();
-
+    const { colors } = useTheme();
+    const styles = OwnerHomePageStyles(colors);
     const [restaurants, setRestaurants] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -219,10 +220,10 @@ export default function OwnerHomePage() {
             <View style={styles.header}>
                 <View>
                     <Text style={styles.h2}>Management</Text>
-                    <Text style={styles.muted}>Hello, {user?.username || 'Owner'}! 👋</Text>
+                    <Text style={styles.muted}>Welcome back! Manage your business here.</Text>
                     {console.log("User Object:", user)}
                 </View>
-
+                <ThemeToggleButton /> 
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <TouchableOpacity
                         style={[
@@ -232,7 +233,7 @@ export default function OwnerHomePage() {
                         onPress={() => setShowForm(!showForm)}
                     >
                         <Text style={styles.btnText}>
-                            {showForm ? 'Cancel' : 'Add New'}
+                            {showForm ? 'Cancel' : 'Add New Restaurant'}
                         </Text>
                     </TouchableOpacity>
 

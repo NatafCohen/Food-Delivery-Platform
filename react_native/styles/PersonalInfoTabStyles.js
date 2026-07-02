@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-export const PersonalInfoTabStyles = StyleSheet.create({
+export const PersonalInfoTabStyles = (colors) => StyleSheet.create({
     container: { 
         padding: 20 
     },
@@ -8,16 +8,19 @@ export const PersonalInfoTabStyles = StyleSheet.create({
         fontSize: 16, 
         fontWeight: 'bold', 
         marginBottom: 5, 
-        color: '#333' 
+        color: colors.text
     },
     input: { 
-        backgroundColor: '#f0f0f0', 
+        backgroundColor: colors.inputBg, 
         padding: 12, 
         borderRadius: 8, 
-        marginBottom: 15 
+        marginBottom: 15,
+        color: colors.text,
+        borderColor: colors.inputBorder,
+        borderWidth: 1
     },
     disabledInput: { 
-        color: '#888' 
+        color: colors.placeholder
     },
     buttonContainer: { 
         flexDirection: 'row', 
@@ -30,23 +33,23 @@ export const PersonalInfoTabStyles = StyleSheet.create({
         alignItems: 'center' 
     },
     saveBtn: { 
-        backgroundColor: '#00C2E8' 
+        backgroundColor: colors.btnPrimaryBg
     },
     cancelBtn: { 
-        backgroundColor: '#ccc' 
+        backgroundColor: colors.border
     },
     btnText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold' 
     },
     editBtn: { 
         padding: 15, 
-        backgroundColor: '#f0f0f0', 
+        backgroundColor: colors.btnSecondaryBg, 
         borderRadius: 8, 
         alignItems: 'center' 
     },
     editBtnText: { 
-        color: '#00C2E8', 
+        color: colors.btnSecondaryText, 
         fontWeight: 'bold' 
     }
 });

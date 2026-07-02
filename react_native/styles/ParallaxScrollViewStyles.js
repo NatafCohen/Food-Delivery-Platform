@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-export const ParallaxScrollViewStyles = StyleSheet.create({
+export const ParallaxScrollViewStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background
   },
   header: {
-    height: HEADER_HEIGHT,
+    height: 250,
     overflow: 'hidden',
   },
   content: {
@@ -13,5 +14,6 @@ export const ParallaxScrollViewStyles = StyleSheet.create({
     padding: 32,
     gap: 16,
     overflow: 'hidden',
+    backgroundColor: colors.background
   },
 });

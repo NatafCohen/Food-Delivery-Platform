@@ -12,8 +12,8 @@ import MenuScreen from '../../components/MenuScreen';
 import HomeHeader from '../../components/HomeHeader';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-
-import { homeStyles as styles } from '../../styles/homeStyles';
+import { useTheme } from '../../context/ThemeContext';
+import { homeStyles } from '../../styles/homeStyles';
 
 const getDistance = (lat1, lon1, lat2, lon2) => {
     if (!lat1 || !lon1 || !lat2 || !lon2) return Infinity;
@@ -28,6 +28,8 @@ const getDistance = (lat1, lon1, lat2, lon2) => {
 };
 
 export default function RestaurantList() {
+    const { colors } = useTheme();
+    const styles = homeStyles(colors);
     const { user, token } = useAuth();
     const { favorites, toggleFavorite } = useFavorites();
     const [isLoading, setIsLoading] = useState(true);
@@ -107,12 +109,12 @@ export default function RestaurantList() {
     };
 
    if (isLoading && restaurants.length === 0) {
-    return (
-        <View style={styles.center}>
-            <ActivityIndicator size="large" color="#00c2e8" />
-        </View>
-    );
-}
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" color="#00c2e8" />
+            </View>
+        );
+    }
 
     return (
         <View style={{ flex: 1, backgroundColor: '#FFF' }}>
@@ -191,15 +193,6 @@ export default function RestaurantList() {
                         }}
                     />
                 )}
-                
-                {user && (
-                    <TouchableOpacity 
-                        style={styles.floatingButton} 
-                        onPress={() => router.push('/profile/orderHistory')}
-                    >
-                        <Ionicons name="time-outline" size={24} color="#FFF" />
-                    </TouchableOpacity>
-                    )}
 
                 <MenuScreen 
                     visible={!!selectedRestaurant}

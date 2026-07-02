@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { globalStyles, colors } from '../styles/theme';
+import { entyStyles } from '../styles/entyStyles';
 import { API_URL } from '../apiConfig';
 import { validatePassword, validateLatitude, validateLongitude, validatePhone } from '../utils/validators';
 import PasswordInput from './PasswordInput';
+import { useTheme } from '../context/ThemeContext';
+
+const ERRORCOLOR = '#dc3545';
 
 export default function UserRegisterForm() {
+    const { colors } = useTheme();
+    const styles = entyStyles(colors);
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
@@ -84,60 +89,60 @@ export default function UserRegisterForm() {
     return (
         <View style={{ gap: 16, marginTop: 10 }}>
             <View>
-                <Text style={globalStyles.inputLabel}>Username</Text>
-                <TextInput style={[globalStyles.input, errors.username && { borderColor: colors.danger }]} value={formData.username} onChangeText={(t) => handleInputChange('username', t)} />
-                {errors.username ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.username}</Text> : null}
+                <Text style={styles.inputLabel}>Username</Text>
+                <TextInput style={[styles.input, errors.username && { borderColor: ERRORCOLOR }]} placeholder= "UserName" value={formData.username} onChangeText={(t) => handleInputChange('username', t)} />
+                {errors.username ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.username}</Text> : null}
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Display Name</Text>
-                <TextInput style={[globalStyles.input, errors.displayName && { borderColor: colors.danger }]} value={formData.displayName} onChangeText={(t) => handleInputChange('displayName', t)} />
-                {errors.displayName ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.displayName}</Text> : null}
+                <Text style={styles.inputLabel}>Display Name</Text>
+                <TextInput style={[styles.input, errors.displayName && { borderColor: ERRORCOLOR }]} placeholder= "Full Name" value={formData.displayName} onChangeText={(t) => handleInputChange('displayName', t)} />
+                {errors.displayName ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.displayName}</Text> : null}
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Phone</Text>
-                <TextInput style={[globalStyles.input, errors.phone && { borderColor: colors.danger }]} value={formData.phone} keyboardType="phone-pad" onChangeText={(t) => handleInputChange('phone', t)} />
-                {errors.phone ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.phone}</Text> : null}
+                <Text style={styles.inputLabel}>Phone</Text>
+                <TextInput style={[styles.input, errors.phone && { borderColor: ERRORCOLOR }]} placeholder= "05X-XXXXXXX" value={formData.phone} keyboardType="phone-pad" onChangeText={(t) => handleInputChange('phone', t)} />
+                {errors.phone ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.phone}</Text> : null}
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Address</Text>
-                <TextInput style={[globalStyles.input, errors.address && { borderColor: colors.danger }]} value={formData.address} onChangeText={(t) => handleInputChange('address', t)} />
-                {errors.address ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.address}</Text> : null}
+                <Text style={styles.inputLabel}>Address</Text>
+                <TextInput style={[styles.input, errors.address && { borderColor: ERRORCOLOR }]} value={formData.address} onChangeText={(t) => handleInputChange('address', t)} />
+                {errors.address ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.address}</Text> : null}
             </View>
 
             <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                    <Text style={globalStyles.inputLabel}>Latitude</Text>
-                    <TextInput style={[globalStyles.input, errors.lat && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lat} onChangeText={(t) => handleLocationChange('lat', t)} />
-                    {errors.lat ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lat}</Text> : null}
+                    <Text style={styles.inputLabel}>Latitude</Text>
+                    <TextInput style={[styles.input, errors.lat && { borderColor: ERRORCOLOR }]} keyboardType="numeric" value={formData.location.lat} onChangeText={(t) => handleLocationChange('lat', t)} />
+                    {errors.lat ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.lat}</Text> : null}
                 </View>
                 <View style={{ flex: 1 }}>
-                    <Text style={globalStyles.inputLabel}>Longitude</Text>
-                    <TextInput style={[globalStyles.input, errors.lng && { borderColor: colors.danger }]} keyboardType="numeric" value={formData.location.lng} onChangeText={(t) => handleLocationChange('lng', t)} />
-                    {errors.lng ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text> : null}
+                    <Text style={styles.inputLabel}>Longitude</Text>
+                    <TextInput style={[styles.input, errors.lng && { borderColor: ERRORCOLOR }]} keyboardType="numeric" value={formData.location.lng} onChangeText={(t) => handleLocationChange('lng', t)} />
+                    {errors.lng ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.lng}</Text> : null}
                 </View>
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Password</Text>
-                <PasswordInput value={formData.password} onChange={(t) => handleInputChange('password', t)} />
-                {errors.password ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.password}</Text> : null}
+                <Text style={styles.inputLabel}>Password</Text>
+                <PasswordInput placeholder= "Enter password" value={formData.password} onChange={(t) => handleInputChange('password', t)} />
+                {errors.password ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.password}</Text> : null}
             </View>
 
             <View>
-                <Text style={globalStyles.inputLabel}>Confirm Password</Text>
-                <PasswordInput value={formData.confirmPassword} onChange={(t) => handleInputChange('confirmPassword', t)} />
-                {errors.confirmPassword ? <Text style={{ color: colors.danger, fontSize: 12, marginLeft: 10 }}>{errors.confirmPassword}</Text> : null}
+                <Text style={styles.inputLabel}>Confirm Password</Text>
+                <PasswordInput placeholder= "Re-enter your password" value={formData.confirmPassword} onChange={(t) => handleInputChange('confirmPassword', t)} />
+                {errors.confirmPassword ? <Text style={{ color: ERRORCOLOR, fontSize: 12, marginLeft: 10 }}>{errors.confirmPassword}</Text> : null}
             </View>
 
-            <TouchableOpacity style={[globalStyles.btnSecondary, { alignSelf: 'center', marginVertical: 10 }]} onPress={pickImage}>
-                <Text style={globalStyles.btnSecondaryText}>{formData.image ? '📷 Image Selected' : '📷 Upload Profile Image'}</Text>
+            <TouchableOpacity style={[styles.btnSecondary, { alignSelf: 'center', marginVertical: 10 }]} onPress={pickImage}>
+                <Text style={styles.btnSecondaryText}>{formData.image ? '📷 Image Selected' : '📷 Upload Profile Image'}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[globalStyles.btnPrimary, loading && { opacity: 0.7 }]} onPress={handleSubmit} disabled={loading}>
-                {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={globalStyles.btnPrimaryText}>Register</Text>}
+            <TouchableOpacity style={[styles.btnPrimary, loading && { opacity: 0.7 }]} onPress={handleSubmit} disabled={loading}>
+                {loading ? <ActivityIndicator color={colors.primary} /> : <Text style={styles.btnPrimaryText}>Register</Text>}
             </TouchableOpacity>
         </View>
     );
