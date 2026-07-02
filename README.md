@@ -1,17 +1,14 @@
 # Wolt App - Full Stack Delivery System
 
-A comprehensive food delivery platform modeled after Wolt. The system features a **React Web client**, a **React Native Mobile client**, a **Node.js/C++ backend**, and persists data using **MongoDB**. 
-The application allows users to browse restaurants, view menus, and place orders, while restaurant owners can manage their restaurants, menus, and business operations across both platforms.
-
-> **Note to grader:** For detailed documentation, screenshots, and system flows, please refer to the `wiki` folder in this repository.
+A comprehensive food delivery platform modeled after Wolt. The system features a React Web client, a React Native Mobile client, a Node.js/C++ backend, and persists data using MongoDB. The application allows users to browse restaurants, view menus, and place orders, while restaurant owners can manage their restaurants, menus, and business operations across both platforms.
 
 ## Workflow & Methodology
 This project was developed using Agile methodology and managed in Jira. Our workflow included:
-* **Sprints & Tasks:**
+* #### Sprints & Tasks:
 Planning tasks via Jira Epics, Stories, and Sub-tasks.
-* **Version Control:**
+* #### Version Control:
 Working strictly with Feature Branches.
-* **Code Reviews:**
+* #### Code Reviews:
 Merging code into the main branch only via Pull Requests, requiring review and approval from other team members.
 
 ## App execution
@@ -21,37 +18,21 @@ Before you execute, please ensure you have Docker, Docker Compose, and Windows P
 To start the entire environment (MongoDB, Node server, C++ server, Web app, and Mobile app) with pre-created restaurants and users:
 
 ### Run Commands with defults Ports:
-   ```
-   .\run_project.ps1
-    ```
+```
+.\run_project.ps1
+ ```
 
 ### Run Commands with selected Ports:
-    Build and start the services using the following command (you can customize the ports via environment variables):
 #### make sure you are following the following instructions:
 - Choose valid port numbers between **1024–65535**
 - Make sure all ports are **free**
-- Node.js, C++ and React_app servers **must all use different ports**
+- Node.js, C++, React_app and React_native servers **must all use different ports**
 - Replace all values written inside `< >` with actual values before running the command.
 
-
-# Wolt App - Food Delivery System
-A comprehensive food delivery platform modeled after Wolt. The system allows users to browse restaurants, view menus, and place orders, while restaurant owners can manage their restaurants, menus, and business operations.
-
-## App execution
-Before you execute please ensure you have Docker and Docker Compose installed on your machine.
-
-
-### Build and Run with a Clean Environment:
-To start the system without pre-loaded data:
+Build and start the services using the following command (you can customize the ports via environment variables):
 ```
-$env:PORT=<NODE_PORT>; $env:MY_CPP_PORT=<CPP_PORT>; $env:REACT_PORT=<REACT_PORT>; docker-compose --ansi never up --build --abort-on-container-exit
+.\run-project.ps1 -NodePort <NODE_PORT> -CppPort <CPP_PORT> -ReactPort <REACT_PORT> -ReactNativePort <REACT_NATIVE_PORT>
 ```
-### Build and Run with Seeded Data:
-To start the system with pre-created restaurants (Zuzubra, Giraffe, Nono) and initial menu items:
-```
-$env:PORT=<NODE_PORT>; $env:MY_CPP_PORT=<CPP_PORT>; $env:REACT_PORT=<REACT_PORT>; docker-compose --profile seed --ansi never up --build --abort-on-container-exit
-```
-<img width="958" height="476" alt="image" src="https://github.com/user-attachments/assets/0dbacff7-2cc2-4487-9429-a725bc5ffbe8" />
 
 ## Permissions, Users, and Roles:
 The app supports two types of users: regular customers (Users) and restaurant owners (Owners).
