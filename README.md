@@ -8,7 +8,7 @@ A comprehensive food delivery platform modeled after Wolt. The system features a
 * `CRUD-Operations.md`
 * `Environment-Setup.md`
 * `UI-UX-and-Features.md`
-* `photos/`: This folder holds screenshots of the app and a file named `screenshots.md` which includes details for each photo.
+* `screenshots.md`
 
 ## Workflow & Methodology
 This project was developed using Agile methodology and managed in Jira. Our workflow included:
