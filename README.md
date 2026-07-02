@@ -40,8 +40,8 @@ Every request to the server that needs authorization goes through a special wrap
 ### Global State Management:
 We used the Context API (AuthContext) to manage the user's login state globally. This allows components like the Navbar to update automatically based on the user's role and login status.
 
-<img width="959" height="478" alt="image" src="https://github.com/user-attachments/assets/349fd008-a58a-4a78-813b-e273bbf6c51c" />
-<img width="959" height="473" alt="image" src="https://github.com/user-attachments/assets/c353befd-378b-410e-89db-711da8ada61d" />
+<img width="1170" height="2532" alt="IMG_9490" src="https://github.com/user-attachments/assets/349ce40a-e055-4f3b-aef7-b3559859dcd9" />
+<img width="1170" height="2532" alt="IMG_9489" src="https://github.com/user-attachments/assets/2f2e39ad-09f3-4b97-9a31-031a4ea363bc" />
 
 ## User Experience (UX) and Dynamic Interface:
 We focused a lot on creating a smooth experience similar to the real app:
@@ -50,8 +50,8 @@ We added logic to calculate geographical distances so we can sort restaurants un
 ### Dark/Light Mode:
 We implemented a theme switcher that changes the app's colors in real-time.
 
-<img width="959" height="474" alt="image" src="https://github.com/user-attachments/assets/94aee248-ec8b-42f6-88f4-9f714c3fb738" />
-<img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/05d7ccb1-2291-4ba9-8a20-16a682bf8464" />
+<img width="1170" height="2532" alt="IMG_9492" src="https://github.com/user-attachments/assets/4e3ae229-4229-4e81-af6f-f10c7c0f1aad" />
+<img width="1170" height="2532" alt="IMG_9493" src="https://github.com/user-attachments/assets/67492297-d1e1-4c56-a4c0-ccd6f9ece80a" />
 
 ## Personal Area and Shopping Cart:
 ### Advanced Shopping Cart:
@@ -60,12 +60,15 @@ The cart is managed using a Custom Hook (useCart) that handles adding items, upd
 
 ### Rich User Profile:
 The profile area is divided into tabs. Users can edit their personal details, add and manage addresses (like setting a home address), view a detailed order history, and manage their favorite restaurants.
-<img width="959" height="478" alt="image" src="https://github.com/user-attachments/assets/b7554fa5-345d-4b6c-b6cd-7659612c4d39" />
+<img width="1170" height="2532" alt="IMG_9501" src="https://github.com/user-attachments/assets/82dbda8d-a7d8-4f55-9ea5-bdc1ce96ed1c" />
 
 ## Restaurant Owner Dashboard:
 Restaurant owners get a dedicated management interface to create new restaurants, update details (opening hours, location, categories), and fully manage their menu.
 This includes CRUD operations for products and uploading images. 
 The forms include strict client-side validation (like checking coordinates and validating passwords) before sending data to the server. This saves unnecessary API calls and gives immediate, clear feedback to the user. 
 
-<img width="959" height="473" alt="image" src="https://github.com/user-attachments/assets/b137f090-4a31-4f12-a00a-734d3d4bddfb" />
-<img width="958" height="476" alt="image" src="https://github.com/user-attachments/assets/d44f54df-5636-47d1-b567-e54ae9bbce02" />
+<img width="1170" height="2532" alt="IMG_9504" src="https://github.com/user-attachments/assets/33e9dd17-7502-4db2-8f09-d6b88eea3277" />
+<img width="1170" height="2532" alt="IMG_9506" src="https://github.com/user-attachments/assets/c354f5da-6af8-4b5a-9dde-f35a9fb9d108" />
+<img width="1170" height="2532" alt="IMG_9507" src="https://github.com/user-attachments/assets/c6d6bfc7-b170-4e75-b7f9-38b8b608ece7" />
+
+
