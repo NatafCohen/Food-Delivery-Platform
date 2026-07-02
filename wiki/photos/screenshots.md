@@ -56,7 +56,8 @@
 
 ### Screenshots of security
 ### choose to change password
-<img width="1170" height="2532" alt="IMG_9519" src="https://github.com/user-attachments/assets/c52409d4-69a5-4c41-a105-adbc1e8c50cd" />
+<img width="1170" height="2532" alt="IMG_9519" src="https://github.com/user-attachments/assets/b133122e-a38d-4767-8b44-5f1259eca0cb" />
+
 ### form to change password
 <img width="1170" height="2532" alt="IMG_9520" src="https://github.com/user-attachments/assets/b3ba9b40-216b-4e96-945f-2d69fc363a8c" />
 
