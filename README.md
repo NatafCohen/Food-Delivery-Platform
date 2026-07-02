@@ -2,6 +2,14 @@
 
 A comprehensive food delivery platform modeled after Wolt. The system features a React Web client, a React Native Mobile client, a Node.js/C++ backend, and persists data using MongoDB. The application allows users to browse restaurants, view menus, and place orders, while restaurant owners can manage their restaurants, menus, and business operations across both platforms.
 
+### Wiki Folder:
+**Please note:** You can find more detailed explanations in the `wiki` folder, which contains the following files:
+* `Authentication-and-Roles.md`
+* `CRUD-Operations.md`
+* `Environment-Setup.md`
+* `UI-UX-and-Features.md`
+* `photos/`: This folder holds screenshots of the app and a file named `screenshots.md` which includes details for each photo.
+
 ## Workflow & Methodology
 This project was developed using Agile methodology and managed in Jira. Our workflow included:
 * **Sprints & Tasks:** Planning tasks via Jira Epics, Stories, and Sub-tasks.
