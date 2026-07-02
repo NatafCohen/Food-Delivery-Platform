@@ -112,5 +112,5 @@ const seedData = async () => {
         console.error("Seeding failed:", error.message);
     }
 };
-setTimeout(seedData, 5000);
+setTimeout(seedData, 15000);
 setInterval(() => {}, 1000 * 60 * 60);
