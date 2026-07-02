@@ -1,13 +1,13 @@
 import { StyleSheet, Platform } from 'react-native';
 
-export const homeStyles = StyleSheet.create({
+export const homeStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
-        backgroundColor: '#fff' 
+        backgroundColor: colors.background
     },
     safeArea: { 
         flex: 1, 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.background, 
         marginTop: Platform.OS === 'ios' ? -50 : 0 
     },
     center: { 
@@ -18,7 +18,7 @@ export const homeStyles = StyleSheet.create({
     categoryNavWrapper: { 
         paddingVertical: 12, 
         borderBottomWidth: 1,  
-        borderBottomColor: '#f0f0f0', 
+        borderBottomColor: colors.border, 
         marginBottom: 15, 
     },
     categoryNav: { 
@@ -33,7 +33,7 @@ export const homeStyles = StyleSheet.create({
         width: 55, 
         height: 55, 
         borderRadius: 27.5, 
-        backgroundColor: '#f5f5f5', 
+        backgroundColor: colors.inputBg, 
         alignItems: 'center', 
         justifyContent: 'center' 
     },
@@ -44,7 +44,8 @@ export const homeStyles = StyleSheet.create({
         fontSize: 11, 
         fontWeight: 'bold', 
         marginTop: 6, 
-        textAlign: 'center' 
+        textAlign: 'center',
+        color: colors.text
     },
     sectionContainer: { 
         marginBottom: 24 
@@ -53,14 +54,15 @@ export const homeStyles = StyleSheet.create({
         fontSize: 19, 
         fontWeight: 'bold', 
         marginHorizontal: 16, 
-        marginBottom: 12 
+        marginBottom: 12,
+        color: colors.text
     },
     cardWrapper: { 
         width: 300, 
         marginHorizontal: 8 
     },
     alertContainer: { 
-        backgroundColor: '#00c2e8', 
+        backgroundColor: colors.btnPrimaryBg, 
         padding: 10, 
         borderRadius: 25, 
         alignItems: 'center',
@@ -69,7 +71,7 @@ export const homeStyles = StyleSheet.create({
         marginBottom: 5
     },
     alertText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold',
         fontSize: 14
     },
@@ -80,14 +82,14 @@ export const homeStyles = StyleSheet.create({
     },
     emptyText: { 
         fontSize: 16, 
-        color: '#8E8E93', 
+        color: colors.placeholder, 
         textAlign: 'center'
     },
     floatingButton: {
     position: 'absolute',
     bottom: 20,
     right: 20,
-    backgroundColor: '#00C2E8',
+    backgroundColor: colors.btnPrimaryBg,
     width: 56,
     height: 56,
     borderRadius: 28,

@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-export const RestaurantInfoEditorStyles = StyleSheet.create({
+export const RestaurantInfoEditorStyles = (colors) => StyleSheet.create({
     card: {
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         padding: 15,
         borderRadius: 12,
         marginBottom: 15
@@ -16,26 +16,31 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
     title: {
         fontSize: 18,
         fontWeight: '700',
-        marginBottom: 10
+        marginBottom: 10,
+        color: colors.text
     },
     input: {
         borderWidth: 1,
-        borderColor: '#ddd',
+        borderColor: colors.inputBorder,
         padding: 10,
         borderRadius: 8,
         marginBottom: 8,
-        color: 'black'
+        color: colors.text,
+        backgroundColor: colors.inputBg
     },
     label: {
         fontWeight: '600',
         marginTop: 10,
-        marginBottom: 5
+        marginBottom: 5,
+        color: colors.text
+
     },
     sectionTitle: { 
         fontWeight: 'bold', 
         marginTop: 10, 
         padding: 5, 
-        fontSize: 16 
+        fontSize: 16,
+        color: colors.text
     },
     catWrap: {
         flexDirection: 'row',
@@ -47,16 +52,16 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
         padding: 8,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#ccc',
+        borderColor: colors.border,
         marginRight: 5,
         marginBottom: 5
     },
     catActive: {
-        backgroundColor: '#00c2e8',
-        borderColor: '#00c2e8'
+        backgroundColor: colors.primary,
+        borderColor: colors.primary
     },
     imageBtn: {
-        backgroundColor: '#eee',
+        backgroundColor: colors.btnSecondaryBg,
         padding: 10,
         borderRadius: 10,
         marginTop: 10,
@@ -72,14 +77,14 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
         borderRadius: 50
     },
     button: {
-        backgroundColor: '#00c2e8',
+        backgroundColor: colors.btnPrimaryBg,
         padding: 12,
         borderRadius: 10,
         alignItems: 'center',
         marginTop: 15
     },
     buttonText: {
-        color: '#fff',
+        color: colors.btnPrimaryText,
         fontWeight: '700'
     },
     error: {
@@ -93,7 +98,7 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
         width: 90,
         height: 50,
         borderWidth: 1,
-        borderColor: '#ddd',
+        borderColor: colors.inputBorder,
         borderRadius: 20,
         justifyContent: 'center',
         overflow: 'hidden',
@@ -110,7 +115,7 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.5)' 
     },
     modalContent: { 
-        backgroundColor: 'white', 
+        backgroundColor: colors.card, 
         borderTopLeftRadius: 20, 
         borderTopRightRadius: 20, 
         maxHeight: 300, 
@@ -119,11 +124,11 @@ export const RestaurantInfoEditorStyles = StyleSheet.create({
     modalOption: { 
         paddingVertical: 15, 
         borderBottomWidth: 1, 
-        borderBottomColor: '#eee', 
+        borderBottomColor: colors.border, 
         alignItems: 'center' 
     },
     modalOptionText: { 
         fontSize: 18, 
-        color: 'black' 
+        color: colors.text
     }
 });

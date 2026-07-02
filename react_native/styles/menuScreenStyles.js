@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-export const menuScreenStyles = StyleSheet.create({
+export const menuScreenStyles = (colors) => StyleSheet.create({
     modalOverlay: { 
         flex: 1, 
         backgroundColor: 'rgba(0,0,0,0.5)', 
@@ -8,7 +8,7 @@ export const menuScreenStyles = StyleSheet.create({
     },
     modalContent: { 
         height: '92%', 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.background, 
         borderTopLeftRadius: 20, 
         borderTopRightRadius: 20, 
         overflow: 'hidden' 
@@ -23,7 +23,7 @@ export const menuScreenStyles = StyleSheet.create({
         top: 15, 
         right: 15, 
         zIndex: 10, 
-        backgroundColor: 'rgba(255,255,255,0.9)', 
+        backgroundColor: colors.card, 
         borderRadius: 20, 
         width: 36, 
         height: 36, 
@@ -34,10 +34,10 @@ export const menuScreenStyles = StyleSheet.create({
     closeButtonText: { 
         fontSize: 18, 
         fontWeight: 'bold', 
-        color: '#333' 
+        color: colors.text
     },
     headerContainer: { 
-        backgroundColor: '#fff' 
+        backgroundColor: colors.background
     },
     restImageBackground: { 
         width: '100%', 
@@ -68,23 +68,23 @@ export const menuScreenStyles = StyleSheet.create({
     },
     restAddress: { 
         fontSize: 14, 
-        color: '#666', 
+        color: colors.placeholder, 
         fontWeight: 'bold' 
     },
     dot: { 
         fontSize: 14, 
-        color: '#999', 
+        color: colors.placeholder, 
         marginHorizontal: 4 
     },
     closingTime: { 
         fontSize: 14, 
         fontWeight: 'bold', 
-        color: '#666' 
+        color: colors.placeholder
     },
     categoryBarWrapper: { 
         borderBottomWidth: 1, 
-        borderBottomColor: '#f0f0f0', 
-        backgroundColor: '#fff' 
+        borderBottomColor: colors.border, 
+        backgroundColor: colors.background
     },
     categoryBar: { 
         paddingHorizontal: 15, 
@@ -95,7 +95,7 @@ export const menuScreenStyles = StyleSheet.create({
         marginRight: 12, 
         paddingVertical: 8, 
         paddingHorizontal: 16, 
-        backgroundColor: '#eaf4f7', 
+        backgroundColor: colors.btnSecondaryBg, 
         borderRadius: 20 
     },
     catText: { 
@@ -106,26 +106,26 @@ export const menuScreenStyles = StyleSheet.create({
     sectionHeader: { 
         fontSize: 20, 
         fontWeight: 'bold', 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.background, 
         paddingHorizontal: 20, 
         paddingVertical: 12, 
-        color: '#00c2e8' 
+        color: colors.primary
     },
     productCard: { 
         flexDirection: 'row', 
         padding: 15, 
         borderBottomWidth: 1, 
-        borderBottomColor: '#f7f7f7', 
+        borderBottomColor: colors.border, 
         alignItems: 'center', 
         justifyContent: 'space-between' 
     },
     productName: { 
         fontSize: 16, 
         fontWeight: 'bold', 
-        color: '#333' 
+        color: colors.text
     },
     productDescription: { 
-        color: '#777', 
+        color: colors.placeholder, 
         marginVertical: 6, 
         fontSize: 13, 
         lineHeight: 18 
@@ -147,13 +147,13 @@ export const menuScreenStyles = StyleSheet.create({
         alignItems: 'flex-start' 
     },
     addButton: { 
-        backgroundColor: '#eaf4f7', 
+        backgroundColor: colors.btnSecondaryBg, 
         paddingHorizontal: 16, 
         paddingVertical: 6, 
         borderRadius: 20, 
         marginLeft: 10, 
         borderWidth: 1, 
-        borderColor: '#eee', 
+        borderColor: colors.border, 
         elevation: 3 
     },
     addButtonText: { 
@@ -187,7 +187,7 @@ export const menuScreenStyles = StyleSheet.create({
         bottom: 30,
         left: 20,
         right: 20,
-        backgroundColor: '#00c2e8',
+        backgroundColor: colors.btnPrimaryBg,
         borderRadius: 30,
         paddingVertical: 15,
         paddingHorizontal: 20,
@@ -201,12 +201,12 @@ export const menuScreenStyles = StyleSheet.create({
         shadowRadius: 4.65,
     },
     floatingCartText: {
-        color: '#fff',
+        color: colors.btnPrimaryText,
         fontSize: 16,
         fontWeight: 'bold',
     },
     floatingCartTotal: {
-        color: '#fff',
+        color: colors.btnPrimaryText,
         fontSize: 16,
         fontWeight: 'bold',
     },

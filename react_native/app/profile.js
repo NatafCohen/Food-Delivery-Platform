@@ -15,11 +15,13 @@ import { useAuth } from '../context/AuthContext';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { profileStyles as styles } from '../styles/profileStyles';
+import { profileStyles } from '../styles/profileStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export default function ProfileScreen() {
   const { user, setUser, token, logout } = useAuth();
-
+  const { colors } = useTheme();
+  const styles = profileStyles(colors);
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -155,12 +157,14 @@ const handleLogout = async () => {
     >
       {/* HEADER */}
       <View style={styles.profileHeader}>
-        <Image
-          source={{ 
-                    uri: userData?.image 
-                }}  
-          style={styles.avatar}
-        />
+        {user.image ? (
+          <Image source={{ uri: user?.image }} style={styles.avatar} />
+        ) : (
+          <Image
+            source={require('../assets/images/defaultUser.png')} 
+            style={styles.avatar}
+          />
+        )}
 
         <Text style={styles.displayName}>
           {userData?.displayName}

@@ -4,10 +4,12 @@ import { useAuth } from '../context/AuthContext';
 import { useCartContext } from '../context/CartContext';
 import { AuthenticatedFetch } from '../context/AuthenticatedFetch';
 import { useRouter } from 'expo-router';
-import { CartScreenStyles as styles } from '../styles/CartScreenStyles';
-
+import { CartScreenStyles } from '../styles/CartScreenStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export default function CartScreen() {
+    const { colors } = useTheme();
+    const styles = CartScreenStyles(colors);
     const { user, token } = useAuth();
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);

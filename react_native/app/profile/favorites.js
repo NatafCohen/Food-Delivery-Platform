@@ -4,10 +4,13 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import MenuScreen from '../../components/MenuScreen';
-import { FavoritesScreenStyles as styles } from '../../styles/FavoritesScreenStyles';
+import { FavoritesScreenStyles } from '../../styles/FavoritesScreenStyles';
 import {Stack } from 'expo-router';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function FavoritesScreen() {
+    const { colors } = useTheme();
+    const styles = FavoritesScreenStyles(colors);
     const { user, token } = useAuth();
     const { favorites, toggleFavorite } = useFavorites();
     const [allRestaurants, setAllRestaurants] = useState([]);

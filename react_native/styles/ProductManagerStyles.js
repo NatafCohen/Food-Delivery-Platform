@@ -1,13 +1,14 @@
 import { StyleSheet } from 'react-native';
 
-export const ProductManagerStyles = StyleSheet.create({
+export const ProductManagerStyles = (colors) => StyleSheet.create({
     container: { 
         padding: 10 
     },
     title: { 
         fontSize: 20, 
         fontWeight: '800', 
-        marginBottom: 10 
+        marginBottom: 10,
+        color: colors.text
     },
     categoryBlock: { 
         marginBottom: 20 
@@ -15,10 +16,11 @@ export const ProductManagerStyles = StyleSheet.create({
     categoryTitle: { 
         fontSize: 16, 
         fontWeight: '700', 
-        marginBottom: 8 
+        marginBottom: 8,
+        color: colors.text
     },
     card: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         borderRadius: 14, 
         padding: 10,
         marginBottom: 10, 
@@ -35,14 +37,15 @@ export const ProductManagerStyles = StyleSheet.create({
         marginRight: 10 
     },
     name: { 
-        fontWeight: '700' 
+        fontWeight: '700',
+        color: colors.text
     },
     price: { 
-        color: '#444' 
+        color: colors.text
     },
     desc: { 
         fontSize: 12, 
-        color: '#777' 
+        color: colors.placeholder 
     },
     deleteBtn: { 
         backgroundColor: '#ffe5e5', 
@@ -57,14 +60,14 @@ export const ProductManagerStyles = StyleSheet.create({
         marginTop: 10 
     },
     input: { 
-        backgroundColor: '#f4f4f4', 
+        backgroundColor: colors.inputBg, 
         padding: 10, 
         borderRadius: 10, 
         marginBottom: 8, 
-        color: 'black' 
+        color: colors.text
     },
     pickerBox: { 
-        backgroundColor: '#f4f4f4', 
+        backgroundColor: colors.inputBg, 
         borderRadius: 10, 
         marginBottom: 8, 
         overflow: 'hidden', 
@@ -72,32 +75,33 @@ export const ProductManagerStyles = StyleSheet.create({
         height: 50 
     },
     imageBtn: { 
-        backgroundColor: '#eee', 
+        backgroundColor: colors.btnSecondaryBg, 
         padding: 10, 
         borderRadius: 10, 
         alignItems: 'center', 
         marginBottom: 8 
     },
     updateBtn: { 
-        backgroundColor: '#00c2e8', 
+        backgroundColor: colors.btnPrimaryBg, 
         padding: 12, 
         borderRadius: 10, 
         alignItems: 'center' 
     },
     updateText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: '700' 
     },
     addBox: { 
         marginTop: 10, 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 15, 
         borderRadius: 14 
     },
     subtitle: { 
         fontSize: 16, 
         fontWeight: '700', 
-        marginBottom: 10 
+        marginBottom: 10,
+        color: colors.text
     },
     addBtn: { 
         backgroundColor: '#28a745', 
@@ -119,7 +123,7 @@ export const ProductManagerStyles = StyleSheet.create({
         height: 90, 
         borderRadius: 45, 
         borderWidth: 2, 
-        borderColor: '#ddd' 
+        borderColor: colors.border
     },
 
     dropdownButton: { 
@@ -133,7 +137,7 @@ export const ProductManagerStyles = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.5)' 
     },
     modalContent: { 
-        backgroundColor: 'white', 
+        backgroundColor: colors.card, 
         borderTopLeftRadius: 20, 
         borderTopRightRadius: 20, 
         maxHeight: 300, 
@@ -142,11 +146,11 @@ export const ProductManagerStyles = StyleSheet.create({
     modalOption: { 
         paddingVertical: 15, 
         borderBottomWidth: 1, 
-        borderBottomColor: '#eee', 
+        borderBottomColor: colors.border, 
         alignItems: 'center' 
     },
     modalOptionText: { 
         fontSize: 18, 
-        color: 'black' 
+        color: colors.text
     }
 });

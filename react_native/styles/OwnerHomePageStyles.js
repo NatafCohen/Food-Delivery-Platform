@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
 
-export const OwnerHomePageStyles = StyleSheet.create({
+export const OwnerHomePageStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
         padding: 20, 
-        backgroundColor: '#fff' 
+        backgroundColor: colors.background
     },
     center: { 
         flex: 1, 
@@ -19,29 +19,31 @@ export const OwnerHomePageStyles = StyleSheet.create({
     },
     h2: { 
         fontSize: 24, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold',
+        color: colors.text
     },
     h4: { 
         fontSize: 18, 
         fontWeight: 'bold', 
         marginTop: 20, 
-        marginBottom: 10 
+        marginBottom: 10,
+        color: colors.text
     },
     muted: { 
-        color: '#666' 
+        color: colors.placeholder
     },
     primaryBtn: {
-        backgroundColor: '#00c2e8',
+        backgroundColor: colors.btnPrimaryBg,
         padding: 12,
         borderRadius: 8
     },
     btnText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold' 
     },
     logoutButton: {
         padding: 8,
-        backgroundColor: '#fff',
+        backgroundColor: colors.card,
         borderRadius: 20,
         elevation: 2
     },

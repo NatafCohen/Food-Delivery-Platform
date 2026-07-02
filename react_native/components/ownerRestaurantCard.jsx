@@ -2,10 +2,13 @@ import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router'; 
 import { API_URL } from '../apiConfig';
-import { ownerRestaurantCardStyles as styles } from '../styles/ownerRestaurantCardStyles';
+import { ownerRestaurantCardStyles } from '../styles/ownerRestaurantCardStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export default function RestaurantCard({ restaurant, onDelete }) {
-const router = useRouter();
+    const { colors } = useTheme();
+    const styles = ownerRestaurantCardStyles(colors);
+    const router = useRouter();
 
     const handlePress = () => {
         router.push({

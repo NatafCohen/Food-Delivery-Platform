@@ -3,7 +3,8 @@ import { View, Text, Image, Pressable } from 'react-native';
 import { API_URL } from '../apiConfig';
 import { getIconForCategory } from '../utils/RestaurantUtils';
 import { Ionicons } from '@expo/vector-icons';
-import { restaurantCardStyles as styles } from '../styles/restaurantCardStyles';
+import { restaurantCardStyles } from '../styles/restaurantCardStyles';
+import { useTheme } from '../context/ThemeContext';
 
 const imageMapping: { [key: string]: any } = {
     '/images/defaultRestaurant.png': require('../assets/images/defaultRestaurant.png'),
@@ -52,7 +53,9 @@ interface RestaurantCardProps {
 
 export default function RestaurantCard({ rest, user, isFavorite, toggleFavorite, onDelete, onPress }: RestaurantCardProps) {
     const restaurant = rest || {};
-
+    const { colors } = useTheme();
+    const styles = restaurantCardStyles(colors);
+    
     return (
         <Pressable style={styles.card} onPress={onPress}>
             <Image

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Modal, View, Text, TouchableOpacity, TextInput, Image } from 'react-native';
 import { API_URL } from '../apiConfig';
-import { menuModalsStyles as styles } from '../styles/menuModalsStyles';
-
+import { menuModalsStyles } from '../styles/menuModalsStyles';
+import { useTheme } from '../context/ThemeContext';
 
 export const CATEGORIES_ORDER = ['Starters', 'Mains', 'Desserts', 'Drinks'];
 
@@ -16,6 +16,8 @@ export const groupMenuByCategory = (menu = []) => {
 };
 
 export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
+    const { colors } = useTheme();
+    const styles = menuModalsStyles(colors);
     if (!product) return null;
     return (
         <Modal visible={visible} transparent animationType="fade">
@@ -40,6 +42,8 @@ export function ProductDetailsModal({ visible, product, onClose, onAdd }) {
 }
 
 export function AddToCartModal({ visible, product, onClose, onConfirm }) {
+    const { colors } = useTheme();
+    const styles = menuModalsStyles(colors);
     const [note, setNote] = useState('');
     if (!product) return null;
     return (
@@ -66,6 +70,8 @@ export function AddToCartModal({ visible, product, onClose, onConfirm }) {
 }
 
 export function LoginRequiredModal({ visible, onClose, onLogin }) {
+    const { colors } = useTheme();
+    const styles = menuModalsStyles(colors);
     return (
         <Modal visible={visible} transparent animationType="fade">
             <TouchableOpacity 

@@ -6,14 +6,16 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
-import { globalStyles, colors } from '../styles/theme';
+import { entyStyles } from '../styles/entyStyles';
 import PasswordInput from '../components/PasswordInput';
 import { Stack } from 'expo-router';
+import { useTheme } from '../context/ThemeContext';
 
 export default function LoginScreen() {
     const { login } = useAuth();
     const router = useRouter();
-
+    const { colors } = useTheme();
+    const styles = entyStyles(colors);
     const [credentials, setCredentials] = useState({ username: '', password: '' });
     const [isOwner, setIsOwner] = useState(false);
     const [error, setError] = useState('');
@@ -57,47 +59,47 @@ export default function LoginScreen() {
                 }
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
             >
-                <View style={globalStyles.card}>
-                    <Text style={globalStyles.title}>
+                <View style={styles.card}>
+                    <Text style={styles.title}>
                         {isOwner ? 'Owner Login' : 'User Login'}
                     </Text>
 
-                    {error ? <Text style={globalStyles.errorText}>{error}</Text> : null}
+                    {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
                     <View style={{ flexDirection: 'row', gap: 10, marginBottom: 24 }}>
                         <TouchableOpacity 
                             style={[
-                                globalStyles.btnSecondary, 
+                                styles.btnSecondary, 
                                 { flex: 1 }, 
                                 !isOwner && { backgroundColor: colors.primary }
                             ]}
                             onPress={() => setIsOwner(false)}
                         >
                             <Text style={[
-                                globalStyles.btnSecondaryText, 
+                                styles.btnSecondaryText, 
                                 !isOwner && { color: '#ffffff' }
                             ]}>User</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity 
                             style={[
-                                globalStyles.btnSecondary, 
+                                styles.btnSecondary, 
                                 { flex: 1 }, 
                                 isOwner && { backgroundColor: colors.primary }
                             ]}
                             onPress={() => setIsOwner(true)}
                         >
                             <Text style={[
-                                globalStyles.btnSecondaryText, 
+                                styles.btnSecondaryText, 
                                 isOwner && { color: '#ffffff' }
                             ]}>Owner</Text>
                         </TouchableOpacity>
                     </View>
 
                     <View>
-                        <Text style={globalStyles.inputLabel}>Username</Text>
+                        <Text style={styles.inputLabel}>Username</Text>
                         <TextInput
-                            style={globalStyles.input}
+                            style={styles.input}
                             placeholder="Enter your username"
                             placeholderTextColor={colors.textMuted}
                             value={credentials.username}
@@ -108,7 +110,7 @@ export default function LoginScreen() {
                     </View>
 
                     <View>
-                        <Text style={globalStyles.inputLabel}>Password</Text>
+                        <Text style={styles.inputLabel}>Password</Text>
                         <PasswordInput
                             value={credentials.password}
                             onChangeText={(text) => handleInputChange('password', text)}
@@ -118,19 +120,19 @@ export default function LoginScreen() {
                     </View>
 
                     <TouchableOpacity 
-                        style={[globalStyles.btnPrimary, loading && { opacity: 0.7 }]}
+                        style={[styles.btnPrimary, loading && { opacity: 0.7 }]}
                         onPress={handleSubmit}
                         disabled={loading}
                     >
                         {loading ? (
                             <ActivityIndicator color={colors.primary} />
                         ) : (
-                            <Text style={globalStyles.btnPrimaryText}>Login</Text>
+                            <Text style={styles.btnPrimaryText}>Login</Text>
                         )}
                     </TouchableOpacity>
 
                     <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 24 }}>
-                        <Text style={{ color: colors.textMuted }}>New to Wolt? </Text>
+                        <Text style={{ color: colors.text }}>New to Wolt? </Text>
                         <TouchableOpacity onPress={() => router.push('/register')}>
                             <Text style={{ color: colors.primary, fontWeight: 'bold' }}>Create an account</Text>
                         </TouchableOpacity>

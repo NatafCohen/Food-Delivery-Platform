@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-export const AddressesStyles = StyleSheet.create({
+export const AddressesStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
-        backgroundColor: '#f8f8f8', 
+        backgroundColor: colors.background, 
         padding: 20 
     },
     centerContainer: { 
@@ -18,16 +18,16 @@ export const AddressesStyles = StyleSheet.create({
         color: '#333' 
     },
     addressCard: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 18, 
         borderRadius: 12, 
         marginBottom: 12, 
         borderWidth: 1, 
-        borderColor: '#eee' 
+        borderColor: colors.border
     },
     activeCard: { 
-        borderColor: '#00C2E8', 
-        backgroundColor: '#F0FAFF' 
+        borderColor: colors.primary, 
+        backgroundColor: colors.btnSecondaryBg
     },
     addressInfo: { 
         marginBottom: 12 
@@ -35,7 +35,7 @@ export const AddressesStyles = StyleSheet.create({
     label: { 
         fontSize: 16, 
         fontWeight: 'bold', 
-        color: '#333' 
+        color: colors.text
     },
     homeBadge: { 
         backgroundColor: '#FFC107', 
@@ -49,7 +49,7 @@ export const AddressesStyles = StyleSheet.create({
     },
     addressText: { 
         fontSize: 14, 
-        color: '#666', 
+        color: colors.placeholder, 
         marginTop: 4 
     },
     actionsRow: { 
@@ -57,40 +57,40 @@ export const AddressesStyles = StyleSheet.create({
         justifyContent: 'flex-start', 
         alignItems: 'center', 
         borderTopWidth: 1, 
-        borderTopColor: '#f0f0f0', 
+        borderTopColor: colors.border, 
         paddingTop: 12,
         gap: 10
     },
     activeText: { 
-        color: '#00C2E8', 
+        color: colors.primary, 
         fontWeight: 'bold', 
         fontSize: 14 
     },
     actionBtn: { 
         paddingVertical: 6, 
         paddingHorizontal: 12, 
-        backgroundColor: '#eaf4f7', 
+        backgroundColor: colors.btnSecondaryBg, 
         borderRadius: 20 
     },
     actionBtnText: { 
-        color: '#008ba3', 
+        color: colors.btnSecondaryText, 
         fontWeight: '600', 
         fontSize: 13 
     },
     emptyText: { 
         textAlign: 'center', 
-        color: '#777', 
+        color: colors.placeholder, 
         marginTop: 20 
     },
     addButton: { 
-        backgroundColor: '#00C2E8', 
+        backgroundColor: colors.btnPrimaryBg, 
         padding: 15, 
         borderRadius: 8, 
         alignItems: 'center', 
         marginTop: 10 
     },
     addButtonText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold' 
     },
     modalOverlay: { 
@@ -100,27 +100,30 @@ export const AddressesStyles = StyleSheet.create({
         padding: 20 
     },
     modalContent: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 20, 
         borderRadius: 15 
     },
     modalTitle: { 
         fontSize: 18, 
         fontWeight: 'bold', 
-        marginBottom: 15 
+        marginBottom: 15,
+        color: colors.text
     },
     input: { 
         borderWidth: 1, 
-        borderColor: '#ddd', 
+        borderColor: colors.inputBorder, 
         borderRadius: 8, 
         padding: 12, 
-        marginBottom: 15 
+        marginBottom: 15,
+        color: colors.text
     },
     modalBtn: { 
         flex: 1, 
         padding: 12, 
         borderRadius: 8, 
-        alignItems: 'center' 
+        alignItems: 'center',
+        backgroundColor: colors.btnPrimaryBg
     },
     modalBtnText: { 
         color: '#fff', 

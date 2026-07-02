@@ -3,11 +3,14 @@ import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, Alert, Mod
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import { useAuth } from '../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
-import { AddressesStyles as styles } from '../../styles/AddressesStyles';
+import { AddressesStyles } from '../../styles/AddressesStyles';
 import { validateLatitude, validateLongitude } from '../../utils/validators';
 import {Stack } from 'expo-router';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function AddressesScreen() {
+    const { colors } = useTheme();
+    const styles = AddressesStyles(colors);
     const { user, token, switchActiveAddress, setUser } = useAuth();
     const addresses = user?.addresses || [];
     const [loading, setLoading] = useState(true);
@@ -190,7 +193,7 @@ export default function AddressesScreen() {
             )}
 
             <TouchableOpacity style={styles.addButton} onPress={() => setShowAddModal(true)}>
-                <Text style={styles.addButtonText}>+ Add New Address</Text>
+                <Text style={styles.addButtonText}>+ Add New</Text>
             </TouchableOpacity>
 
             <Modal visible={showAddModal} transparent animationType="slide">

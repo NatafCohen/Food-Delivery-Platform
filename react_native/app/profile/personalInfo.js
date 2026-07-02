@@ -3,11 +3,14 @@ import { View, Text, TextInput, TouchableOpacity, Alert, Image } from 'react-nat
 import { useAuth } from '../../context/AuthContext';
 import { AuthenticatedFetch } from '../../context/AuthenticatedFetch';
 import * as ImagePicker from 'expo-image-picker';
-import { personalInfoStyles as styles } from '../../styles/personalInfoStyles';
+import { personalInfoStyles } from '../../styles/personalInfoStyles';
 import { API_URL } from '../../apiConfig';
 import {Stack } from 'expo-router';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function PersonalInfoScreen() {
+    const { colors } = useTheme();
+    const styles = personalInfoStyles(colors);
     const { user, setUser, token } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
     const [form, setForm] = useState({ 

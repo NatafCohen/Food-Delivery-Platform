@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-export const CartScreenStyles = StyleSheet.create({
+export const CartScreenStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
-        backgroundColor: '#f8f9fa' 
+        backgroundColor: colors.background 
     },
     emptyContainer: { 
         flex: 1, 
@@ -16,7 +16,7 @@ export const CartScreenStyles = StyleSheet.create({
     },
     emptyText: { 
         fontSize: 18, 
-        color: '#666', 
+        color: colors.placeholder, 
         fontWeight: 'bold' 
     },
     scrollContent: { 
@@ -26,11 +26,11 @@ export const CartScreenStyles = StyleSheet.create({
     sectionTitle: { 
         fontSize: 20, 
         fontWeight: 'bold', 
-        color: '#333', 
+        color: colors.text, 
         marginBottom: 15 
     },
     itemsContainer: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         borderRadius: 15, 
         padding: 15, 
         elevation: 2 
@@ -49,24 +49,25 @@ export const CartScreenStyles = StyleSheet.create({
     itemName: { 
         fontSize: 16, 
         fontWeight: 'bold', 
-        color: '#333' 
+        color: colors.text
     },
     itemPrice: { 
         fontSize: 15, 
-        color: '#555', 
+        color: colors.placeholder, 
         marginTop: 4 
     },
     noteInput: { 
-        backgroundColor: '#f5f5f5', 
+        backgroundColor: colors.inputBg, 
         borderRadius: 8, 
         padding: 8, 
         marginTop: 8, 
-        fontSize: 13 
+        fontSize: 13,
+        color: colors.text
     },
     quantityControls: { 
         flexDirection: 'row', 
         alignItems: 'center', 
-        backgroundColor: '#f0f0f0', 
+        backgroundColor: colors.inputBg, 
         borderRadius: 20, 
         height: 40, 
         paddingHorizontal: 5 
@@ -79,32 +80,35 @@ export const CartScreenStyles = StyleSheet.create({
     },
     qtyText: { 
         fontSize: 20, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold',
+        color: colors.text
     },
     qtyAmount: { 
         fontSize: 16, 
         fontWeight: 'bold', 
-        marginHorizontal: 10 
+        marginHorizontal: 10,
+        color: colors.text
     },
     addressCard: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 15, 
         borderRadius: 12, 
         marginBottom: 10, 
         borderWidth: 1, 
-        borderColor: '#ddd' 
+        borderColor: colors.border
     },
     addressCardSelected: { 
-        borderColor: '#00c2e8', 
-        backgroundColor: '#eaf4f7' 
+        borderColor: colors.primary, 
+        backgroundColor: colors.btnSecondaryBg
     },
     addressLabel: { 
         fontWeight: 'bold', 
         fontSize: 15, 
-        marginBottom: 4 
+        marginBottom: 4,
+        color: colors.text
     },
     addressText: { 
-        color: '#666', 
+        color: colors.placeholder, 
         fontSize: 13 
     },
     errorText: { 
@@ -115,11 +119,11 @@ export const CartScreenStyles = StyleSheet.create({
         position: 'absolute', 
         bottom: 0, 
         width: '100%', 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 20, 
         elevation: 10, 
         borderTopWidth: 1, 
-        borderTopColor: '#eee' 
+        borderTopColor: colors.border
     },
     totalRow: { 
         flexDirection: 'row', 
@@ -129,24 +133,24 @@ export const CartScreenStyles = StyleSheet.create({
     totalLabel: { 
         fontSize: 18, 
         fontWeight: 'bold', 
-        color: '#333' 
+        color: colors.text
     },
     totalAmount: { 
         fontSize: 20, 
         fontWeight: 'bold', 
-        color: '#00c2e8' 
+        color: colors.primary
     },
     checkoutBtn: { 
-        backgroundColor: '#00c2e8', 
+        backgroundColor: colors.btnPrimaryBg, 
         paddingVertical: 15, 
         borderRadius: 30, 
         alignItems: 'center' 
     },
     checkoutBtnDisabled: { 
-        backgroundColor: '#a0dbe8' 
+        backgroundColor: colors.border
     },
     checkoutBtnText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontSize: 16, 
         fontWeight: 'bold' 
     }

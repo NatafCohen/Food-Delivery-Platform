@@ -2,10 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import {Stack, useLocalSearchParams } from 'expo-router';
 import { AuthenticatedFetch } from '../../../context/AuthenticatedFetch';
-import { OrderDetailsStyles as styles } from '../../../styles/OrderDetailsStyles';
+import { OrderDetailsStyles } from '../../../styles/OrderDetailsStyles';
 import { useAuth } from '../../../context/AuthContext';
+import { useTheme } from '../../../context/ThemeContext';
+
 
 export default function OrderDetailsScreen() {
+    const { colors } = useTheme();
+    const styles = OrderDetailsStyles(colors);
     const { id } = useLocalSearchParams();
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);

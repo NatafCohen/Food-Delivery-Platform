@@ -8,11 +8,13 @@ import {
   toggleCategoryInList,
   DEFAULT_TEMP_PRODUCT
 } from '../utils/ownerHomeHelpers';
-import { OwnerHomePageFormStyles as styles } from '../styles/OwnerHomePageFormStyles';
+import { OwnerHomePageFormStyles } from '../styles/OwnerHomePageFormStyles';
 import { validateLongitude, validateLatitude } from '../utils/validators';
-
+import { useTheme } from '../context/ThemeContext';
 
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
+    const { colors } = useTheme();
+    const styles = OwnerHomePageFormStyles(colors);
     const [modalVisible, setModalVisible] = useState(false);
     
     const safeOptions = Array.isArray(options) ? options : [];
@@ -26,7 +28,7 @@ const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) 
                 style={styles.dropdownButton} 
                 onPress={() => setModalVisible(true)}
             >
-                <Text style={{ color: selectedLabel ? 'black' : '#888', textAlign: 'center' }}>
+                <Text style={{ color: selectedLabel ? colors.text : colors.textMuted, textAlign: 'center' }}>
                     {selectedLabel || placeholder}
                 </Text>
             </TouchableOpacity>
@@ -67,6 +69,8 @@ export default function OwnerHomePageForm({
     setLocationErrors,
     onSubmit
 }) {
+  const { colors } = useTheme();
+  const styles = OwnerHomePageFormStyles(colors);
   const [productError, setProductError] = useState('');
 
   const handleInputChange = (name, value) => {
@@ -121,7 +125,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Restaurant Name</Text>
       <TextInput 
-        placeholder="e.g. Giraffe"
+        placeholder=""
         value={restaurant.name} 
         onChangeText={(t) => handleInputChange('name', t)} 
         style={[styles.input, locationErrors.name && { borderColor: 'red' }]} 
@@ -130,7 +134,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Address</Text>
       <TextInput 
-        placeholder="e.g. HaArba'a St 16, Tel Aviv"
+        placeholder=""
         value={restaurant.address} 
         onChangeText={(t) => handleInputChange('address', t)} 
         style={[styles.input, locationErrors.address && { borderColor: 'red' }]} 
@@ -139,7 +143,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Latitude</Text>
       <TextInput 
-        placeholder="e.g. 32.0700"
+        placeholder="Lat"
         value={String(restaurant.lat || '')} 
         keyboardType="numeric" 
         onChangeText={(t) => handleLocationChange('lat', t.replace(/[^0-9]/g, ''))} 
@@ -149,7 +153,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.label}>Longitude</Text>
       <TextInput 
-        placeholder="e.g. 34.7900"
+        placeholder="Lng"
         value={String(restaurant.lng || '')} 
         keyboardType="numeric" 
         onChangeText={(t) => handleLocationChange('lng', t.replace(/[^0-9]/g, ''))} 
@@ -183,7 +187,7 @@ export default function OwnerHomePageForm({
       <View style={styles.categoriesWrap}>
         {CATEGORY_OPTIONS.map(cat => (
           <Pressable key={cat} onPress={() => handleCategoryToggle(cat)} style={[styles.catBtn, restaurant.categories?.includes(cat) && styles.catSelected]}>
-            <Text style={{ color: restaurant.categories?.includes(cat) ? 'white' : 'black' }}>{cat}</Text>
+            <Text style={{ color: restaurant.categories?.includes(cat) ? colors.btnPrimaryText : colors.text }}>{cat}</Text>
           </Pressable>
         ))}
       </View>
@@ -197,7 +201,7 @@ export default function OwnerHomePageForm({
 
       <Text style={styles.sectionTitle}>Add Menu Items</Text>
       <TextInput 
-        placeholder="Product Name (e.g. Pizza)" 
+        placeholder="Product Name" 
         placeholderTextColor="#888" 
         value={tempProduct.name} 
         onChangeText={(t) => setTempProduct(p => ({...p, name: t}))} 
@@ -205,7 +209,7 @@ export default function OwnerHomePageForm({
       />
       
       <TextInput 
-        placeholder="Price (e.g. 45)" 
+        placeholder="Price" 
         placeholderTextColor="#888" 
         keyboardType="numeric" 
         value={String(tempProduct.price || '')} 
@@ -214,7 +218,7 @@ export default function OwnerHomePageForm({
       />
       
       <TextInput 
-        placeholder="Description (ingredients, size, etc.)" 
+        placeholder="Description" 
         placeholderTextColor="#888" 
         value={tempProduct.description} 
         onChangeText={(t) => setTempProduct(p => ({...p, description: t}))} 

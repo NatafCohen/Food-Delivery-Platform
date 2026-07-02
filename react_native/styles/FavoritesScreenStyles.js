@@ -1,10 +1,10 @@
 import { StyleSheet } from 'react-native';
 
-export const FavoritesScreenStyles = StyleSheet.create({
+export const FavoritesScreenStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
         padding: 20, 
-        backgroundColor: '#f8f8f8' 
+        backgroundColor: colors.background
     },
     center: { 
         flex: 1, 
@@ -15,15 +15,15 @@ export const FavoritesScreenStyles = StyleSheet.create({
         fontSize: 22, 
         fontWeight: 'bold', 
         marginBottom: 20, 
-        color: '#333' 
+        color: colors.text 
     },
     emptyText: { 
         textAlign: 'center', 
-        color: '#777', 
+        color: colors.placeholder, 
         marginTop: 50 
     },
     card: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 15, 
         borderRadius: 12, 
         marginBottom: 12, 
@@ -48,11 +48,12 @@ export const FavoritesScreenStyles = StyleSheet.create({
     },
     name: { 
         fontSize: 16, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold',
+        color: colors.text 
     },
     address: { 
         fontSize: 12, 
-        color: '#666', 
+        color: colors.placeholder, 
         marginTop: 4 
     },
     star: { 

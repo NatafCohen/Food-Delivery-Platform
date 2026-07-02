@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
 
-export const OrderHistoryStyles = StyleSheet.create({
+export const OrderHistoryStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
-        backgroundColor: '#f8f8f8', 
+        backgroundColor: colors.background, 
         padding: 20 
     },
     centerContainer: { 
@@ -15,10 +15,10 @@ export const OrderHistoryStyles = StyleSheet.create({
         fontSize: 22, 
         fontWeight: 'bold', 
         marginBottom: 20, 
-        color: '#333' 
+        color: colors.text
     },
     orderCard: { 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 20, 
         borderRadius: 12, 
         marginBottom: 15,
@@ -35,7 +35,8 @@ export const OrderHistoryStyles = StyleSheet.create({
     },
     restaurantName: { 
         fontSize: 16, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold',
+        color: colors.text
     },
     status: { 
         color: 'green', 
@@ -44,13 +45,20 @@ export const OrderHistoryStyles = StyleSheet.create({
     },
     price: { 
         fontSize: 16, 
-        fontWeight: 'bold' 
+        fontWeight: 'bold',
+        color: colors.text
     },
     errorText: { 
         color: 'red' 
     },
     emptyContainer: { 
         alignItems: 'center', 
+        marginTop: 50,
+        color: colors.text
+    },
+    emptyText: { 
+        textAlign: 'center', 
+        color: colors.placeholder, 
         marginTop: 50 
-    }
+    },
 });

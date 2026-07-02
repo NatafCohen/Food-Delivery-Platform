@@ -1,22 +1,22 @@
 import { StyleSheet } from 'react-native';
 
-export const securityStyles = StyleSheet.create({
+export const securityStyles = (colors) => StyleSheet.create({
     container: { 
         flex: 1, 
         padding: 20, 
-        backgroundColor: '#f8f8f8' 
+        backgroundColor: colors.background 
     },
     title: { 
         fontSize: 22, 
         fontWeight: 'bold', 
         marginBottom: 20, 
-        color: '#333' 
+        color: colors.text
     },
     menuItem: { 
         flexDirection: 'row', 
         justifyContent: 'space-between', 
         alignItems: 'center', 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.card, 
         padding: 20, 
         borderRadius: 12, 
         shadowColor: '#000', 
@@ -30,7 +30,7 @@ export const securityStyles = StyleSheet.create({
     menuText: { 
         fontSize: 16, 
         marginLeft: 15, 
-        color: '#333', 
+        color: colors.text, 
         fontWeight: '500' 
     },
     backBtn: { 
@@ -39,19 +39,19 @@ export const securityStyles = StyleSheet.create({
         marginBottom: 20 
     },
     backBtnText: { 
-        color: '#00C2E8', 
+        color: colors.primary, 
         fontSize: 16, 
         marginLeft: 5 
     },
     button: { 
-        backgroundColor: '#00C2E8', 
+        backgroundColor: colors.btnPrimaryBg, 
         padding: 15, 
         borderRadius: 8, 
         alignItems: 'center', 
         marginTop: 10 
     },
     buttonText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold' 
     }
 });

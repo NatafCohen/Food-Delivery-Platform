@@ -8,17 +8,20 @@ import {
     Modal,
     ScrollView
 } from 'react-native';
-import { RestaurantInfoEditorStyles as styles } from '../styles/RestaurantInfoEditorStyles';
+import { RestaurantInfoEditorStyles } from '../styles/RestaurantInfoEditorStyles';
 import { CATEGORY_OPTIONS } from '../utils/ownerHomeHelpers';
+import { useTheme } from '../context/ThemeContext';
 
 const CustomDropdown = ({ selectedValue, onValueChange, options, placeholder }) => {
+    const { colors } = useTheme();
+    const styles = RestaurantInfoEditorStyles(colors);
     const [modalVisible, setModalVisible] = useState(false);
     const selectedLabel = options.find(opt => opt.value === selectedValue)?.label;
 
     return (
       <>
         <TouchableOpacity style={styles.dropdownButton} onPress={() => setModalVisible(true)}>
-          <Text style={{ color: selectedLabel !== undefined ? 'black' : '#888', textAlign: 'center' }}>
+          <Text style={{ color: selectedLabel !== undefined ? colors.text : '#888', textAlign: 'center' }}>
             {selectedLabel !== undefined ? selectedLabel : placeholder}
           </Text>
         </TouchableOpacity>
@@ -57,7 +60,8 @@ export default function RestaurantInfoEditor({
     handleUpdateRestaurant,
     handleRestaurantImageChange
 }) {
-
+    const { colors } = useTheme();
+    const styles = RestaurantInfoEditorStyles(colors);
     const toggleCategory = (cat) => {
         const exists = restaurant.categories.includes(cat);
 
@@ -172,9 +176,7 @@ export default function RestaurantInfoEditor({
                         ]}
                     >
                         <Text style={{
-                            color: restaurant.categories.includes(cat)
-                                ? 'white'
-                                : 'black'
+                            color: colors.text
                         }}>
                             {cat}
                         </Text>
@@ -186,7 +188,7 @@ export default function RestaurantInfoEditor({
                 style={styles.imageBtn}
                 onPress={handleRestaurantImageChange}
             >
-                <Text>📷 Change Restaurant Image</Text>
+                <Text style = {{color: colors.text }}>📷 Change Restaurant Image</Text>
             </TouchableOpacity>
 
             {restaurant.image ? (

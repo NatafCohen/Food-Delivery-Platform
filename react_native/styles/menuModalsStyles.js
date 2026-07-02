@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-export const menuModalsStyles = StyleSheet.create({
+export const menuModalsStyles = (colors) => StyleSheet.create({
     modalOverlay: { 
         flex: 1, 
         backgroundColor: 'rgba(0,0,0,0.5)', 
@@ -9,7 +9,7 @@ export const menuModalsStyles = StyleSheet.create({
     },
     modalContent: { 
         width: '80%', 
-        backgroundColor: '#fff', 
+        backgroundColor: colors.background, 
         padding: 20, 
         borderRadius: 20 
     },
@@ -22,45 +22,46 @@ export const menuModalsStyles = StyleSheet.create({
         fontSize: 22, 
         fontWeight: 'bold', 
         textAlign: 'center',
-        color: '#333',
+        color: colors.text,
         marginBottom: 8 
     },
     modalSubtitle: { 
         fontSize: 16, 
-        color: '#777', 
         textAlign: 'center',
-        marginBottom: 20 
+        marginBottom: 20,
+        color: colors.text
     },
     modalDesc: { 
-        marginBottom: 20 
+        marginBottom: 20,
+        color: colors.text
     },
     btn: { 
-        backgroundColor: '#00c2e8', 
+        backgroundColor: colors.btnPrimaryBg, 
         padding: 15, 
         borderRadius: 30, 
         alignItems: 'center' 
     },
     btnText: { 
-        color: '#fff', 
+        color: colors.btnPrimaryText, 
         fontWeight: 'bold' 
     },
     backBtn: { 
-        backgroundColor: '#e6f7fc', 
+        backgroundColor: colors.btnSecondaryBg, 
         marginTop: 10,
         padding: 15, 
         borderRadius: 30, 
         alignItems: 'center' 
     },
     backBtnText: { 
-        color: '#008ba3', 
+        color: colors.btnSecondaryText, 
         fontWeight: 'bold' 
     },
     closeBtnText: { 
-        color: '#008ba3', 
+        color: colors.btnSecondaryText, 
         fontWeight: 'bold' 
     },
     closeBtn: { 
-        backgroundColor: '#e6f7fc', 
+        backgroundColor: colors.btnSecondaryBg, 
         fontWeight: 'bold',
         marginTop: 10,
         padding: 15, 
@@ -69,10 +70,12 @@ export const menuModalsStyles = StyleSheet.create({
     },
     input: { 
         borderWidth: 1, 
-        borderColor: '#ccc', 
+        borderColor: colors.inputBorder, 
         borderRadius: 20, 
         padding: 20, 
         marginTop: 10, 
-        marginBottom: 10 
+        marginBottom: 10,
+        color: colors.text,
+        backgroundColor: colors.inputBg
     }
 });
