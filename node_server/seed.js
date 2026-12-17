@@ -99,7 +99,8 @@ const seedData = async () => {
         displayName: 'Demo Customer',
         phone: '0501234567',
         address: 'Dizengoff St 50, Tel Aviv',
-        location: { lat: 32.0775, lng: 34.7742 }
+        location: { lat: 32.0775, lng: 34.7742 },
+        image: '/images/defaultUser.png'
     });
 
     console.log(`Seeded ${restaurantIds.size} restaurants and ${productCount} dishes.`);
