@@ -1,116 +1,108 @@
-const API_BASE = process.env.API_URL || 'http://localhost:3000/api';
+// Fills the database with demo data through the public API:
+// one owner account that runs all demo restaurants, a demo customer,
+// 21 restaurants and their menus, each with a photo.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { restaurants } from './seed/restaurants.js';
 
-const masterOwnerPayload = {
-    username: "master_admin",
-    password: "Password123!",
-    confirmPassword: "Password123!",
-    restaurantName: "Zuzubra",
-    restaurantAddress: "Kfar Saba",
-    location: { lat: 32.1715, lng: 34.9070 },
-    openingHours: { open: "12:00", close: "23:00" },
-    categories: ["Asian"],
-    restaurantImage: "/images/defaultRestaurant.png"
+const API_BASE = process.env.API_URL || 'http://localhost:3000/api';
+const IMAGES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'seed', 'images');
+const DEMO_PASSWORD = 'Password123!';
+
+// Images are sent as data URIs, the same format the apps use for uploaded photos
+const imageData = (fileName) => {
+    const file = path.join(IMAGES_DIR, fileName);
+    if (!fs.existsSync(file)) return undefined;
+    return `data:image/jpeg;base64,${fs.readFileSync(file).toString('base64')}`;
 };
 
-const additionalRestaurants = [
-    {
-        name: "Giraffe", 
-        address: "Herzliya", 
-        location: { lat: 32.1624, lng: 34.8446 },
-        openingHours: { open: "11:30", close: "23:30" },
-        categories: ["Asian"], 
-        image: "/images/defaultRestaurant.png" 
+const post = (route, body, token) => fetch(`${API_BASE}${route}`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` })
     },
-    {
-        name: "Nono",
-        address: "Hod HaSharon",
-        location: { lat: 32.1540, lng: 34.8900 },
-        openingHours: { open: "12:00", close: "22:30" },
-        categories: ["Italian"],
-        image: "/images/defaultRestaurant.png"
-    }
-];
+    body: JSON.stringify(body)
+});
 
-const productsByRestaurant = {
-    "Zuzubra": [
-        { name: "Pad Krapow", description: "Spicy Thai dish with chili oil.", price: 68, category: "Mains" },
-        { name: "Super B", description: "Rich Asian noodle soup.", price: 72, category: "Mains" }
-    ],
-    "Giraffe": [
-        { name: "The Spicy Dish", description: "Signature spicy noodles.", price: 65, category: "Mains" },
-        { name: "Chaza Steamed Rice", description: "Classic steamed rice.", price: 18, category: "Starters" }
-    ],
-    "Nono": [
-        { name: "Margherita Pizza", description: "Fresh tomato sauce & mozzarella.", price: 54, category: "Mains" },
-        { name: "Truffle Pasta", description: "Creamy truffle sauce.", price: 78, category: "Mains" },
-        { name: "Tiramisu", description: "Classic Italian dessert.", price: 42, category: "Desserts" }
-    ]
+// wait until the API answers, instead of guessing how long startup takes
+const waitForApi = async (attempts = 30) => {
+    for (let i = 0; i < attempts; i++) {
+        try {
+            await fetch(`${API_BASE}/restaurants`);
+            return;
+        } catch {
+            await new Promise(r => setTimeout(r, 2000));
+        }
+    }
+    throw new Error(`API at ${API_BASE} did not respond`);
 };
 
 const seedData = async () => {
-    try {
-        const registerRes = await fetch(`${API_BASE}/owners`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(masterOwnerPayload)
-        });
+    await waitForApi();
 
-        const loginRes = await fetch(`${API_BASE}/owner-tokens`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: masterOwnerPayload.username, password: "Password123!" })
-        });
-        const loginData = await loginRes.json();
-        const token = loginData.token;
-        
-        const createdRestaurantIds = {};
-
-        const ownerDetailsRes = await fetch(`${API_BASE}/owners/${loginData.id}`, {
-            method: 'GET',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const ownerData = await ownerDetailsRes.json();
-        createdRestaurantIds["Zuzubra"] = ownerData.restaurants[0];
-
-        for (const restData of additionalRestaurants) {
-            const restRes = await fetch(`${API_BASE}/restaurants`, {
-                method: 'POST',
-                headers: { 
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` 
-                },
-                body: JSON.stringify(restData)
-            });
-
-            if (restRes.ok) {
-                const locationHeader = restRes.headers.get('Location');
-                const newRestId = locationHeader.split('/').pop();
-                createdRestaurantIds[restData.name] = newRestId;
-            }
-            await new Promise(r => setTimeout(r, 500)); 
-        }
-
-        for (const [restName, restId] of Object.entries(createdRestaurantIds)) {
-            if (!restId) continue;
-            
-            const products = productsByRestaurant[restName] || [];
-            for (const product of products) {
-                const prodRes = await fetch(`${API_BASE}/restaurants/${restId}/products`, {
-                    method: 'POST',
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}` 
-                    },
-                    body: JSON.stringify(product)
-                });
-
-                await new Promise(r => setTimeout(r, 300)); 
-            }
-        }
-
-    } catch (error) {
-        console.error("Seeding failed:", error.message);
+    // the owner registers together with the first restaurant
+    const [first, ...others] = restaurants;
+    const ownerRes = await post('/owners', {
+        username: 'demo_owner',
+        password: DEMO_PASSWORD,
+        confirmPassword: DEMO_PASSWORD,
+        restaurantName: first.name,
+        restaurantAddress: first.address,
+        location: first.location,
+        openingHours: first.openingHours,
+        categories: first.categories,
+        restaurantImage: imageData(first.image)
+    });
+    if (!ownerRes.ok) {
+        const { error } = await ownerRes.json().catch(() => ({}));
+        console.log(`Skipping seed: ${error?.message || ownerRes.status}`);
+        return;
     }
+
+    const loginRes = await post('/owner-tokens', { username: 'demo_owner', password: DEMO_PASSWORD });
+    const { token, id: ownerId } = await loginRes.json();
+
+    const ownerDetails = await fetch(`${API_BASE}/owners/${ownerId}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    }).then(r => r.json());
+
+    const restaurantIds = new Map([[first.name, ownerDetails.restaurants[0]]]);
+
+    for (const restaurant of others) {
+        const { menu, image, ...details } = restaurant;
+        const res = await post('/restaurants', { ...details, image: imageData(image) }, token);
+        if (!res.ok) {
+            console.error(`Could not create ${restaurant.name}: ${res.status}`);
+            continue;
+        }
+        restaurantIds.set(restaurant.name, res.headers.get('Location').split('/').pop());
+    }
+
+    let productCount = 0;
+    for (const restaurant of restaurants) {
+        const restaurantId = restaurantIds.get(restaurant.name);
+        if (!restaurantId) continue;
+
+        for (const { image, ...product } of restaurant.menu) {
+            const res = await post(`/restaurants/${restaurantId}/products`, { ...product, image: imageData(image) }, token);
+            if (res.ok) productCount++;
+            else console.error(`Could not add ${product.name} to ${restaurant.name}: ${res.status}`);
+        }
+    }
+
+    await post('/users', {
+        username: 'demo_customer',
+        password: DEMO_PASSWORD,
+        confirmPassword: DEMO_PASSWORD,
+        displayName: 'Demo Customer',
+        phone: '0501234567',
+        address: 'Dizengoff St 50, Tel Aviv',
+        location: { lat: 32.0775, lng: 34.7742 }
+    });
+
+    console.log(`Seeded ${restaurantIds.size} restaurants and ${productCount} dishes.`);
 };
-setTimeout(seedData, 15000);
-setInterval(() => {}, 1000 * 60 * 60);
+
+seedData().catch(error => console.error('Seeding failed:', error.message));
