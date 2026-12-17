@@ -50,7 +50,7 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
                         />
                     ) : (
                         <img 
-                            src={userData?.image || '/images/defaultUserPicture.png'} 
+                            src={userData?.image || '/images/defaultUser.png'} 
                             alt="Profile Preview" 
                             className="rounded-circle shadow-sm mb-3" 
                             style={{ width: '120px', height: '120px', objectFit: 'cover', border: '3px solid var(--brand-color)' }} 
@@ -76,4 +76,4 @@ export default function PersonalInfoTab({ userData, onRefresh }) {
             </form>
         </div>
     );
-}
+}

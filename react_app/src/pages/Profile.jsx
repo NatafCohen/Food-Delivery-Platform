@@ -118,7 +118,7 @@ return (
                     <div className="custom-app-card p-3 shadow-sm h-100">
                         <div className="text-center mb-4 mt-2">
                             <img 
-                                src={userData?.image || '/images/defaultUserPicture.png'} 
+                                src={userData?.image || '/images/defaultUser.png'} 
                                 alt="Profile" 
                                 className="rounded-circle shadow-sm mb-3" 
                                 style={{ width: '80px', height: '80px', objectFit: 'cover', border: '3px solid var(--brand-color)' }} 
@@ -151,4 +151,4 @@ return (
         </div>
     );
 
-}
+}
