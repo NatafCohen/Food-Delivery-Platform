@@ -94,15 +94,29 @@ To use other ports (1024–65535, all different and free):
 
 The demo data lives in [`node_server/seed/`](node_server/seed). Food photos are free images from [Unsplash](https://unsplash.com/license).
 
-## Screenshots (mobile)
+## Screenshots
 
-| Login | Sign up | Home | Dark mode |
-| :---: | :---: | :---: | :---: |
-| <img width="190" alt="Login screen" src="https://github.com/user-attachments/assets/2f2e39ad-09f3-4b97-9a31-031a4ea363bc" /> | <img width="190" alt="Sign-up screen" src="https://github.com/user-attachments/assets/349ce40a-e055-4f3b-aef7-b3559859dcd9" /> | <img width="190" alt="Home screen" src="https://github.com/user-attachments/assets/4e3ae229-4229-4e81-af6f-f10c7c0f1aad" /> | <img width="190" alt="Home screen in dark mode" src="https://github.com/user-attachments/assets/67492297-d1e1-4c56-a4c0-ccd6f9ece80a" /> |
+The screenshots show the demo data that `run-project.ps1` loads.
 
-| Cart | Profile | Owner home | Add a restaurant |
+### Web app
+
+| Home | Restaurant menu and cart |
+| :---: | :---: |
+| <img alt="Home page with restaurants sorted by distance" src="docs/screenshots/web-home.jpg" /> | <img alt="Restaurant menu with items in the cart" src="docs/screenshots/web-restaurant-cart.jpg" /> |
+| **Dark mode** | **Owner dashboard** |
+| <img alt="Home page in dark mode" src="docs/screenshots/web-dark-mode.jpg" /> | <img alt="Owner dashboard with all managed restaurants" src="docs/screenshots/web-owner-dashboard.jpg" /> |
+
+<p align="center"><img width="640" alt="Menu management for restaurant owners" src="docs/screenshots/web-menu-management.jpg" /><br/><em>Menu management for restaurant owners</em></p>
+
+### Mobile app
+
+| Home | Restaurant menu | Cart | Dark mode |
 | :---: | :---: | :---: | :---: |
-| <img width="190" alt="Shopping cart" src="https://github.com/user-attachments/assets/a08e22b7-9a0b-47dd-9741-7850d4e0ca89" /> | <img width="190" alt="Profile" src="https://github.com/user-attachments/assets/82dbda8d-a7d8-4f55-9ea5-bdc1ce96ed1c" /> | <img width="190" alt="Owner home" src="https://github.com/user-attachments/assets/33e9dd17-7502-4db2-8f09-d6b88eea3277" /> | <img width="190" alt="Adding a restaurant" src="https://github.com/user-attachments/assets/c354f5da-6af8-4b5a-9dde-f35a9fb9d108" /> |
+| <img width="190" alt="Home screen" src="docs/screenshots/mobile-home.jpg" /> | <img width="190" alt="Restaurant menu with items added" src="docs/screenshots/mobile-menu.jpg" /> | <img width="190" alt="Shopping cart" src="docs/screenshots/mobile-cart.jpg" /> | <img width="190" alt="Home screen in dark mode" src="docs/screenshots/mobile-dark-mode.jpg" /> |
+
+| Login | Sign up | Profile | Owner home |
+| :---: | :---: | :---: | :---: |
+| <img width="190" alt="Login screen" src="https://github.com/user-attachments/assets/2f2e39ad-09f3-4b97-9a31-031a4ea363bc" /> | <img width="190" alt="Sign-up screen" src="https://github.com/user-attachments/assets/349ce40a-e055-4f3b-aef7-b3559859dcd9" /> | <img width="190" alt="Profile" src="docs/screenshots/mobile-profile.jpg" /> | <img width="190" alt="Owner home" src="docs/screenshots/mobile-owner-home.jpg" /> |
 
 More screenshots, including the full order flow, are in [wiki/screenshots.md](wiki/screenshots.md).
 
