@@ -105,7 +105,7 @@ export const loginUser = async (req, res, next) => {
         
         const token = jwt.sign(
             { id: user.id, username: user.username, role:"user" }, 
-            process.env.JWT_SECRET || 'your_secret_key',
+            process.env.JWT_SECRET,
             { expiresIn: '365d' }
         );
 
@@ -259,4 +259,4 @@ export const changePassword = async (req, res, next) => {
     } catch (error) {
         return next(error);
     }
-};
+};

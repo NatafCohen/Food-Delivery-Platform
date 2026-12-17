@@ -85,7 +85,7 @@ export const loginOwner = async (req, res, next) => {
                 username: owner.username,
                 role: "owner"
             },
-            process.env.JWT_SECRET || 'your_secret_key',
+            process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
@@ -98,4 +98,4 @@ export const loginOwner = async (req, res, next) => {
     } catch (error) {
         return next(error);
     }
-};
+};

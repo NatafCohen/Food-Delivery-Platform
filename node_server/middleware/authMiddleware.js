@@ -12,7 +12,7 @@ export const authenticate = (req, res, next) => {
     const token = authHeader.split(' ')[1];
 
     try {
-        const secretKey = process.env.JWT_SECRET || 'your_secret_key';
+        const secretKey = process.env.JWT_SECRET;
         // verify token authenticity
         const decoded = jwt.verify(token, secretKey);
         // attach user info to the request for use in controllers
@@ -38,4 +38,4 @@ export const authorizeUser = (req, res, next) => {
     }
 
     next();
-};
+};
