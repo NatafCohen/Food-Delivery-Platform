@@ -1,83 +1,114 @@
-# Wolt App - Full Stack Delivery System
+# Food Delivery Platform
 
-A comprehensive food delivery platform modeled after Wolt. The system features a React Web client, a React Native Mobile client, a Node.js/C++ backend, and persists data using MongoDB. The application allows users to browse restaurants, view menus, and place orders, while restaurant owners can manage their restaurants, menus, and business operations across both platforms.
+A Wolt-style food delivery system that runs on the web and on mobile. Customers find nearby restaurants, build an order and check out. Restaurant owners run their restaurants and menus from a dashboard. Behind the apps are a Node.js REST API, MongoDB, and a C++ TCP server that recommends products based on what similar users viewed. One command starts everything in Docker.
 
-### Wiki Folder:
-**Please note:** You can find more detailed explanations in the `wiki` folder, which contains the following files:
-* `Authentication-and-Roles.md`
-* `CRUD-Operations.md`
-* `Environment-Setup.md`
-* `UI-UX-and-Features.md`
-* `screenshots.md`
+`React` · `React Native (Expo)` · `Node.js / Express` · `MongoDB` · `C++17` · `GoogleTest` · `JWT` · `Docker Compose`
 
-## Workflow & Methodology
-This project was developed using Agile methodology and managed in Jira. Our workflow included:
-* **Sprints & Tasks:** Planning tasks via Jira Epics, Stories, and Sub-tasks.
-* **Version Control:** Working strictly with Feature Branches.
-* **Code Reviews:** Merging code into the main branch only via Pull Requests, requiring review and approval from other team members.
+## About the project
 
-## App execution
-Before you execute, please ensure you have Docker, Docker Compose, and Windows PowerShell installed on your machine.
+We built this as a team of three in the Advanced Programming course at Bar-Ilan University: **Gali Oved**, **Nataf Cohen** and **Maya Gedalya**. We planned the work in Jira sprints, developed each task on its own feature branch, and merged to `main` only through a reviewed pull request. This repository keeps the team's full commit history.
 
-### Build and Run with Seeded Data:
-To start the entire environment (MongoDB, Node server, C++ server, Web app, and Mobile app) with pre-created restaurants and users:
+## How it works
 
-### Run Commands with defults Ports:
+```mermaid
+flowchart LR
+    Web[React web app] -->|REST + JWT| API[Node.js API<br/>Express]
+    Mobile[React Native app] -->|REST + JWT| API
+    API -->|Mongoose| DB[(MongoDB)]
+    API -->|TCP commands| CPP[C++ recommendation server]
+    CPP --> File[(data file)]
 ```
+
+**Node.js API.** Routes, controllers, services and repositories are separate layers. The repositories talk to a storage interface that has two implementations, MongoDB and in-memory, so the storage can be swapped without touching business logic. Errors go through one central error handler.
+
+**C++ server.** A multi-threaded TCP server that records which products each user viewed and saves them to a file, so the data survives a restart. It accepts `POST`, `PATCH`, `GET`, `DELETE` and `help`, and answers with HTTP-style status codes. Commands are built on an `ICommand` interface, with I/O and storage behind interfaces too, which keeps each part testable on its own.
+
+**Recommendations.** For a user and a product, the server weights every other user by how many viewed products they share with this user. It then scores the products those users viewed alongside the target product, and returns the top 10, leaving out the target product and anything the user already saw.
+
+## Features
+
+**Customers**
+- Restaurants sorted by distance from the active address ("Closest to me"), search and categories.
+- Menus with a cart that keeps quantities and special notes per dish, then checkout and order tracking.
+- A profile with personal details, saved addresses, favorite restaurants and full order history.
+- Light and dark themes that switch instantly.
+
+**Restaurant owners**
+- Create restaurants and edit hours, location and categories.
+- Add, edit and delete menu items, with image upload.
+- Forms validate input on the client (coordinates, passwords and more) before calling the API.
+
+## Security
+
+- **Login and roles.** Login returns a JWT. The server checks the token and the role (`user` or `owner`) on every protected route, and owners can only change their own restaurants and products.
+- **Protected screens.** On the web, `UserRoute` and `OwnerRoute` block pages a role may not open, and `AuthContext` holds the login state. Requests go through an `AuthenticatedFetch` wrapper that adds the token.
+- **Passwords.** Stored as salted scrypt hashes (Node's built-in `crypto`), compared in constant time. Passwords are never stored or returned in plain text.
+- **Secrets.** The JWT signing key comes from the `JWT_SECRET` environment variable, and the API refuses to start without it.
+
+## Tests
+
+The C++ server has **56 GoogleTest tests** in [`tests/`](tests):
+
+| Area | Files | Tests |
+| --- | --- | ---: |
+| Commands and recommendations | `testPost`, `testPatch`, `testGet`, `testDelete`, `testHelp` | 37 |
+| File persistence | `testSaveData`, `testLoadData`, `testDeleteData` | 12 |
+| TCP server and status codes | `testServer`, `testStatusCode` | 7 |
+
+They cover valid and invalid input, missing users and products, ranking and the 10-result limit, reloading data after a restart, and the server's responses.
+
+```bash
+docker build -f Dockerfile.tests -t food-delivery-tests .
+docker run --rm food-delivery-tests
+```
+
+## Running it
+
+You need Docker Desktop and Windows PowerShell.
+
+```powershell
 .\run-project.ps1
- ```
-
-### Run Commands with selected Ports:
-#### make sure you are following the following instructions:
-- Choose valid port numbers between **1024–65535**
-- Make sure all ports are **free**
-- Node.js, C++, React_app and React_native servers **must all use different ports**
-- Replace all values written inside `< >` with actual values before running the command.
-
-Build and start the services using the following command (you can customize the ports via environment variables):
 ```
+
+This starts MongoDB, the Node.js API, the C++ server, the web app and the Expo mobile app, and fills the database with demo data: 21 restaurants across central Israel and 84 dishes, all with photos. It also generates a random `JWT_SECRET` for the run, unless you set one yourself (copy `.env.example` to `.env`).
+
+| Service | Default port |
+| --- | --- |
+| Web app | http://localhost:3000 |
+| Node.js API | 5000 |
+| C++ server | 8080 |
+| Expo (mobile) | 8081, scan the QR code in the terminal with Expo Go |
+
+To use other ports (1024–65535, all different and free):
+
+```powershell
 .\run-project.ps1 -NodePort <NODE_PORT> -CppPort <CPP_PORT> -ReactPort <REACT_PORT> -ReactNativePort <REACT_NATIVE_PORT>
 ```
 
-## Permissions, Users, and Roles:
-The app supports two types of users: regular customers (Users) and restaurant owners (Owners).
-### Protected Routes:
-We implemented specific routing components (UserRoute and OwnerRoute) that check the user's role and block access to unauthorized pages.
-### Secure Communication: 
-Every request to the server that needs authorization goes through a special wrapper (AuthenticatedFetch) that automatically attaches the JWT Token.  
-### Global State Management:
-We used the Context API (AuthContext) to manage the user's login state globally. This allows components like the Navbar to update automatically based on the user's role and login status.
+**Demo accounts** (password `Password123!` for both):
 
-<img width="1170" height="2532" alt="IMG_9490" src="https://github.com/user-attachments/assets/349ce40a-e055-4f3b-aef7-b3559859dcd9" />
-<img width="1170" height="2532" alt="IMG_9489" src="https://github.com/user-attachments/assets/2f2e39ad-09f3-4b97-9a31-031a4ea363bc" />
+| Role | Username |
+| --- | --- |
+| Customer | `demo_customer` |
+| Restaurant owner (runs all demo restaurants) | `demo_owner` |
 
-## User Experience (UX) and Dynamic Interface:
-We focused a lot on creating a smooth experience similar to the real app:
-### Location-based Distance Calculation:
-We added logic to calculate geographical distances so we can sort restaurants under the "Closest to me" category based on the user's active address.
-### Dark/Light Mode:
-We implemented a theme switcher that changes the app's colors in real-time.
+The demo data lives in [`node_server/seed/`](node_server/seed). Food photos are free images from [Unsplash](https://unsplash.com/license).
 
-<img width="1170" height="2532" alt="IMG_9492" src="https://github.com/user-attachments/assets/4e3ae229-4229-4e81-af6f-f10c7c0f1aad" />
-<img width="1170" height="2532" alt="IMG_9493" src="https://github.com/user-attachments/assets/67492297-d1e1-4c56-a4c0-ccd6f9ece80a" />
+## Screenshots (mobile)
 
-## Personal Area and Shopping Cart:
-### Advanced Shopping Cart:
-The cart is managed using a Custom Hook (useCart) that handles adding items, updating quantities, calculating the total price, and adding special notes to a dish.
-<img width="1170" height="2532" alt="IMG_9530" src="https://github.com/user-attachments/assets/a08e22b7-9a0b-47dd-9741-7850d4e0ca89" />
+| Login | Sign up | Home | Dark mode |
+| :---: | :---: | :---: | :---: |
+| <img width="190" alt="Login screen" src="https://github.com/user-attachments/assets/2f2e39ad-09f3-4b97-9a31-031a4ea363bc" /> | <img width="190" alt="Sign-up screen" src="https://github.com/user-attachments/assets/349ce40a-e055-4f3b-aef7-b3559859dcd9" /> | <img width="190" alt="Home screen" src="https://github.com/user-attachments/assets/4e3ae229-4229-4e81-af6f-f10c7c0f1aad" /> | <img width="190" alt="Home screen in dark mode" src="https://github.com/user-attachments/assets/67492297-d1e1-4c56-a4c0-ccd6f9ece80a" /> |
 
+| Cart | Profile | Owner home | Add a restaurant |
+| :---: | :---: | :---: | :---: |
+| <img width="190" alt="Shopping cart" src="https://github.com/user-attachments/assets/a08e22b7-9a0b-47dd-9741-7850d4e0ca89" /> | <img width="190" alt="Profile" src="https://github.com/user-attachments/assets/82dbda8d-a7d8-4f55-9ea5-bdc1ce96ed1c" /> | <img width="190" alt="Owner home" src="https://github.com/user-attachments/assets/33e9dd17-7502-4db2-8f09-d6b88eea3277" /> | <img width="190" alt="Adding a restaurant" src="https://github.com/user-attachments/assets/c354f5da-6af8-4b5a-9dde-f35a9fb9d108" /> |
 
-### Rich User Profile:
-The profile area is divided into tabs. Users can edit their personal details, add and manage addresses (like setting a home address), view a detailed order history, and manage their favorite restaurants.
-<img width="1170" height="2532" alt="IMG_9501" src="https://github.com/user-attachments/assets/82dbda8d-a7d8-4f55-9ea5-bdc1ce96ed1c" />
+More screenshots, including the full order flow, are in [wiki/screenshots.md](wiki/screenshots.md).
 
-## Restaurant Owner Dashboard:
-Restaurant owners get a dedicated management interface to create new restaurants, update details (opening hours, location, categories), and fully manage their menu.
-This includes CRUD operations for products and uploading images. 
-The forms include strict client-side validation (like checking coordinates and validating passwords) before sending data to the server. This saves unnecessary API calls and gives immediate, clear feedback to the user. 
+## More documentation
 
-<img width="1170" height="2532" alt="IMG_9504" src="https://github.com/user-attachments/assets/33e9dd17-7502-4db2-8f09-d6b88eea3277" />
-<img width="1170" height="2532" alt="IMG_9506" src="https://github.com/user-attachments/assets/c354f5da-6af8-4b5a-9dde-f35a9fb9d108" />
-<img width="1170" height="2532" alt="IMG_9507" src="https://github.com/user-attachments/assets/c6d6bfc7-b170-4e75-b7f9-38b8b608ece7" />
-
-
+- [Environment setup](wiki/Environment-Setup.md)
+- [Authentication and roles](wiki/Authentication-and-Roles.md)
+- [CRUD operations](wiki/CRUD-Operations.md)
+- [UI/UX and features](wiki/UI-UX-and-Features.md)
