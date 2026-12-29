@@ -21,7 +21,7 @@ flowchart LR
 
 **Node.js API.** Routes, controllers, services and repositories are separate layers. The repositories talk to a storage interface that has two implementations, MongoDB and in-memory, so the storage can be swapped without touching business logic. Errors go through one central error handler.
 
-**C++ server.** A multi-threaded TCP server that records which products each user viewed and saves them to a file, so the data survives a restart. It accepts `POST`, `PATCH`, `GET`, `DELETE` and `help`, and answers with HTTP-style status codes. Commands are built on an `ICommand` interface, with I/O and storage behind interfaces too, which keeps each part testable on its own.
+**C++ server.** A TCP server that records which products each user viewed and saves them to a file, so the data survives a restart. It accepts `POST`, `PATCH`, `GET`, `DELETE` and `help`, and answers with HTTP-style status codes. Commands are built on an `ICommand` interface, with I/O and storage behind interfaces too, which keeps each part testable on its own.
 
 **Recommendations.** For a user and a product, the server weights every other user by how many viewed products they share with this user. It then scores the products those users viewed alongside the target product, and returns the top 10, leaving out the target product and anything the user already saw.
 
